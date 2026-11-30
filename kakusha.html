@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>各社資料</title>
+<script src="./genba.js"></script>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--soft:#DDE1DF;--focus:#1F4E8C;--on:#FFFFFF;--ng:#B42318;
+--kb1:#E3ECF8;--kf1:#1F4E8C;--kb2:#FFF1DE;--kf2:#8A4600;--kb3:#EFE7FA;--kf3:#5B3A9E;--kb4:#E3F1E6;--kf4:#1F6B3A;--kb5:#FDECEC;--kf5:#B42318;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root{--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--soft:#2A3236;--focus:#7FA8E0;--on:#10161C;--ng:#F59A90;
+--kb1:#1E2A3D;--kf1:#9CC0F0;--kb2:#3A2A14;--kf2:#F2B66D;--kb3:#2B2340;--kf3:#C9B3F2;--kb4:#1E3326;--kf4:#8BD3A0;--kb5:#3D1F1C;--kf5:#F59A90;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px 96px;display:flex;flex-direction:column;gap:12px}
+a{color:var(--focus)}
+h1{margin:0;font-size:1.45rem;line-height:1.3}
+.sub{font-size:13px;color:var(--muted)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+.acts a.main{background:var(--focus);border-color:var(--focus);color:var(--on);font-weight:700}
+.acts a[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.acts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font-size:1.25rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.ent{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-top:1px solid var(--soft);text-decoration:none;color:inherit}
+.ent:first-child{border-top:0}
+.tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;margin-right:6px}
+.t-検査{background:var(--kb1);color:var(--kf1)}.t-案件{background:var(--kb2);color:var(--kf2)}.t-営業{background:var(--kb3);color:var(--kf3)}.t-注文{background:var(--kb4);color:var(--kf4)}.t-請求書{background:var(--kb5);color:var(--kf5)}
+.adds{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.adds a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:1px dashed var(--focus);color:var(--focus);text-decoration:none;font-size:14px;font-weight:700;text-align:center;padding:0 6px}
+.msg{font-size:14px;color:var(--muted);margin:0}
+.err{color:var(--ng)}
+.empty{padding:16px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="view"><p class="msg">読み込み中…</p></div>
+  <p class="msg" id="status" role="status" aria-live="polite"></p>
+</div>
+<script>
+(function(){
+  var G = window.ANM_GENBA, $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var q = function(k){ var m = location.search.match(new RegExp("[?&]" + k + "=([^&]+)")); try{ return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : ""; }catch(e){ return ""; } };
+  var say = function(t, bad){ $("status").textContent = t || ""; $("status").className = "msg" + (bad ? " err" : ""); };
+  var fmt = function(iso){ var d = new Date(iso); return isNaN(d) ? String(iso || "") : d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate(); };
+  var yen = function(v){ return v ? Number(v).toLocaleString() + "円" : ""; };
+  var filter = "すべて", S = null, ROWS = [];
+  function months(c){ var t = String(c||"").normalize("NFKC"), y = t.match(/([\d.]+)\s*年/), m = t.match(/(\d+)\s*(か月|ヶ月|カ月|月)/); return y ? Math.round(+y[1] * 12) : m ? +m[1] : (/半年/.test(t) ? 6 : 12); }
+  function nextDue(last, cyc){ var p = String(last||"").split("-"); if(p.length < 3) return ""; var d = new Date(+p[0], +p[1] - 1 + months(cyc), +p[2]); return d.getFullYear() + "年" + (d.getMonth()+1) + "月"; }
+  var field = function(body, k){ var m = String(body||"").match(new RegExp("^" + k + "：(.*)$", "m")); return m ? m[1].trim() : ""; };
+
+  function draw(){
+    var s = S, raw = s.raw || {}, last = raw.last, prev = raw.prevDate ? raw.prevDate + (raw.prevNo ? "（" + raw.prevNo + "）" : "") : "—";
+    var tel = (raw.contacts || []).filter(function(c){ return c.tel; })[0], telNo = tel ? tel.tel : (raw.tel || "");
+    var counts = {}; ROWS.forEach(function(r){ counts[r.group] = (counts[r.group] || 0) + 1; });
+    var list = ROWS.filter(function(r){ return filter === "すべて" || r.group === filter; });
+    var nm = encodeURIComponent(s.name);
+    $("view").innerHTML = '<div><span class="sub">各社資料</span><h1>' + esc(s.name) + '</h1><span class="sub">' + esc(s.addr || "") + (s.hou ? "（" + esc(s.hou) + "）" : "") + ((raw.tanks || []).length ? "　タンク" + raw.tanks.length + "基" : "") + '</span></div>' +
+      '<div class="acts">' +
+      '<a class="main" href="./leak.html?id=' + encodeURIComponent(s.id || "") + '"' + (s.id ? "" : ' aria-disabled="true"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>記録用紙</a>' +
+      '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.addr || s.name) + '" target="_blank" rel="noopener"' + (s.addr ? "" : ' aria-disabled="true"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>ナビ</a>' +
+      '<a href="tel:' + esc(String(telNo).replace(/[^0-9+]/g, "")) + '"' + (telNo ? "" : ' aria-disabled="true"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話</a></div>' +
+      '<div class="kpi"><div><span class="sub">漏洩検査の次の期限</span><b>' + esc(last ? nextDue(last, raw.cycle) : "—") + '</b><span class="sub">' + esc(raw.cycle ? "周期 " + raw.cycle : "") + '</span></div><div><span class="sub">前回の検査</span><b>' + esc(last ? fmt(last.replace(/-/g, "/")) : "—") + '</b><span class="sub">' + esc(raw.prevNo || "") + '</span></div></div>' +
+      '<div class="chips" role="group" aria-label="見る記録">' + ["すべて", "検査", "案件", "営業", "注文・請求書"].map(function(f){ return '<button type="button" data-f="' + f + '" aria-pressed="' + (filter === f) + '">' + f + ' ' + (f === "すべて" ? ROWS.length : (counts[f] || 0)) + '</button>'; }).join("") + '</div>' +
+      '<div class="box">' + (list.length ? list.map(function(r){ var inner = '<span class="sub"><span class="tag t-' + r.kind + '">' + r.kind + '</span>' + esc(fmt(r.at)) + (r.who ? "　" + esc(r.who) : "") + '</span><span>' + esc(r.text) + '</span>' + (r.sub ? '<span class="sub">' + esc(r.sub) + '</span>' : ''); return r.href ? '<a class="ent" href="' + r.href + '">' + inner + '</a>' : '<div class="ent">' + inner + '</div>'; }).join("") : '<p class="empty">まだ記録はありません</p>') + '</div>' +
+      '<div class="adds"><a href="./anken.html?new=1&site=' + nm + '">＋ 案件</a><a href="./zfile.html?app=order&job=' + nm + '">＋ 注文</a>' +
+      '<a href="./eigyo.html?p=remote&new=1&site=' + nm + '&sid=' + encodeURIComponent(s.id || "") + '">＋ 営業（遠隔検針）</a><a href="./eigyo.html?p=gen&new=1&site=' + nm + '&sid=' + encodeURIComponent(s.id || "") + '">＋ 営業（発電機）</a></div>' +
+      '<p><a href="./seikyu.html">請求書を読み取る</a></p>';
+    document.querySelectorAll("[data-f]").forEach(function(b){ b.onclick = function(){ filter = b.dataset.f; draw(); }; });
+  }
+
+  async function load(){
+    var L = await G.sites(), id = q("id"), name = q("name");
+    S = (id && L.filter(function(x){ return x.id === id; })[0]) || (name && L.filter(function(x){ return G.key(x.name) === G.key(name); })[0]) || (name ? { id: "", name: name, addr: "", hou: "", raw: {} } : null);
+    if(!S){ $("view").innerHTML = '<p class="msg">現場が見つかりません。台帳や現場ごとの記録から開いてください。</p>'; return; }
+    // 共有の「検査済み」で前回を新しくする
+    var sh = S.id ? (G.inspections() || {})[S.id] : null;
+    if(sh && (!S.raw.last || sh.last > S.raw.last)){ S.raw = Object.assign({}, S.raw, { last: sh.last, prevDate: sh.prevDate, prevNo: sh.prevNo }); }
+    ROWS = [];
+    if(S.raw.last) ROWS.push({ kind: "検査", group: "検査", at: S.raw.last, who: "", text: "漏洩検査（台帳の前回）", sub: S.raw.prevNo ? "済証 " + S.raw.prevNo : "" });
+    draw();
+    if(!G.token()){ say("案件・営業・注文の記録を見るには、案件のリンクを1回開いてください"); return; }
+    say("記録を読み込み中…");
+    try{
+      var all = [];
+      for(var p = 1; p <= 10; p++){ var pg = await G.gh("/issues?state=all&per_page=100&page=" + p); all = all.concat(pg.filter(function(i){ return !i.pull_request; })); if(pg.length < 100) break; }
+      var k = G.key(S.name), lab = function(i){ return (i.labels || []).map(function(l){ return l.name; }); };
+      ROWS = ROWS.filter(function(r){ return r.text === "漏洩検査（台帳の前回）"; });
+      for(var j = 0; j < all.length; j++){
+        var i = all[j], ls = lab(i);
+        if(ls.indexOf("現場記録") >= 0){
+          if(G.key(String(i.title).replace(/^現場記録：/, "")) !== k && field(i.body, "現場ID") !== S.id) continue;
+          var E = await G.entries(i.number);
+          E.forEach(function(e){
+            if(e.kind === "検査") ROWS.push({ kind: "検査", group: "検査", at: e.f["検査日"] || e.at, who: e.who, text: "漏洩検査" + (e.f["区分"] ? "（" + e.f["区分"] + "）" : ""), sub: [e.f["今回No."] ? "済証 " + e.f["今回No."] : "", e.f["検知管"] ? "検知管 " + e.f["検知管"].split("｜").length + "本" : ""].filter(Boolean).join("　") });
+            else if(e.kind === "注文") ROWS.push({ kind: "注文", group: "注文・請求書", at: e.at, who: e.who, text: (e.f["注文先"] || "") + (e.f["希望納期"] ? "　納期 " + e.f["希望納期"] : ""), sub: e.text.split(/\n/).filter(function(l){ return /^品物：/.test(l); }).map(function(l){ return l.replace(/^品物：/, ""); }).join("、") });
+            else if(e.kind === "請求書") ROWS.push({ kind: "請求書", group: "注文・請求書", at: e.f["請求日"] ? e.f["請求日"].replace(/\//g, "-") : e.at, who: e.who, text: (e.f["請求元"] || "") + "　" + yen(e.f["金額"]), sub: e.f["支払期限"] ? "支払期限 " + e.f["支払期限"] : "" });
+          });
+        } else if(ls.indexOf("営業") >= 0){
+          if(field(i.body, "現場ID") !== S.id && G.key(field(i.body, "現場")) !== k) continue;
+          var prod = ls.indexOf("遠隔検針システム") >= 0 ? "remote" : "gen", st = (ls.filter(function(x){ return /^段階:/.test(x); })[0] || "段階:訪問").replace("段階:", "");
+          ROWS.push({ kind: "営業", group: "営業", at: i.created_at, who: field(i.body, "営業担当"), text: (prod === "remote" ? "遠隔検針システム" : "非常用発電機負荷試験") + "　" + st, sub: field(i.body, "次の予定") ? "次の予定 " + field(i.body, "次の予定") : "", href: "./eigyo.html?p=" + prod + "&n=" + i.number });
+        } else {
+          if(G.key(field(i.body, "現場")) !== k) continue;
+          var stA = ls.indexOf("売上済") >= 0 ? "売上済" : (ls.indexOf("作業完了") >= 0 || ls.indexOf("完了") >= 0) ? "作業完了" : ls.indexOf("対応中") >= 0 ? "対応中" : "受付";
+          ROWS.push({ kind: "案件", group: "案件", at: i.created_at, who: field(i.body, "受けた人"), text: field(i.body, "頼まれたこと") || i.title, sub: stA + "　担当 " + (field(i.body, "担当") || "未定") + (field(i.body, "期限") ? "　期限 " + field(i.body, "期限") : ""), href: "./anken.html?n=" + i.number });
+        }
+      }
+      ROWS.sort(function(a, b){ return String(a.at) < String(b.at) ? 1 : -1; });
+      // 記録の中のいちばん新しい検査で、前回と次の期限を新しくする
+      var lastI = ROWS.filter(function(r){ return r.kind === "検査" && /^\d{4}-\d{2}-\d{2}$/.test(r.at); })[0];
+      if(lastI && (!S.raw.last || lastI.at > S.raw.last)){ S.raw = Object.assign({}, S.raw, { last: lastI.at, prevNo: (lastI.sub.match(/済証 (\S+)/) || [])[1] || "" }); }
+      say(""); draw();
+    }catch(e){ say(e.message === "auth" ? "合い言葉が使えません" : "記録を読み込めませんでした。電波のある所で開き直してください", true); }
+  }
+  load();
+})();
+</script>
+<script src="./back.js"></script>
+</body>
+</html>

@@ -270,7 +270,25 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
 .mapbox.xmap .tcell small{font-size:clamp(7px,2.1cqw,11px)}
 .mapzoom{display:flex;justify-content:flex-end;margin-top:6px}
 .mapzoom button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surf,#fff);color:inherit;font-family:inherit;font-size:.85rem;cursor:pointer}
+.ph{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface,#fff)}
+.ph-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.ph-hd b{font-size:1.05rem}.ph-left{font-size:.85rem;font-weight:700;color:#8A4600}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ph-item{display:flex;flex-direction:column;gap:4px}
+.ph-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:86px;border:2px dashed #8A9499;border-radius:12px;cursor:pointer;text-align:center;padding:6px}
+.ph-item.ok .ph-btn{border-style:solid;border-color:#1D7A4A;background:#E9F7EF;color:#1D7A4A}
+.ph-item.na .ph-btn{opacity:.45}
+.ph-ic{font-size:1.4rem;line-height:1}.ph-nm{font-weight:700;font-size:.95rem}.ph-n{font-size:.75rem;color:var(--muted,#475055)}
+.ph-na{min-height:36px;border:1px solid var(--line);border-radius:8px;background:none;color:inherit;font-family:inherit;font-size:.72rem;cursor:pointer;padding:0 4px}
+.ph-thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
+.ph-th{margin:0;flex:none;width:108px}.ph-th img{width:108px;height:81px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#ddd;display:block}
+.ph-th figcaption{display:flex;justify-content:space-between;align-items:center;font-size:.75rem}
+.ph-th figcaption button{min-width:36px;min-height:36px;border:0;background:none;color:#B42318;font-size:1rem;cursor:pointer}
+.ph-acts{margin-top:10px}.ph-acts button{min-height:48px;width:100%;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.ph-acts button:disabled{opacity:.45}
 </style>
+<script src="./genba.js"></script>
+<!-- 写真（photo.js）は、使うときに読み込みを戻す --><!-- <script src="./photo.js"></script> -->
 </head>
 <body>
 <div class="wrap">
@@ -345,6 +363,9 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
     var done = {}; try{ done = JSON.parse(localStorage.getItem("leak-done-v1")) || {}; }catch(e){}
     var o = done[site.id];
     if(o && (!site.last || o.last > site.last)){ site.last = o.last; site.prevDate = o.prevDate; site.prevNo = o.prevNo; }
+    // 全員で共有している「検査済み」（ほかの人が送った分も）
+    var applyShared = function(m){ var s = m && m[site.id]; if(s && (!site.last || s.last > site.last)){ site.last = s.last; site.prevDate = s.prevDate; site.prevNo = s.prevNo; if(s.wells && s.wells.length) site.prevWells = s.wells; return true; } return false; };
+    if(window.ANM_GENBA){ applyShared(ANM_GENBA.inspections()); ANM_GENBA.syncInspections().then(function(m){ if(applyShared(m)){ try{ drawNow(); }catch(e){} } }).catch(function(){}); }
     var RK = "leak-rec-v1|"+site.id, r;
     try{ r = JSON.parse(localStorage.getItem(RK)); }catch(e){}
     var resumed = !!(r && r.saved && (r.nowNo || r.pump || r.lorry || (r.wells||[]).some(function(w){ return w.water; }) || (r.tanks||[]).some(function(t){ return t.level || t.rest; })));
@@ -602,6 +623,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
         '<div class="wk">'+(wState === "fail" ? '<span class="kl">天候</span>'+mini("weather",["晴","曇","雨","雪"],r.weather) : '')+mini("kind",["検査","資料のみ"],r.kind)+'</div>'+msg("weather")+msg("kind")+
         '<div class="nowrow" style="margin-top:8px">'+inp("nowNo",r.nowNo,"今回No.（前回 "+(site.prevNo||"不明").replace(/^(No|№)[,.\s]*/i,"")+"）").replace('<input','<input aria-label="今回No." class="'+bad("nowNo")+'"')+'<label class="act sm cam">📷 読む<input type="file" accept="image/*" capture="environment" data-ocr="1" hidden></label></div><p class="hint" id="ocrmsg"></p>'+msg("nowNo");
       h += '<div class="nrow"><button type="button" class="chip tk" data-tk="1" aria-pressed="'+!!r.teiki+'">定期点検</button>'+inp("note",r.note,r.noteNone ? "特記事項：なし" : "特記事項").replace('<input','<input aria-label="特記事項" class="'+bad("note")+'"')+'<label class="chk sm"><input type="checkbox" data-cb="noteNone"'+(r.noteNone?' checked':'')+'>なし</label></div>'+msg("note")+'</div>';
+      if(window.ANM_PHOTO) h += ANM_PHOTO.html(site);
       if(justSent === site.id){ var ls = {}; try{ ls = JSON.parse(localStorage.getItem("leak-sent|"+site.id)) || {}; }catch(x){} var bn = '<div class="resume"><span>送信画面を開きました。前回No.を「'+esc(ls.no||"")+'」に更新しました</span>'+(ls.href ? '<a class="act sm" href="'+esc(ls.href)+'">メールをもう一度開く</a>' : '')+'</div>'+nextHtml(nextSite); h = h.replace('@@TOP@@', bn); resumed = false; }
       if(resumed){ var sd = new Date(r.saved); h = h.replace('@@TOP@@', '<div class="resume"><span>途中の入力から続けています（'+(sd.getMonth()+1)+'/'+sd.getDate()+' '+sd.getHours()+':'+("0"+sd.getMinutes()).slice(-2)+' 保存）</span><button type="button" id="fresh">消して最初から</button></div>'); }
       h = h.replace('</div><!--ohmend--><div class="card tight">', '<hr class="cardsep">');
@@ -609,6 +631,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       h = h.replace('@@TABS@@','').replace('@@PANES@@','').replace('@@UNDER@@','');
       app.innerHTML = h.replace('@@TOP@@','');
       wire(); status();
+      if(window.ANM_PHOTO) ANM_PHOTO.fillThumbs(app, site.id);
     }
     function status(){
       var e = check(), n = Object.keys(e).length, el = document.getElementById("state"), sb = document.getElementById("send");
@@ -684,6 +707,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       if(Object.keys(e).length){ var fk = Object.keys(e).filter(function(k){ return /^(wells|tanks|pump|lorry|mob)/.test(k); })[0] || ""; if(/^(wells|tanks|pump|lorry)/.test(fk)) tab = "tank"; else if(/^mob/.test(fk)) tab = "mob"; draw(); var first = app.querySelector(".bad, .ng"); if(first) first.scrollIntoView({behavior:"smooth", block:"center"}); return; }
       var sb = document.getElementById("send"), st = document.getElementById("state");
       if(sb.dataset.busy) return;
+      if(window.ANM_PHOTO){ var mp = ANM_PHOTO.missing(site); if(mp.length && !confirm(mp.join("・") + "の写真がまだです。このまま送りますか？\n（この現場でしない検査は、写真の欄の「この現場になし」を押してください）")) return; }
       sb.dataset.busy = "1"; st.className = "state"; st.textContent = "天気を確認中…";
       getWeather(function(w){
         delete sb.dataset.busy;
@@ -698,11 +722,42 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       var href = "mailto:"+to+"?subject="+encodeURIComponent("【漏洩検査】"+site.site+(site.fac?" "+site.fac:"")+" "+r.date)+"&body="+encodeURIComponent(body());
       // 送信と同時に台帳の前回No.・前回の日付を更新して、入力を消す（メールを送り損ねたときのために中身は残しておく）
       done[site.id] = {last:r.date, prevDate:fmtJ(r.date), prevNo:r.nowNo};
+      // 全員で共有：この現場は今日検査済み（済証No.・検知管の深さ／地下水）
+      if(window.ANM_GENBA && ANM_GENBA.token()){
+        var wl = r.wells.map(function(w){ return w.st === "測定" ? (w.depth || "") + "／" + (w.water || "") : w.st; }).join("｜");
+        ANM_GENBA.addLater(site.site + (site.fac ? " " + site.fac : ""), "検査", ["現場ID：" + site.id, "検査日：" + r.date, "今回No.：" + (r.nowNo || ""), "検知管：" + wl, "記入者：" + (r.writer || ""), "区分：" + (r.kind || "")], { siteId: site.id, addr: site.addr || "" }).catch(function(){});
+      }
       try{ localStorage.setItem("leak-done-v1", JSON.stringify(done)); localStorage.setItem("leak-sent|"+site.id, JSON.stringify({href:href, no:r.nowNo, at:Date.now()})); }catch(x){}
       localStorage.removeItem(RK); justSent = site.id; justSentDate = r.date; nextSite = null;
       var sentId = site.id; findNext(sentId, r.date, function(n){ if(justSent !== sentId) return; nextSite = n; if(n){ var y = window.scrollY; drawNow(); window.scrollTo(0,y); } });
       location.href = href;
       setTimeout(function(){ start(); window.scrollTo(0,0); }, 300);
+    }
+    // 写真：撮る・なし・消す・写真綴り
+    window.__phSite = site; window.__phInfo = function(){ return { site: site.site + (site.fac ? " " + site.fac : ""), date: (function(d){ return d.getFullYear() + "/" + ("0"+(d.getMonth()+1)).slice(-2) + "/" + ("0"+d.getDate()).slice(-2); })(new Date()), who: myName || r.writer || "" }; };
+    window.__phRedraw = function(){ var y = window.scrollY; draw(); window.scrollTo(0, y); };
+    if(window.ANM_PHOTO){ ANM_PHOTO.load(site.id).then(function(){ window.__phRedraw(); }); }
+    if(window.ANM_PHOTO && !window.__phWired){
+      window.__phWired = true;
+      document.addEventListener("change", function(e){
+        var el = e.target; if(!el.matches || !el.matches("input[data-ph]") || !el.files || !el.files[0]) return;
+        var s = window.__phSite, kind = el.dataset.ph, f = el.files[0], fld = (ANM_PHOTO.KINDS.filter(function(k){ return k[0] === kind; })[0] || [])[1];
+        var lab = el.closest("label"); if(lab) lab.querySelector(".ph-n").textContent = "保存中…";
+        ANM_PHOTO.addPhoto(s.id, kind, f, Object.assign(window.__phInfo(), { size: fld ? (s[fld] || "") : "" })).then(function(){ window.__phRedraw(); }).catch(function(){ alert("写真を保存できませんでした。もう一度撮ってください"); window.__phRedraw(); });
+        el.value = "";
+      });
+      document.addEventListener("click", function(e){
+        var b = e.target.closest && e.target.closest("[data-phna],[data-phdel],[data-phalbum]"); if(!b) return;
+        var s = window.__phSite;
+        if(b.dataset.phna){ ANM_PHOTO.toggleNA(s, b.dataset.phna); window.__phRedraw(); return; }
+        if(b.dataset.phdel){ if(!confirm("この写真を消しますか？")) return; ANM_PHOTO.del(b.dataset.phdel, s.id).then(function(){ window.__phRedraw(); }); return; }
+        if(b.dataset.phalbum){
+          b.disabled = true; var old = b.textContent; b.textContent = "写真綴りを作っています…";
+          var go = function(){ return ANM_PHOTO.album(s, window.__phInfo()).then(function(blob){ if(!blob) return; var d = new Date(), nm = "写真綴り_" + s.site.replace(/[\\/:*?"<>|\s]+/g, "") + "_" + d.getFullYear() + ("0"+(d.getMonth()+1)).slice(-2) + ("0"+d.getDate()).slice(-2) + ".pdf"; return ANM_PHOTO.share(blob, nm); }); };
+          var need = !window.jspdf ? new Promise(function(res, rej){ var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }) : Promise.resolve();
+          need.then(go).catch(function(){ alert("写真綴りを作れませんでした。電波のある所でもう一度押してください"); }).then(function(){ b.disabled = false; b.textContent = old; });
+        }
+      });
     }
     draw(); autoWeather();
   }

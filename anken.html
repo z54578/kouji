@@ -51,6 +51,7 @@ input,select{min-height:48px}
 .sug button{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 12px;min-height:48px}
 .sug button b{font-size:15px}
 </style>
+<script src="./genba.js"></script>
 </head>
 <body>
 <div class="wrap" id="app">
@@ -164,6 +165,8 @@ input,select{min-height:48px}
       return SITES;
     }).catch(function(){ SITES = []; return SITES; });
   }
+  // 共通の部品があれば、台帳の読み込みと探し方はそちらを使う
+  if(window.ANM_GENBA){ norm = ANM_GENBA.key; loadSites = function(){ return ANM_GENBA.sites(); }; }
   function viewNew(){
     var crews = ["未定", "今・桑", "葵・匡", "夢・泉", "光・史", "松"];
     view.innerHTML = '<button type="button" class="back" id="bk" style="border:0;background:none;padding:0;color:var(--focus)">← 案件の一覧</button><h1 style="font-size:1.5rem">案件を登録</h1>' +
@@ -237,8 +240,9 @@ input,select{min-height:48px}
     else say("送れませんでした。電波のある所でもう一度押してください", true);
   }
   async function refresh(quiet){
-    try{ await load(); if(!quiet) viewList(); }
-    catch(e){ fail(e); if(!quiet) viewList(); }
+    var onList = !hist.length || hist[hist.length-1][0] === viewList;
+    try{ await load(); if(!quiet && onList) viewList(); }
+    catch(e){ fail(e); if(!quiet && onList) viewList(); }
   }
   // ラベル（受付・対応中・完了）がなければ作る（最初の1回だけ）
   async function ensureLabels(){
@@ -257,7 +261,9 @@ input,select{min-height:48px}
     if(!token){ viewNoToken(); return; }
     ensureLabels();
     show(viewList);
-    refresh().then(function(){ if(justSet && !status.classList.contains("err")) say("このスマホで案件を使えるようにしました"); });
+    var pre = location.search.match(/[?&]new=1/) ? (location.search.match(/[?&]site=([^&]+)/) || [])[1] : null;
+    if(pre !== null && pre !== undefined){ show(viewNew); try{ var fs0 = document.getElementById("fSite"); if(fs0) fs0.value = decodeURIComponent(pre.replace(/\+/g, " ")); }catch(e){} }
+    refresh().then(function(){ if(justSet && !status.classList.contains("err")) say("このスマホで案件を使えるようにしました"); var nn = (location.search.match(/[?&]n=(\d+)/) || [])[1]; if(nn) show(viewDetail, +nn); });
   }
   start();
 })();

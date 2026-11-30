@@ -172,7 +172,7 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
   </a>
   <a class="tool" href="./genba.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M6 8 H20 L24 12 H42 V28 H6 Z" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 19 H36" stroke="#2F6FD6" stroke-width="2.5"/></svg>
-    <div><b>現場ごとの記録</b><span>注文と請求書を、現場ごとにまとめて見る</span></div>
+    <div><b>各社資料</b><span>現場ごとに、検査・案件・営業・注文・請求書をまとめて見る</span></div>
   </a>
   <a class="tool" href="./zfile.html?app=order">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M4 5 H10 L15 22 H38 L42 10 H12" stroke-width="2.5"/><circle cx="17" cy="27" r="2.5" stroke-width="2"/><circle cx="35" cy="27" r="2.5" stroke-width="2"/><path d="M22 15 H34" stroke="#2F6FD6" stroke-width="2.5"/></svg>
@@ -209,9 +209,16 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
   </div>
 </div>
 <div class="reg" id="reg" hidden><div class="reg-in" role="dialog" aria-modal="true" aria-labelledby="regT">
-  <h2 id="regT">名前を登録してください</h2>
-  <p>記録の「記入者」に使います。最初の1回だけです。</p>
+  <h2 id="regT">はじめの設定</h2>
+  <p>このスマホで1回だけです。</p>
+  <label for="regName" style="font-weight:700">名前（フルネーム）</label>
   <input id="regName" placeholder="例：鎌田 直樹" autocomplete="name">
+  <p style="font-size:.85rem;margin:0">記録の「記入者」や案件の「受けた人」に入ります。</p>
+  <div id="regTkBox">
+    <label for="regTk" style="font-weight:700;display:block;margin-top:10px">案件の合い言葉（あれば）</label>
+    <input id="regTk" placeholder="github_pat_ で始まる文字、または配られたリンク" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p style="font-size:.85rem;margin:0">案件・営業記録・各社資料・検査の共有に使います。Teams で配られたリンクをそのまま貼っても大丈夫です。あとからでも入れられます。</p>
+  </div>
   <div class="err" id="regErr"></div>
   <button type="button" class="go" id="regGo">登録する</button>
 </div></div>
@@ -221,16 +228,25 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
   var get = function(){ try{ return localStorage.getItem("anm-name") || ""; }catch(e){ return ""; } };
   var reg = document.getElementById("reg"), inp = document.getElementById("regName"), err = document.getElementById("regErr");
   function show(){ var n = get(); document.getElementById("me").hidden = !n; document.getElementById("meName").textContent = n; }
-  function open(){ var old = ""; try{ old = get() || localStorage.getItem("leak-writer") || ""; }catch(e){} inp.value = old; err.textContent = ""; reg.hidden = false; setTimeout(function(){ inp.focus(); }, 50); }
+  function open(){ var old = ""; try{ old = get() || localStorage.getItem("leak-writer") || ""; }catch(e){} inp.value = old; err.textContent = ""; document.getElementById("regTkBox").hidden = !!tkOf(); reg.hidden = false; setTimeout(function(){ inp.focus(); }, 50); }
+  var tkOf = function(){ try{ return localStorage.getItem("anken-token") || ""; }catch(e){ return ""; } };
   document.getElementById("regGo").onclick = function(){
     var v = inp.value.trim().replace(/\s+/g," ");
     if(v.replace(/\s/g,"").length < 2){ err.textContent = "姓と名を入れてください"; inp.focus(); return; }
-    try{ localStorage.setItem("anm-name", v); }catch(e){}
+    var tk = document.getElementById("regTk").value.trim(), m = tk.match(/(github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9_]+)/);
+    if(tk && !m){ err.textContent = "合い言葉は github_pat_ で始まる文字です。わからなければ空のままで大丈夫です"; return; }
+    try{ localStorage.setItem("anm-name", v); if(m) localStorage.setItem("anken-token", m[1]); }catch(e){}
     reg.hidden = true; show();
   };
   inp.onkeydown = function(e){ if(e.key === "Enter") document.getElementById("regGo").click(); };
   document.getElementById("meEdit").onclick = open;
+  // 配られた案件のリンク（#t=…）でメニューが開かれたときも合い言葉を覚える
+  var hm = location.hash.match(/[#&]t=([A-Za-z0-9_]+)/); if(hm){ try{ localStorage.setItem("anken-token", hm[1]); }catch(e){} history.replaceState(null, "", location.pathname + location.search); }
   show(); if(!get()) open();
+  else if(!tkOf()){ var nb = document.createElement("button"); nb.type = "button"; nb.textContent = "案件の合い言葉を入れる（案件・営業記録・各社資料で使います）"; nb.style.cssText = "display:block;width:calc(100% - 24px);margin:8px 12px 0;min-height:44px;padding:8px 14px;border-radius:12px;border:1px dashed #1F4E8C;background:transparent;color:#1F4E8C;font:inherit;font-weight:700;cursor:pointer"; nb.onclick = function(){ open(); nb.remove(); }; document.body.insertBefore(nb, document.body.firstChild); }
+  // Teams・LINE などのアプリの中で開かれたら、保存が消えることを知らせる
+  var ua = navigator.userAgent || "", inApp = /Line\/|FBAN|FBAV|Instagram|MicrosoftTeams|Teams\/|TeamsMobile|GSA\//i.test(ua) || (/iPhone|iPad/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone);
+  if(inApp){ var w = document.createElement("div"); w.setAttribute("role", "alert"); w.style.cssText = "margin:8px 12px 0;padding:12px 14px;border-radius:12px;background:#FFF1DE;color:#8A4600;font-weight:700;line-height:1.6"; w.innerHTML = "このままだと名前や合い言葉が消えます。右上（または下）のメニューから「Safariで開く」を選び、ホーム画面に追加して、次からはホーム画面の「ANM」から開いてください。"; document.body.insertBefore(w, document.body.firstChild); }
 })();
 (function(){
   // 今日の日付と、今いる所の気温（Open-Meteo）
@@ -316,6 +332,6 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
 })();
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
-<div class="ver">v238</div>
+<div class="ver">v242</div>
 </body>
 </html>

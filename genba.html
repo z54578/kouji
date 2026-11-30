@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>現場ごとの記録</title>
+<title>各社資料（一覧）</title>
 <style>
 :root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--soft:#DDE1DF;--focus:#1F4E8C;--ng:#B42318;--ob:#E3ECF8;--of:#1F4E8C;--ib:#FFF1DE;--if:#8A4600;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme: dark){:root{--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--soft:#2A3236;--focus:#7FA8E0;--ng:#F59A90;--ob:#1E2A3D;--of:#9CC0F0;--ib:#3A2A14;--if:#F2B66D;color-scheme:dark}}
@@ -51,12 +51,12 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:
   window.ANM_BACK = function(){ if(hist.length > 1){ hist.pop(); var p = hist[hist.length-1]; p[0](p[1]); return true; } return false; };
   function viewList(){
     var L = SITES.filter(function(s){ return !q || s.name.normalize("NFKC").indexOf(q.normalize("NFKC")) >= 0; }).sort(function(a, b){ return a.up < b.up ? 1 : -1; });
-    view.innerHTML = '<h1>現場ごとの記録</h1><p class="msg">注文と請求書を、現場ごとにまとめています。</p>' +
+    view.innerHTML = '<h1>各社資料</h1><p class="msg">記録のある現場の一覧です。押すと、その現場の検査・案件・営業・注文・請求書をまとめて見られます。台帳の一覧のカードの「各社資料」からも開けます。</p>' +
       '<label for="q" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">現場名で探す</label><input id="q" placeholder="現場名で探す" value="' + esc(q) + '">' +
       '<div class="list">' + (L.length ? L.map(function(s){ return '<button type="button" class="card" data-n="' + s.n + '"><b>' + esc(s.name) + '</b><span class="sub">記録 ' + s.comments + '件　最後の記録 ' + fmt(s.up) + '</span></button>'; }).join("") : '<p class="empty">' + (SITES.length ? "見つかりません" : "まだ記録がありません。材料注文で現場名を入れて注文するか、請求書の読み取りから記録してください") + '</p>') + '</div>' +
       '<p><a href="./seikyu.html">請求書を読み取る</a></p>';
     var qi = $("q"); qi.oninput = function(){ q = qi.value; var pos = qi.selectionStart; viewList(); var n = $("q"); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} };
-    view.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ show(viewSite, +b.dataset.n); }; });
+    view.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ var s = SITES.filter(function(x){ return x.n === +b.dataset.n; })[0]; if(!s) return; var id = (s.body.match(/現場ID：(.*)/) || [])[1] || ""; location.href = "./kakusha.html?" + (id.trim() ? "id=" + encodeURIComponent(id.trim()) : "name=" + encodeURIComponent(s.name)); }; });
   }
   async function viewSite(n){
     var s = SITES.filter(function(x){ return x.n === n; })[0]; if(!s){ viewList(); return; }

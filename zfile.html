@@ -204,6 +204,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
 .app-rent .toolbar,.app-rent #shaken,.app-rent #cartbtn,.app-rent .bnav,.app-rent .grps,.app-rent .recent,
 .app-inn .toolbar,.app-inn #shaken,.app-inn #cartbtn,.app-inn .bnav,.app-inn .grps,.app-inn .recent{display:none!important}
 </style>
+<script src="./genba.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -962,6 +963,8 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   var cart = {items:[], who:"", site:"", due:""};
   try{ var cs = JSON.parse(localStorage.getItem(CKEY)); if(cs && Array.isArray(cs.items)) cart = cs; }catch(e){}
   if(!cart.who) cart.who = (function(){ try{ return localStorage.getItem("anm-name") || ""; }catch(e){ return ""; } })(); // 注文者：ANMに登録した名前
+  (function(){ var m = location.search.match(/[?&]job=([^&]+)/); if(m){ try{ window.__presetJob = decodeURIComponent(m[1].replace(/\+/g, " ")); }catch(e){} } })();
+  if(window.__presetJob){ cart.job = window.__presetJob; try{ localStorage.setItem(CKEY, JSON.stringify(cart)); }catch(e){} } // 各社資料の「＋ 注文」から来たとき
   function saveCart(){ try{ localStorage.setItem(CKEY, JSON.stringify(cart)); }catch(e){} }
   function findM(n){ for(var i=0;i<M.length;i++) if(M[i].n===n) return M[i]; return null; }
   function toast(t){ var el = document.getElementById("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(function(){ el.hidden = true; }, t.length > 20 ? 4000 : 1800); }
@@ -975,6 +978,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   function isoToday(){ var d = new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
   function dueTxt(v){ v = String(v||""); var m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return v; var d = new Date(+m[1], +m[2]-1, +m[3]); return (+m[2])+"月"+(+m[3])+"日（"+"日月火水木金土".charAt(d.getDay())+"）"; }
   // 現場名の候補：漏洩検査の台帳（sites.json）から
+  (function(){ var m = location.search.match(/[?&]job=([^&]+)/); if(m){ try{ window.__presetJob = decodeURIComponent(m[1].replace(/\+/g, " ")); }catch(e){} } })();
   var siteNames = [], siteAddr = {}; fetch("sites.json").then(function(r){ return r.json(); }).then(function(l){ var seen = {}; l.forEach(function(x){ var n = (x.site+(x.fac ? " "+x.fac : "")).replace(/\s+/g," ").trim(); if(n && !seen[n]){ seen[n] = 1; siteNames.push(n); siteAddr[n] = String(x.addr||"").trim(); } }); var opts = siteNames.map(function(n){ return '<option value="'+esc(n)+'">'; }).join(""); var dl = document.getElementById("jobDL"); if(dl) dl.innerHTML = opts;
     var gd = document.getElementById("siteDL"); if(!gd){ gd = document.createElement("datalist"); gd.id = "siteDL"; document.body.appendChild(gd); } gd.innerHTML = opts; }).catch(function(){});
   // 注文を現場ごとの記録に貯める（案件と同じ合い言葉がこのスマホにあるときだけ）
@@ -1001,6 +1005,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   }
   // 現場名を選ぶと、台帳の住所を納品先の住所に入れる
   function wireJob(){ var el = document.getElementById("c-job"); if(!el) return;
+    if(window.ANM_GENBA && ANM_GENBA.picker && !el.dataset.pk){ el.dataset.pk = "1"; ANM_GENBA.picker(el, document.getElementById("c-jobsug"), null); }
     var fill = function(){ cart.job = el.value; var a = siteAddr[el.value.replace(/\s+/g," ").trim()];
       if(a){ cart.site = a; var s2 = document.getElementById("c-site"); if(s2) s2.value = a; var hn = document.getElementById("c-jobaddr"); if(hn){ hn.textContent = "住所："+a; hn.hidden = false; } }
       saveCart(); };
@@ -1016,7 +1021,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     }
     h += cart.items.map(function(it, i){ return '<div class="citem"><div><b>'+esc(it.n)+'</b><span>'+(it.size ? esc(it.size)+'・' : '')+esc(it.qty)+'・'+(it.order ? esc(it.order) : '注文先未登録')+'</span></div><button type="button" class="gbtn" data-del="'+i+'" aria-label="'+esc(it.n)+'をカートから外す">外す</button></div>'; }).join("");
     h += '<label class="cfield">注文者<input id="c-who" value="'+esc(cart.who)+'" placeholder="名前"></label>'+
-      '<label class="cfield">現場名<input id="c-job" list="jobDL" value="'+esc(cart.job||"")+'" placeholder="例：〇〇石油 〇〇SS（入れると候補が出ます）"></label><datalist id="jobDL">'+siteNames.map(function(n){ return '<option value="'+esc(n)+'">'; }).join("")+'</datalist><p id="c-jobaddr" class="jobaddr"'+(cart.job && siteAddr[(cart.job||"").replace(/\s+/g," ").trim()] ? '' : ' hidden')+'>住所：'+esc(siteAddr[(cart.job||"").replace(/\s+/g," ").trim()]||"")+'</p>'+
+      '<label class="cfield">現場名<input id="c-job" value="'+esc(cart.job||"")+'" placeholder="名前の一部を入れると台帳から出ます"></label><div id="c-jobsug" role="listbox" aria-label="台帳の現場の候補"></div><p id="c-jobaddr" class="jobaddr"'+(cart.job && siteAddr[(cart.job||"").replace(/\s+/g," ").trim()] ? '' : ' hidden')+'>住所：'+esc(siteAddr[(cart.job||"").replace(/\s+/g," ").trim()]||"")+'</p>'+
          '<div class="cfield">納品場所<div class="chips" id="c-dest">'+["会社","現場"].map(function(x){ return '<button type="button" class="chip" data-d="'+x+'" aria-pressed="'+((cart.dest||"会社")===x)+'">'+x+'に納品</button>'; }).join("")+'</div></div>'+
          ((cart.dest||"会社")==="現場" ? '<label class="cfield">納品する現場の住所<input id="c-site" value="'+esc(cart.site)+'" placeholder="例：帯広市〇〇"></label>' : '')+
          '<label class="cfield">希望納期<input id="c-due" type="date" value="'+esc(/^\d{4}-\d{2}-\d{2}$/.test(cart.due||"") ? cart.due : "")+'" min="'+isoToday()+'"></label>'+(cart.due ? '<p class="cfield" style="margin:4px 0 0;font-size:.85rem">メールには「'+esc(dueTxt(cart.due))+'」と入ります</p>' : '');
@@ -1589,7 +1594,6 @@ if("serviceWorker" in navigator){ window.addEventListener("load", function(){ na
   document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest('a[href^="mailto:"]'); if(!a || e.defaultPrevented) return; e.preventDefault(); show(a.getAttribute("href")); });
 })();
 </script>
-<script src="./genba.js"></script>
 <script src="./back.js"></script>
 </body>
 </html>

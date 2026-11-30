@@ -81,7 +81,7 @@ a.site.o .due b{color:var(--err)}
 .search{width:100%;margin-top:10px}
 .sitebox{margin-bottom:8px}
 .sitebox a.site{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
-.acts2{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;background:var(--surface);overflow:hidden}
+.acts2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;background:var(--surface);overflow:hidden}
 .acts2 a{display:flex;align-items:center;justify-content:center;min-height:42px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.9rem;border-left:1px solid var(--line)}
 .acts2 a:first-child{border-left:0}
 .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:12px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
@@ -132,6 +132,7 @@ table.ht th.o{color:#B42318}
 .cutsw a:first-child{border-left:0}
 .cutsw a[aria-current="page"]{background:var(--ink,#1C2326);color:var(--surface,#fff)}
 </style>
+<script src="./genba.js"></script>
 </head>
 <body>
 <div class="wrap pcw">
@@ -202,7 +203,7 @@ table.ht th.o{color:#B42318}
       (kind === "meter" ? '<div class="meta">計量機 '+s.meters.length+'台・検定期限 '+esc(s.meters.map(function(m){ return m["検定期限"]; }).filter(function(v){ return pdue(v); }).sort(function(a,b){ return pdue(a)-pdue(b); }).filter(function(v,i,a){ return a.indexOf(v)===i; }).slice(0,3).join("・")||"不明")+'</div>' : '') +
       (kind === "lorry" ? '<div class="meta">'+s.mob.map(function(l){ return esc(l["車番"]||"")+(l["検査期限"] ? '（'+esc(l["検査期限"])+'）' : ''); }).join("、")+'</div><div class="meta" style="color:#B42318">ローリーの検査・検定は 6月〜9月第1週</div>' : '') +
       (kind !== "tank" ? '' : '<div class="meta">前回 '+esc(s.prevDate||"不明")+(s.prevNo ? '（No.'+esc(String(s.prevNo).replace(/^\s*N[Oo][.,]?\s*(N[Oo][.,]?\s*)?/,''))+'）' : '')+(s.cycle ? '・周期 '+esc(s.cycle) : '')+'</div>')+'</div></a>'+
-      '<div class="acts2">'+(s.addr ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.addr)+'" target="_blank" rel="noopener">ナビ</a>' : '')+(tel ? '<a href="tel:'+tel.replace(/[^0-9+]/g,"")+'">電話</a>' : '')+'<a href="./leak.html?id='+encodeURIComponent(s.id)+'">記録用紙</a></div></div>';
+      '<div class="acts2"><a href="./kakusha.html?id='+encodeURIComponent(s.id)+'">各社資料</a>'+(s.addr ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.addr)+'" target="_blank" rel="noopener">ナビ</a>' : '')+(tel ? '<a href="tel:'+tel.replace(/[^0-9+]/g,"")+'">電話</a>' : '')+'<a href="./leak.html?id='+encodeURIComponent(s.id)+'">記録用紙</a></div></div>';
   }
   function byHou(list){
     var h = "";
@@ -262,13 +263,20 @@ table.ht th.o{color:#B42318}
   document.getElementById("q").addEventListener("input", function(e){ q = e.target.value; draw(); });
   fetch("sites.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(list){
     var done = {}; try{ done = JSON.parse(localStorage.getItem("leak-done-v1")) || {}; }catch(e){}
-    all = list.map(function(s){ var o = done[s.id]; if(o && (!s.last || o.last > s.last)){ s.last = o.last; s.prevDate = o.prevDate; s.prevNo = o.prevNo; } s.region = region(s.addr); s.hou = hou(s.region); s.dueT = due(s);
+    var shared = window.ANM_GENBA ? ANM_GENBA.inspections() : {};
+    all = list.map(function(s){ var o = done[s.id]; if(o && (!s.last || o.last > s.last)){ s.last = o.last; s.prevDate = o.prevDate; s.prevNo = o.prevNo; } var sh = shared[s.id]; if(sh && (!s.last || sh.last > s.last)){ s.last = sh.last; s.prevDate = sh.prevDate; s.prevNo = sh.prevNo; } s.region = region(s.addr); s.hou = hou(s.region); s.dueT = due(s);
       s.meters = s.meters || []; s.mob = s.mob || [];
       s.dueM = earliest(s.meters.map(function(m){ return pdue(m["検定期限"]); }));
       s.dueL = earliest(s.mob.map(function(l){ return pdue(l["検査期限"]); }));
       s.due = s.dueT; return s; });
     all.sort(function(a,b){ if(!a.dueT) return -1; if(!b.dueT) return 1; return a.dueT - b.dueT; });
     draw();
+    // ほかの人が送った「検査済み」を取りに行って、新しければ一覧を直す
+    if(window.ANM_GENBA && ANM_GENBA.token()) ANM_GENBA.syncInspections().then(function(m){
+      var ch = false;
+      all.forEach(function(s){ var sh = m[s.id]; if(sh && (!s.last || sh.last > s.last)){ s.last = sh.last; s.prevDate = sh.prevDate; s.prevNo = sh.prevNo; s.dueT = due(s); s.due = s.dueT; ch = true; } });
+      if(ch){ all.sort(function(a,b){ if(!a.dueT) return -1; if(!b.dueT) return 1; return a.dueT - b.dueT; }); draw(); }
+    }).catch(function(){});
   }).catch(function(){ document.getElementById("list").innerHTML = '<p class="lead" style="margin-top:16px">台帳を読み込めませんでした。電波のある所で開き直してください。</p>'; });
 })();
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }

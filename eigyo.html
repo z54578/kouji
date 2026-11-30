@@ -66,6 +66,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border-top:1px solid var(--soft);padding:6px 8px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:700}
 </style>
+<script src="./genba.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -157,6 +158,8 @@ th{color:var(--muted);font-weight:700}
   var SITES = null;
   function norm(s){ return String(s||"").normalize("NFKC").toLowerCase().replace(/株式会社|有限会社|合同会社|\(株\)|\(有\)/g, "").replace(/[\u30a1-\u30f6]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/[\s・.,、。()\-_|｜]/g, ""); }
   function loadSites(){ if(SITES) return Promise.resolve(SITES); return fetch("./sites.json").then(function(r){ return r.json(); }).then(function(L){ SITES = L.map(function(s){ var name = (s.site + (s.fac ? " " + s.fac : "")).replace(/\s+/g, " ").trim(); return { id: s.id, name: name, addr: s.addr || "", hou: hou(region(s.addr)), k: norm(name + (s.addr||"")) }; }); return SITES; }).catch(function(){ SITES = []; return SITES; }); }
+  // 共通の部品があれば、台帳の読み込みと探し方はそちらを使う
+  if(window.ANM_GENBA){ norm = ANM_GENBA.key; loadSites = function(){ return ANM_GENBA.sites(); }; }
 
   // ---- 一覧 ----
   var filter = "open";
@@ -183,6 +186,7 @@ th{color:var(--muted);font-weight:700}
   }
 
   // ---- 新しい記録 ----
+  var preSite = null; // 各社資料の「＋ 営業記録」から来たときの現場
   function viewNew(){
     var chosen = null;
     view.innerHTML = '<h1 style="font-size:1.4rem">新しい営業記録</h1><p class="msg">' + esc(PNAME) + '</p>' +
@@ -193,6 +197,7 @@ th{color:var(--muted);font-weight:700}
       '<div class="field"><label for="fVisit">今日の訪問の記録</label><textarea id="fVisit" rows="4" placeholder="話した内容、お客様の反応、困っていること"></textarea></div>' +
       '<button type="button" class="main" id="save" style="min-height:52px">登録して全員に共有</button>';
     var fs = $("fSite"), sug = $("sug");
+    if(preSite){ var ps = preSite; preSite = null; fs.value = ps.name; if(ps.id) loadSites().then(function(L){ var s = L.filter(function(x){ return x.id === ps.id; })[0]; if(s){ chosen = s; fs.value = s.name; $("fSiteHelp").textContent = s.addr + "（" + s.hou + "）"; } }); }
     fs.addEventListener("input", function(){
       chosen = null; var q = norm(fs.value); if(!q){ sug.innerHTML = ""; return; }
       loadSites().then(function(L){
@@ -318,7 +323,8 @@ th{color:var(--muted);font-weight:700}
     if(!token){ view.innerHTML = '<h1>' + esc(PNAME) + '</h1><div class="box" style="padding:16px"><b>このスマホではまだ使えません</b><p class="msg">営業記録は、案件と同じ合い言葉で使います。会社で配られた「案件のリンク」を、このスマホで1回開いてください。</p></div>'; return; }
     ensureLabels();
     go(viewList);
-    refresh().then(function(){ var cur = stack[stack.length-1]; if(cur && cur[0] === viewList) viewList(); });
+    if(/[?&]new=1/.test(location.search)){ var g = function(k){ var m = location.search.match(new RegExp("[?&]" + k + "=([^&]+)")); try{ return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : ""; }catch(e){ return ""; } }; preSite = { name: g("site"), id: g("sid") }; go(viewNew); }
+    refresh().then(function(){ var cur = stack[stack.length-1]; if(cur && cur[0] === viewList) viewList(); var nn = (location.search.match(/[?&]n=(\d+)/) || [])[1]; if(nn) go(viewDetail, +nn); });
   }
   start();
 })();
