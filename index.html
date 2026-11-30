@@ -166,6 +166,14 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="6" y="4" width="36" height="26" rx="3" stroke-width="2.5"/><path d="M12 12 H36 M12 18 H30 M12 24 H24" stroke="#2F6FD6" stroke-width="2.5"/></svg>
     <div><b>案件</b><span>営業で頼まれた案件を登録して、進み具合と完了を全員で共有する</span></div>
   </a>
+  <a class="tool" href="./seikyu.html">
+    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M12 3 H34 V29 L30 26 L26 29 L22 26 L18 29 L12 26 Z" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 10 H29 M17 15 H29 M17 20 H24" stroke="#2F6FD6" stroke-width="2.5"/></svg>
+    <div><b>請求書の読み取り</b><span>スキャンか写真から読み取って、現場ごとの記録に入れる</span></div>
+  </a>
+  <a class="tool" href="./genba.html">
+    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M6 8 H20 L24 12 H42 V28 H6 Z" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 19 H36" stroke="#2F6FD6" stroke-width="2.5"/></svg>
+    <div><b>現場ごとの記録</b><span>注文と請求書を、現場ごとにまとめて見る</span></div>
+  </a>
   <a class="tool" href="./zfile.html?app=order">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M4 5 H10 L15 22 H38 L42 10 H12" stroke-width="2.5"/><circle cx="17" cy="27" r="2.5" stroke-width="2"/><circle cx="35" cy="27" r="2.5" stroke-width="2"/><path d="M22 15 H34" stroke="#2F6FD6" stroke-width="2.5"/></svg>
     <div><b>材料注文</b><span>材料をカートに入れて、注文・見積のメールを作る</span></div>
@@ -188,11 +196,11 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
   </a>
   <a class="tool" href="./remote-meter.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="6" y="8" width="22" height="20" rx="2" stroke-width="2.5"/><path d="M11 22 A6 6 0 0 1 23 22" stroke-width="2"/><path d="M17 22 L20 17" stroke-width="2"/><path d="M33 12 A6 6 0 0 1 39 6 M33 18 A12 12 0 0 1 45 6" stroke="#2F6FD6" stroke-width="2.5"/></svg>
-    <div><b>遠隔検針システム</b><span>準備中</span></div>
+    <div><b>遠隔検針システム</b><span>営業記録（訪問・質疑応答・同僚のアドバイス）と統計</span></div>
   </a>
   <a class="tool" href="./gen-load.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="4" y="9" width="30" height="18" rx="2" stroke-width="2.5"/><path d="M8 27 V30 M30 27 V30" stroke-width="2.5"/><path d="M21 12 L15 19 H20 L17 25 L25 17 H20 L23 12 Z" fill="#2F6FD6" stroke="none"/><path d="M34 15 H40 V21 H34" stroke-width="2.5"/><path d="M40 18 H45" stroke-width="2.5"/></svg>
-    <div><b>非常用発電機負荷試験</b><span>準備中</span></div>
+    <div><b>非常用発電機負荷試験</b><span>営業記録（訪問・質疑応答・同僚のアドバイス）と統計</span></div>
   </a>
   <a class="tool" href="./checklist.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="10" y="3" width="28" height="27" rx="2" stroke-width="2.5"/><path d="M15 11 L18 14 L23 9" stroke="#2F6FD6" stroke-width="2.5"/><path d="M26 12 H33" stroke-width="2.5"/><path d="M15 21 L18 24 L23 19" stroke="#2F6FD6" stroke-width="2.5"/><path d="M26 22 H33" stroke-width="2.5"/></svg>
@@ -245,7 +253,7 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
   var CATS = [
     {k:"calc", n:"計算", a:["./pc.html","./cut.html","./foam-set.html","./sump-hole.html"]},
     {k:"insp", n:"検定・検査", a:["./leak-set.html","./report.html","./kentei.html","./remote-meter.html","./gen-load.html"]},
-    {k:"prep", n:"手配", a:["./anken.html","./zfile.html?app=order","./zfile.html?app=rent","./zfile.html?app=inn","./vehicle.html"]},
+    {k:"prep", n:"手配", a:["./anken.html","./seikyu.html","./genba.html","./zfile.html?app=order","./zfile.html?app=rent","./zfile.html?app=inn","./vehicle.html"]},
     {k:"book", n:"ハンドブック", a:["./help.html","./zfile.html","./gyomu.html"]},
     {k:"check", n:"チェックリスト", a:["./checklist.html"]}
   ];
@@ -308,6 +316,6 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
 })();
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
-<div class="ver">v233</div>
+<div class="ver">v238</div>
 </body>
 </html>

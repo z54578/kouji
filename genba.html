@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>現場ごとの記録</title>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--soft:#DDE1DF;--focus:#1F4E8C;--ng:#B42318;--ob:#E3ECF8;--of:#1F4E8C;--ib:#FFF1DE;--if:#8A4600;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root{--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--soft:#2A3236;--focus:#7FA8E0;--ng:#F59A90;--ob:#1E2A3D;--of:#9CC0F0;--ib:#3A2A14;--if:#F2B66D;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px 96px;display:flex;flex-direction:column;gap:12px}
+a{color:var(--focus)}
+h1{margin:0;font-size:1.6rem}
+input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);width:100%;min-height:48px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.card{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%}
+.card b{font-size:16px}
+.sub{font-size:12.5px;color:var(--muted)}
+.tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;margin-right:6px}
+.t-o{background:var(--ob);color:var(--of)}.t-i{background:var(--ib);color:var(--if)}
+.list{display:flex;flex-direction:column;gap:10px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.ent{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--soft)}
+.ent:first-child{border-top:0}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.kpi b{display:block;font-size:1.4rem}
+.msg{font-size:14px;color:var(--muted);margin:0}
+.err{color:var(--ng)}
+.empty{padding:16px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="view"></div>
+  <p class="msg" id="status" role="status" aria-live="polite"></p>
+</div>
+<script src="./genba.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var view = $("view"), status = $("status"), SITES = [], q = "";
+  var say = function(t, bad){ status.textContent = t || ""; status.className = "msg" + (bad ? " err" : ""); };
+  var fmt = function(iso){ var d = new Date(iso); return d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate(); };
+  var yen = function(v){ return v ? Number(v).toLocaleString() + "円" : "—"; };
+  var hist = [];
+  function show(fn, arg){ hist.push([fn, arg]); fn(arg); try{ window.scrollTo(0, 0); }catch(e){} }
+  window.ANM_BACK = function(){ if(hist.length > 1){ hist.pop(); var p = hist[hist.length-1]; p[0](p[1]); return true; } return false; };
+  function viewList(){
+    var L = SITES.filter(function(s){ return !q || s.name.normalize("NFKC").indexOf(q.normalize("NFKC")) >= 0; }).sort(function(a, b){ return a.up < b.up ? 1 : -1; });
+    view.innerHTML = '<h1>現場ごとの記録</h1><p class="msg">注文と請求書を、現場ごとにまとめています。</p>' +
+      '<label for="q" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">現場名で探す</label><input id="q" placeholder="現場名で探す" value="' + esc(q) + '">' +
+      '<div class="list">' + (L.length ? L.map(function(s){ return '<button type="button" class="card" data-n="' + s.n + '"><b>' + esc(s.name) + '</b><span class="sub">記録 ' + s.comments + '件　最後の記録 ' + fmt(s.up) + '</span></button>'; }).join("") : '<p class="empty">' + (SITES.length ? "見つかりません" : "まだ記録がありません。材料注文で現場名を入れて注文するか、請求書の読み取りから記録してください") + '</p>') + '</div>' +
+      '<p><a href="./seikyu.html">請求書を読み取る</a></p>';
+    var qi = $("q"); qi.oninput = function(){ q = qi.value; var pos = qi.selectionStart; viewList(); var n = $("q"); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} };
+    view.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ show(viewSite, +b.dataset.n); }; });
+  }
+  async function viewSite(n){
+    var s = SITES.filter(function(x){ return x.n === n; })[0]; if(!s){ viewList(); return; }
+    view.innerHTML = '<h1 style="font-size:1.35rem">' + esc(s.name) + '</h1><p class="msg">読み込み中…</p>';
+    try{
+      var E = await ANM_GENBA.entries(n);
+      var ord = E.filter(function(e){ return e.kind === "注文"; }), inv = E.filter(function(e){ return e.kind === "請求書"; });
+      var sum = inv.reduce(function(a, e){ return a + (+e.f["金額"] || 0); }, 0);
+      var addr = (s.body.match(/住所：(.*)/) || [])[1] || "";
+      view.innerHTML = '<h1 style="font-size:1.35rem">' + esc(s.name) + '</h1>' + (addr ? '<p class="sub">' + esc(addr) + '</p>' : '') +
+        '<div class="kpi"><div><span class="sub">注文</span><b>' + ord.length + '件</b></div><div><span class="sub">請求書の合計</span><b>' + yen(sum) + '</b></div></div>' +
+        '<h2 style="font-size:1.05rem;margin:6px 0 0">記録（新しい順）</h2><div class="box">' + (E.length ? E.slice().reverse().map(function(e){
+          var isI = e.kind === "請求書";
+          var head = isI ? esc(e.f["請求元"] || "") + "　" + yen(e.f["金額"]) + (e.f["支払期限"] ? "　期限 " + esc(e.f["支払期限"]) : "") : esc(e.f["注文先"] || "") + (e.f["希望納期"] ? "　納期 " + esc(e.f["希望納期"]) : "");
+          var items = e.text.split(/\n/).filter(function(l){ return /^品物：/.test(l); }).map(function(l){ return esc(l.replace(/^品物：/, "・")); }).join("<br>");
+          return '<div class="ent"><span class="sub"><span class="tag ' + (isI ? "t-i" : "t-o") + '">' + esc(e.kind) + '</span>' + esc(e.who) + '　' + fmt(e.at) + '</span><span>' + head + '</span>' +
+            (items ? '<span class="sub">' + items + '</span>' : '') + (isI && (e.f["内容"] || e.f["請求書番号"]) ? '<span class="sub">' + esc([e.f["内容"], e.f["請求書番号"] ? "No." + e.f["請求書番号"] : ""].filter(Boolean).join("　")) + '</span>' : '') +
+            (e.f["メモ"] ? '<span class="sub">メモ：' + esc(e.f["メモ"]) + '</span>' : '') + '</div>';
+        }).join("") : '<p class="empty">まだ記録はありません</p>') + '</div>';
+    }catch(e){ view.innerHTML = '<h1 style="font-size:1.35rem">' + esc(s.name) + '</h1><p class="msg err">読み込めませんでした。電波のある所で開き直してください</p>'; }
+  }
+  async function start(){
+    if(!ANM_GENBA.token()){ view.innerHTML = '<h1>現場ごとの記録</h1><p class="msg">このスマホではまだ使えません。会社で配られた「案件のリンク」を1回開いてください。</p>'; return; }
+    show(viewList); say("読み込み中…");
+    try{ SITES = await ANM_GENBA.list(); say(""); if(hist.length === 1) viewList(); }
+    catch(e){ say(e.message === "auth" ? "合い言葉が使えません" : "読み込めませんでした。電波のある所で開き直してください", true); }
+  }
+  start();
+})();
+</script>
+<script src="./back.js"></script>
+</body>
+</html>

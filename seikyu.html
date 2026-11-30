@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>請求書の読み取り</title>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--soft:#DDE1DF;--focus:#1F4E8C;--on:#FFFFFF;--ng:#B42318;--okb:#E3F1E6;--okf:#1F6B3A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root{--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--soft:#2A3236;--focus:#7FA8E0;--on:#10161C;--ng:#F59A90;--okb:#1E3326;--okf:#8BD3A0;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px 96px;display:flex;flex-direction:column;gap:14px}
+a{color:var(--focus)}
+h1{margin:0;font-size:1.6rem}
+h2{margin:0;font-size:1.1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn,button{font:inherit;font-size:15px;min-height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--focus);border-color:var(--focus);color:var(--on);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.muted{color:var(--muted);font-size:.92rem;margin:0}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-size:14px;font-weight:700}
+input,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);width:100%}
+input{min-height:48px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+img.prev{max-width:100%;border-radius:8px;border:1px solid var(--line)}
+progress{width:100%;height:12px}
+.sug{display:flex;flex-direction:column;gap:6px}
+.sug button{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 12px}
+.sub{font-size:12.5px;color:var(--muted)}
+.ok{background:var(--okb);color:var(--okf);border-radius:10px;padding:10px 12px;font-weight:700}
+.err{color:var(--ng)}
+details pre{white-space:pre-wrap;font-size:12px;background:rgba(127,127,127,.1);padding:8px;border-radius:8px;max-height:240px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>請求書の読み取り</h1>
+  <p class="muted">請求書を読み取って、現場ごとの記録に入れます。読み取りはこのスマホ・パソコンの中だけで行い、画像は外に送りません。</p>
+
+  <section class="card" aria-labelledby="h1x">
+    <h2 id="h1x">1　請求書を入れる</h2>
+    <div class="row">
+      <label class="btn main">写真を撮る<input id="cam" type="file" accept="image/*" capture="environment" class="sr"></label>
+      <label class="btn">スキャン・ファイルを選ぶ<input id="file" type="file" accept="image/*,application/pdf" class="sr"></label>
+    </div>
+    <p class="muted">きれいに読むコツ：紙を平らに置き、明るい所で真上から、1枚全体が入るように。スキャンした PDF なら、さらに正確です。</p>
+    <img id="prev" class="prev" alt="読み込んだ請求書" hidden>
+    <div id="prog" hidden><progress id="pbar" max="100" value="0"></progress><p class="muted" id="ptxt">読み取りの準備中…（はじめては1分ほどかかります）</p></div>
+  </section>
+
+  <section class="card" id="form" hidden aria-labelledby="h2x">
+    <h2 id="h2x">2　読み取った中身を確かめる</h2>
+    <p class="muted">違っている所は直してください。</p>
+    <div class="field"><label for="fSite">現場</label><input id="fSite" autocomplete="off" placeholder="名前の一部を入れると台帳から出ます"><div id="sug" class="sug" role="listbox" aria-label="台帳の現場の候補"></div><span class="sub" id="siteHint"></span></div>
+    <div class="field"><label for="fFrom">請求元</label><input id="fFrom"></div>
+    <div class="grid2"><div class="field"><label for="fDate">請求日</label><input id="fDate" placeholder="2026/11/30"></div><div class="field"><label for="fDue">支払期限</label><input id="fDue"></div></div>
+    <div class="grid2"><div class="field"><label for="fAmt">請求金額（税込・円）</label><input id="fAmt" inputmode="numeric"></div><div class="field"><label for="fNo">請求書番号</label><input id="fNo"></div></div>
+    <div class="field"><label for="fWhat">内容（件名・品名など）</label><input id="fWhat"></div>
+    <div class="field"><label for="fMemo">メモ</label><textarea id="fMemo" rows="2"></textarea></div>
+    <button type="button" class="main" id="save">現場の記録に入れる</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <details><summary>読み取った文字をそのまま見る</summary><pre id="raw"></pre></details>
+  </section>
+  <p><a href="./genba.html">現場ごとの記録を見る</a></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="./genba.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var SITES = [], chosen = null;
+  var norm = function(s){ return String(s||"").normalize("NFKC").toLowerCase().replace(/株式会社|有限会社|合同会社|\(株\)|\(有\)/g, "").replace(/[\u30a1-\u30f6]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/[\s・.,、。()\-_|｜]/g, ""); };
+  fetch("./sites.json").then(function(r){ return r.json(); }).then(function(L){ SITES = L.map(function(s){ var name = (s.site + (s.fac ? " " + s.fac : "")).replace(/\s+/g, " ").trim(); return { id: s.id, name: name, addr: s.addr || "", k: norm(name + (s.addr||"")), kf: norm(s.fac || ""), ks: norm(s.site) }; }); }).catch(function(){});
+
+  // 画像を、文字を読みやすい白黒の大きな画像にする
+  function toCanvas(src){
+    var W = 2000, scale = Math.min(1, W / src.width) * (src.width < 1200 ? 1.6 : 1);
+    var c = document.createElement("canvas"); c.width = Math.round(src.width * scale); c.height = Math.round(src.height * scale);
+    var g = c.getContext("2d"); g.drawImage(src, 0, 0, c.width, c.height);
+    var d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for(var i = 0; i < a.length; i += 4){ var y = 0.299*a[i] + 0.587*a[i+1] + 0.114*a[i+2]; y = y > 200 ? 255 : (y < 90 ? 0 : (y - 90) * 255 / 110); a[i] = a[i+1] = a[i+2] = y; }
+    g.putImageData(d, 0, 0); return c;
+  }
+  async function fileToCanvas(f){
+    if(/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)){
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      var pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise, page = await pdf.getPage(1);
+      var vp = page.getViewport({ scale: 2.5 }), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; return toCanvas(c);
+    }
+    var img = await new Promise(function(res, rej){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = rej; im.src = URL.createObjectURL(f); });
+    return toCanvas(img);
+  }
+  async function run(f){
+    if(!f) return;
+    $("form").hidden = true; $("prog").hidden = false; $("pbar").value = 0; $("ptxt").textContent = "読み取りの準備中…（はじめては1分ほどかかります）";
+    try{
+      var c = await fileToCanvas(f);
+      $("prev").src = c.toDataURL("image/jpeg", 0.6); $("prev").hidden = false;
+      var worker = await Tesseract.createWorker("jpn", 1, { logger: function(m){ if(m.status === "recognizing text"){ $("pbar").value = Math.round(m.progress * 100); $("ptxt").textContent = "読み取り中… " + Math.round(m.progress * 100) + "％"; } } });
+      var r = await worker.recognize(c); await worker.terminate();
+      fill(r.data.text || "");
+      $("prog").hidden = true; $("form").hidden = false; $("form").scrollIntoView({ behavior: "smooth" });
+    }catch(e){ $("ptxt").textContent = "読み取れませんでした。電波のある所で、もう一度入れてください（" + (e && e.message || e) + "）"; $("ptxt").className = "muted err"; }
+  }
+  $("cam").onchange = function(){ run(this.files[0]); this.value = ""; };
+  $("file").onchange = function(){ run(this.files[0]); this.value = ""; };
+
+  // 読み取った文字から、金額・日付・請求元などを探す
+  function num(s){ return String(s).replace(/[，,．.\s]/g, "").replace(/[^\d]/g, ""); }
+  function fill(text){
+    var t = text.normalize("NFKC"), lines = t.split(/\n/).map(function(l){ return l.replace(/\s+/g, " ").trim(); }).filter(Boolean), flat = lines.join("\n");
+    $("raw").textContent = t;
+    // 金額：合計・ご請求額の行を優先、なければ「¥」付きのいちばん大きな数
+    var amt = "";
+    lines.forEach(function(l){ if(!amt && /(ご?請求金額|ご請求額|合計金額|税込合計|総額|合計)/.test(l)){ var m = l.match(/[¥\\￥]?\s*([\d][\d,，. ]{2,})\s*円?/); if(m) amt = num(m[1]); } });
+    if(!amt){ var best = 0; (flat.match(/[¥\\￥]\s*[\d][\d,，]{2,}/g) || []).forEach(function(x){ var v = +num(x); if(v > best) best = v; }); if(best) amt = String(best); }
+    // 日付
+    var dates = [], re = /(令和\s*(\d{1,2})|20\d{2}|R\s*\d{1,2})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/g, m;
+    while((m = re.exec(flat))){ var y = m[2] ? 2018 + +m[2] : /^R/.test(m[1]) ? 2018 + +m[1].replace(/\D/g, "") : +m[1]; dates.push({ s: y + "/" + (+m[3]) + "/" + (+m[4]), i: m.index }); }
+    var dueLine = lines.filter(function(l){ return /(支払期限|お支払期限|支払期日|振込期限|お支払日|支払日)/.test(l); })[0] || "";
+    var due = ""; if(dueLine){ var dm = dueLine.normalize("NFKC").match(/(令和\s*\d{1,2}|20\d{2}|R\s*\d{1,2})\s*[年\/.\-]\s*\d{1,2}\s*[月\/.\-]\s*\d{1,2}/); if(dm){ var x = dates.filter(function(d){ return flat.indexOf(dm[0]) === d.i; })[0]; due = x ? x.s : dm[0]; } }
+    var date = (dates.filter(function(d){ return d.s !== due; })[0] || {}).s || "";
+    // 請求元：会社名らしい行（自社以外）
+    var from = (lines.filter(function(l){ return /(株式会社|有限会社|合同会社|\(株\)|\(有\)|㈱|㈲)/.test(l) && !/全日計/.test(l) && !/御中|様/.test(l); })[0] || "").replace(/(TEL|電話|〒).*$/, "").trim();
+    var no = ((flat.match(/(請求書?\s*(番号|No\.?|NO\.?)|伝票番号)\s*[:：]?\s*([A-Za-z0-9\-]+)/) || [])[3]) || "";
+    var what = ((flat.match(/(件名|工事名|品名)\s*[:：]?\s*(.+)/) || [])[2]) || "";
+    $("fAmt").value = amt; $("fDate").value = date; $("fDue").value = due; $("fFrom").value = from; $("fNo").value = no; $("fWhat").value = what.slice(0, 60);
+    // 現場：台帳の名前が文字の中にあれば、それを候補に
+    var kt = norm(flat), hit = null;
+    SITES.forEach(function(s){ if(s.kf && s.kf.length >= 3 && kt.indexOf(s.kf) >= 0 && kt.indexOf(s.ks) >= 0){ if(!hit || s.k.length > hit.k.length) hit = s; } });
+    if(!hit) SITES.forEach(function(s){ if(s.ks.length >= 4 && kt.indexOf(s.ks) >= 0 && !s.kf){ if(!hit || s.k.length > hit.k.length) hit = s; } });
+    chosen = hit; $("fSite").value = hit ? hit.name : ""; $("siteHint").textContent = hit ? "請求書の中の文字から、台帳の現場を選びました。違えば直してください" : "請求書から現場が分かりませんでした。名前の一部を入れて選んでください";
+  }
+  window.__seikyuFill = fill; // 試験用
+  var fs = $("fSite"), sug = $("sug");
+  fs.addEventListener("input", function(){
+    chosen = null; var q = norm(fs.value); if(!q){ sug.innerHTML = ""; return; }
+    var hit = SITES.filter(function(s){ return s.k.indexOf(q) >= 0; }).slice(0, 8);
+    sug.innerHTML = hit.length ? hit.map(function(s, k){ return '<button type="button" role="option" data-k="' + k + '"><b>' + esc(s.name) + '</b><span class="sub">' + esc(s.addr) + '</span></button>'; }).join("") : '<p class="sub">台帳に見つかりません。そのまま書けば記録できます</p>';
+    sug.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ chosen = hit[+b.dataset.k]; fs.value = chosen.name; sug.innerHTML = ""; }; });
+  });
+  $("save").onclick = async function(){
+    var site = fs.value.trim(), msg = $("msg");
+    if(!site){ msg.textContent = "現場を入れてください"; msg.className = "err"; return; }
+    if(!ANM_GENBA.token()){ msg.textContent = "このスマホでは記録できません。案件のリンクを1回開いてください"; msg.className = "err"; return; }
+    var lines = ["請求元：" + $("fFrom").value.trim(), "請求日：" + $("fDate").value.trim(), "支払期限：" + $("fDue").value.trim(), "金額：" + $("fAmt").value.replace(/[^\d]/g, ""), "請求書番号：" + $("fNo").value.trim(), "内容：" + $("fWhat").value.trim(), "メモ：" + $("fMemo").value.trim()];
+    this.disabled = true; msg.textContent = "記録しています…"; msg.className = "";
+    try{ await ANM_GENBA.add(site, "請求書", lines, { siteId: chosen ? chosen.id : "", addr: chosen ? chosen.addr : "" }); msg.textContent = "「" + site + "」の記録に入れました"; msg.className = "ok"; }
+    catch(e){ msg.textContent = e.message === "auth" ? "合い言葉が使えません" : "記録できませんでした。電波のある所でもう一度"; msg.className = "err"; }
+    this.disabled = false;
+  };
+})();
+</script>
+<script src="./back.js"></script>
+</body>
+</html>

@@ -893,7 +893,8 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   // 注文先の一覧（会社名・電話・メール）。材料の order に、ここの名前を入れると電話・メールのボタンが出る
   // 注文メールをCCで送るメンバー全員のメールアドレス
   var TEAM_CC = [
-    "h-watanabe@anm.co.jp"
+    "h-watanabe@anm.co.jp",
+    "ayumi-m@anm.co.jp"     // 松谷 亜佑美さん（注文メールを受け取って、現場ごとに確認する）
     // 他のメンバーは記入フォームで集めてから追加
   ];
   var SUP = {
@@ -976,6 +977,17 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   // 現場名の候補：漏洩検査の台帳（sites.json）から
   var siteNames = [], siteAddr = {}; fetch("sites.json").then(function(r){ return r.json(); }).then(function(l){ var seen = {}; l.forEach(function(x){ var n = (x.site+(x.fac ? " "+x.fac : "")).replace(/\s+/g," ").trim(); if(n && !seen[n]){ seen[n] = 1; siteNames.push(n); siteAddr[n] = String(x.addr||"").trim(); } }); var opts = siteNames.map(function(n){ return '<option value="'+esc(n)+'">'; }).join(""); var dl = document.getElementById("jobDL"); if(dl) dl.innerHTML = opts;
     var gd = document.getElementById("siteDL"); if(!gd){ gd = document.createElement("datalist"); gd.id = "siteDL"; document.body.appendChild(gd); } gd.innerHTML = opts; }).catch(function(){});
+  // 注文を現場ごとの記録に貯める（案件と同じ合い言葉がこのスマホにあるときだけ）
+  function recordOrder(k, items){
+    if(!window.ANM_GENBA || !ANM_GENBA.token()) return;
+    var job = (cart.job || "").trim();
+    if(!job){ toast("現場名が空なので、現場ごとの記録には入りません"); return; }
+    var lines = ["注文先：" + (k || "未登録"), "希望納期：" + dueTxt(cart.due), "納品場所：" + ((cart.dest||"会社") === "会社" ? "会社" : "現場")]
+      .concat(items.map(function(it){ return "品物：" + it.n + (it.size ? "　" + it.size : "") + "　" + it.qty; }));
+    ANM_GENBA.add(job, "注文", lines, { addr: siteAddr[job.replace(/\s+/g," ")] || cart.site || "" })
+      .then(function(){ toast("「" + job + "」の記録に注文を入れました"); })
+      .catch(function(e){ toast(e && e.message === "auth" ? "現場の記録に入れられませんでした（合い言葉）" : "現場の記録に入れられませんでした（電波）"); });
+  }
   function mailFor(k, items, quote){
     var sp = k ? SUP[k] : null, reg = !!(sp && sp.mail);
     var lines = items.map(function(it){ return "・"+it.n+(it.size ? "　"+it.size : "")+"　"+it.qty; }).join("\n");
@@ -1023,7 +1035,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     wireJob();
     box.querySelectorAll("#c-dest .chip").forEach(function(b){ b.onclick = function(){ cart.dest = b.dataset.d; saveCart(); var y = box.scrollTop; drawCart(); box.scrollTop = y; }; });
     box.querySelectorAll("[data-del]").forEach(function(b){ b.onclick = function(){ cart.items.splice(+b.dataset.del,1); saveCart(); updateCartBtn(); drawCart(); }; });
-    box.querySelectorAll("[data-mail]").forEach(function(a){ a.onclick = function(){ var k = a.dataset.mail; a.href = mailFor(k, groups().g[k]); }; });
+    box.querySelectorAll("[data-mail]").forEach(function(a){ a.onclick = function(){ var k = a.dataset.mail; a.href = mailFor(k, groups().g[k]); recordOrder(k, groups().g[k]); }; });
     box.querySelectorAll("[data-quote]").forEach(function(a){ a.onclick = function(){ var k = a.dataset.quote; a.href = mailFor(k, groups().g[k], true); }; });
     document.getElementById("cdone").onclick = function(){ if(!confirm("注文済みにして、カートを空にしますか？")) return; cart.items = []; saveCart(); updateCartBtn(); drawCart(); };
   }
@@ -1577,5 +1589,7 @@ if("serviceWorker" in navigator){ window.addEventListener("load", function(){ na
   document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest('a[href^="mailto:"]'); if(!a || e.defaultPrevented) return; e.preventDefault(); show(a.getAttribute("href")); });
 })();
 </script>
+<script src="./genba.js"></script>
+<script src="./back.js"></script>
 </body>
 </html>

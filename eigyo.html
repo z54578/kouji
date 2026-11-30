@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>営業記録</title>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--soft:#DDE1DF;--focus:#1F4E8C;--on:#FFFFFF;--ng:#B42318;
+--s0:#FFF1DE;--f0:#8A4600;--s1:#E3ECF8;--f1:#1F4E8C;--s2:#EFE7FA;--f2:#5B3A9E;--s3:#E3F1E6;--f3:#1F6B3A;--s4:#ECEEEC;--f4:#475055;--s5:#FDECEC;--f5:#B42318;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root{--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--soft:#2A3236;--focus:#7FA8E0;--on:#10161C;--ng:#F59A90;
+--s0:#3A2A14;--f0:#F2B66D;--s1:#1E2A3D;--f1:#9CC0F0;--s2:#2B2340;--f2:#C9B3F2;--s3:#1E3326;--f3:#8BD3A0;--s4:#2A3236;--f4:#9AA4A9;--s5:#3D1F1C;--f5:#F59A90;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 96px;display:flex;flex-direction:column;gap:14px}
+a{color:var(--focus)}
+.nav{display:flex;gap:16px;align-items:center;min-height:44px}
+.nav a,.nav button{font:inherit;font-size:15px;background:none;border:0;color:var(--focus);padding:0;min-height:44px;cursor:pointer;text-decoration:none}
+h1{margin:0;font-size:1.6rem}
+h2{margin:0;font-size:1.1rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+button,.btn{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.main{background:var(--focus);border-color:var(--focus);color:var(--on);font-weight:700}
+.chip{border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tabs button[aria-pressed="true"]{border:2px solid var(--focus);color:var(--focus);font-weight:700}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{display:flex;flex-direction:column;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%;align-items:stretch}
+.card b{font-size:16px}
+.sub{font-size:12.5px;color:var(--muted)}
+.st{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;display:inline-block}
+.s0{background:var(--s0);color:var(--f0)}.s1{background:var(--s1);color:var(--f1)}.s2{background:var(--s2);color:var(--f2)}.s3{background:var(--s3);color:var(--f3)}.s4{background:var(--s4);color:var(--f4)}.s5{background:var(--s5);color:var(--f5)}
+label,.lbl{font-size:14px;font-weight:700}
+input,select,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);width:100%}
+input,select{min-height:48px}
+.field{display:flex;flex-direction:column;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 14px}
+.log{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-top:1px solid var(--soft)}
+.log:first-child{border-top:0}
+.kind{font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;margin-right:6px}
+.k-visit{background:var(--s1);color:var(--f1)}.k-q{background:var(--s0);color:var(--f0)}.k-a{background:var(--s3);color:var(--f3)}.k-adv{background:var(--s2);color:var(--f2)}.k-sys{background:var(--s4);color:var(--f4)}
+.stage{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stage button[aria-pressed="true"]{border:2px solid var(--focus);background:var(--s1);color:var(--f1);font-weight:700}
+.kinds{display:flex;gap:6px;flex-wrap:wrap}
+.kinds button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.msg{font-size:14px;color:var(--muted);margin:0}
+.err{color:var(--ng)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.sug{display:flex;flex-direction:column;gap:6px}
+.sug button{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 12px;min-height:48px}
+.sug button b{font-size:15px}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:1.8rem;line-height:1.1}
+.bar{display:grid;grid-template-columns:7em 1fr 3em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--focus)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-top:1px solid var(--soft);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav"><button type="button" id="goBack">← 戻る</button><a href="./index.html">メニュー</a></div>
+  <div id="view"></div>
+  <p class="msg" id="status" role="status" aria-live="polite"></p>
+</div>
+<script>
+(function(){
+  // 営業記録：遠隔検針システム・非常用発電機負荷試験。
+  // 置き場所は案件と同じ非公開リポジトリ z54578/anken の Issue（ラベル「営業」＋商品＋段階）。合い言葉も案件と同じ。
+  var API = "https://api.github.com/repos/z54578/anken";
+  var PRODUCTS = { remote: "遠隔検針システム", gen: "非常用発電機負荷試験" };
+  var P = (location.search.match(/[?&]p=(remote|gen)/) || [0, "remote"])[1], PNAME = PRODUCTS[P];
+  var STAGES = ["訪問", "提案", "見積", "受注", "保留", "失注"];
+  var LOST = ["価格", "時期", "他社に決定", "必要なし", "予算がない", "その他"];
+  var KINDS = [["visit", "訪問"], ["q", "質問"], ["a", "回答"], ["adv", "アドバイス"]];
+  var TK = "anken-token", CACHE = "eigyo-cache-v1";
+  var HOU = [
+    ["札幌・道央","札幌,江別,千歳,恵庭,北広島,石狩,当別,新篠津,小樽,余市,倶知安,ニセコ,岩内,共和,仁木,古平,積丹,泊,神恵内,寿都,蘭越,京極,喜茂別,留寿都,真狩,黒松内,島牧,赤井川,岩見沢,栗沢,夕張,美唄,芦別,赤平,三笠,滝川,砂川,歌志内,深川,南幌,奈井江,上砂川,由仁,長沼,栗山,月形,浦臼,新十津川,妹背牛,秩父別,雨竜,北竜,沼田,幌加内,室蘭,苫小牧,登別,伊達,白老,安平,厚真,むかわ,洞爺湖,壮瞥,豊浦"],
+    ["函館方面","函館,北斗,七飯,森,八雲,長万部,鹿部,木古内,知内,福島,松前,江差,上ノ国,厚沢部,乙部,奥尻,今金,せたな"],
+    ["旭川方面","旭川,士別,名寄,富良野,鷹栖,東神楽,当麻,比布,愛別,上川,東川,美瑛,上富良野,中富良野,南富良野,占冠,和寒,剣淵,下川,美深,音威子府,中川,留萌,増毛,小平,苫前,羽幌,初山別,遠別,天塩,稚内,猿払,浜頓別,中頓別,枝幸,豊富,礼文,利尻,幌延"],
+    ["北見方面","北見,網走,紋別,美幌,津別,斜里,清里,小清水,訓子府,置戸,佐呂間,遠軽,湧別,滝上,興部,西興部,雄武,大空"],
+    ["釧路方面","釧路,厚岸,浜中,標茶,弟子屈,鶴居,白糠,根室,別海,中標津,標津,羅臼"],
+    ["帯広方面","帯広,音更,士幌,上士幌,鹿追,新得,清水,芽室,中札内,更別,大樹,広尾,幕別,池田,豊頃,本別,足寄,陸別,浦幌"],
+    ["静内・浦河方面","日高,平取,新冠,新ひだか,静内,浦河,様似,えりも"]
+  ];
+  function region(a){ if(/^\s*(中央|北|東|白石|豊平|南|西|厚別|手稲|清田)区/.test(String(a||""))) return "札幌市"; var m = String(a||"").replace(/〒?\s*\d{3}-?\d{4}\s*/, "").replace(/^.*?北海道/, "").replace(/^.+?[都府県]/, "").match(/^(?:.+?郡)?(.+?[市町村])/); return m ? m[1] : "地域不明"; }
+  function hou(town){ var t = String(town||""); for(var i=0;i<HOU.length;i++){ var ks = HOU[i][1].split(","); for(var j=0;j<ks.length;j++){ if(t === ks[j] || t.indexOf(ks[j]) === 0) return HOU[i][0]; } } return "その他"; }
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var get = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
+  var put = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} };
+  var me = function(){ return get("anm-name") || "（名前未登録）"; };
+  var view = $("view"), status = $("status");
+  var say = function(t, bad){ status.textContent = t || ""; status.className = "msg" + (bad ? " err" : ""); };
+  var token = get(TK);
+  var fmt = function(iso){ var d = new Date(iso); return (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); };
+  var fmtD = function(s){ var x = String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return x ? (+x[2]) + "/" + (+x[3]) : (s || "—"); };
+
+  // 戻る：画面の行き来を覚えておき、1つ前の画面へ
+  var stack = [];
+  function go(fn, arg){ stack.push([fn, arg]); fn(arg); window.scrollTo(0, 0); }
+  $("goBack").onclick = function(){ if(stack.length > 1){ stack.pop(); var p = stack[stack.length-1]; p[0](p[1]); window.scrollTo(0, 0); } else location.href = "./index.html"; };
+
+  async function gh(path, opt){
+    opt = opt || {};
+    var r = await fetch(API + path, { method: opt.method || "GET", cache: "no-store",
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
+      body: opt.body ? JSON.stringify(opt.body) : undefined });
+    if(r.status === 401 || r.status === 403 || r.status === 404){ var e = new Error("auth"); throw e; }
+    if(!r.ok) throw new Error("http " + r.status);
+    return r.status === 204 ? null : r.json();
+  }
+  // 本文：「項目：値」の行
+  var FIELDS = ["現場", "現場ID", "住所", "方面", "お客様の担当", "きっかけ", "規模", "見込み金額", "次の予定", "営業担当", "失注の理由"];
+  function parseBody(b){ var o = {}; String(b||"").split(/\r?\n/).forEach(function(l){ var x = l.match(/^([^：]+)：(.*)$/); if(x && FIELDS.indexOf(x[1]) >= 0) o[x[1]] = x[2].trim(); }); return o; }
+  function makeBody(o){ return FIELDS.map(function(k){ return k + "：" + (o[k] || ""); }).join("\n"); }
+  function stageOf(is){ var n = (is.labels||[]).map(function(l){ return l.name; }); for(var k=0;k<STAGES.length;k++){ if(n.indexOf("段階:" + STAGES[k]) >= 0) return k; } return 0; }
+  function parseC(c){ var x = String(c.body||"").match(/^\*\*(.+?)\*\*\s*【(訪問|質問|回答|アドバイス|記録)】\s*\n?([\s\S]*)$/); if(x) return { who: x[1], kind: x[2], text: x[3].trim() }; var y = String(c.body||"").match(/^\*\*(.+?)\*\*\s*\n?([\s\S]*)$/); return y ? { who: y[1], kind: "記録", text: y[2].trim() } : { who: "", kind: "記録", text: String(c.body||"") }; }
+  var kindCls = function(k){ return { "訪問": "k-visit", "質問": "k-q", "回答": "k-a", "アドバイス": "k-adv" }[k] || "k-sys"; };
+
+  var D = { items: [], comments: {}, at: 0 };
+  try{ var c0 = JSON.parse(get(CACHE + P) || "null"); if(c0) D = c0; }catch(e){}
+  async function load(){
+    say("読み込み中…");
+    var all = [];
+    for(var p = 1; p <= 5; p++){ var pg = await gh("/issues?state=all&labels=" + encodeURIComponent("営業," + PNAME) + "&per_page=100&page=" + p); all = all.concat(pg.filter(function(i){ return !i.pull_request; })); if(pg.length < 100) break; }
+    var nums = {}; all.forEach(function(i){ nums[i.number] = 1; });
+    var cm = {};
+    for(var q = 1; q <= 5; q++){ var cs = await gh("/issues/comments?sort=created&direction=desc&per_page=100&page=" + q); cs.forEach(function(c){ var n = +String(c.issue_url).split("/").pop(); if(nums[n]){ (cm[n] = cm[n] || []).push({ t: c.created_at, c: parseC(c) }); } }); if(cs.length < 100) break; }
+    Object.keys(cm).forEach(function(n){ cm[n].sort(function(a, b){ return a.t > b.t ? 1 : -1; }); });
+    D = { items: all.map(function(i){ return { n: i.number, title: i.title, body: i.body, st: stageOf(i), at: i.created_at, up: i.updated_at, closed: i.closed_at }; }), comments: cm, at: Date.now() };
+    put(CACHE + P, JSON.stringify(D)); say("");
+  }
+  async function ensureLabels(){
+    if(get("eigyo-labels-v1") === "1") return;
+    try{
+      var have = (await gh("/labels?per_page=100")).map(function(l){ return l.name; });
+      var want = [["営業","1F4E8C"],["遠隔検針システム","2F6FD6"],["非常用発電機負荷試験","C4581A"]].concat(STAGES.map(function(s){ return ["段階:" + s, "8A949A"]; }));
+      for(var k=0;k<want.length;k++){ if(have.indexOf(want[k][0]) < 0){ try{ await gh("/labels", { method:"POST", body:{ name:want[k][0], color:want[k][1] } }); }catch(e){} } }
+      put("eigyo-labels-v1", "1");
+    }catch(e){}
+  }
+  function fail(e){ if(e && e.message === "auth") say("合い言葉が使えません。案件のリンクをもう一度開くか、管理する人に聞いてください", true); else say("送れませんでした。電波のある所でもう一度押してください", true); }
+  async function refresh(){ try{ await load(); }catch(e){ fail(e); } }
+
+  // ---- 台帳 ----
+  var SITES = null;
+  function norm(s){ return String(s||"").normalize("NFKC").toLowerCase().replace(/株式会社|有限会社|合同会社|\(株\)|\(有\)/g, "").replace(/[\u30a1-\u30f6]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/[\s・.,、。()\-_|｜]/g, ""); }
+  function loadSites(){ if(SITES) return Promise.resolve(SITES); return fetch("./sites.json").then(function(r){ return r.json(); }).then(function(L){ SITES = L.map(function(s){ var name = (s.site + (s.fac ? " " + s.fac : "")).replace(/\s+/g, " ").trim(); return { id: s.id, name: name, addr: s.addr || "", hou: hou(region(s.addr)), k: norm(name + (s.addr||"")) }; }); return SITES; }).catch(function(){ SITES = []; return SITES; }); }
+
+  // ---- 一覧 ----
+  var filter = "open";
+  function viewList(){
+    var it = D.items.slice();
+    var open = it.filter(function(i){ return i.st < 3 || i.st === 4; }), won = it.filter(function(i){ return i.st === 3; }), lost = it.filter(function(i){ return i.st === 5; });
+    var list = filter === "won" ? won : filter === "lost" ? lost : filter === "mine" ? open.filter(function(i){ return (parseBody(i.body)["営業担当"]||"") === me(); }) : open;
+    list.sort(function(a, b){ var da = parseBody(a.body)["次の予定"] || "9999", db = parseBody(b.body)["次の予定"] || "9999"; return filter === "open" || filter === "mine" ? (da > db ? 1 : da < db ? -1 : 0) : (b.up > a.up ? 1 : -1); });
+    view.innerHTML = '<div class="row between"><h1>' + esc(PNAME) + '</h1></div><p class="msg">営業記録</p>' +
+      '<div class="tabs" role="group" aria-label="画面"><button type="button" aria-pressed="true">記録</button><button type="button" id="tNew">＋ 新しい記録</button><button type="button" id="tStat">統計</button></div>' +
+      '<div class="row" role="group" aria-label="絞り込み">' +
+      [["open","進行中 " + open.length],["mine","自分の担当"],["won","受注 " + won.length],["lost","失注 " + lost.length]].map(function(f){ return '<button type="button" class="chip" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>'; }).join("") +
+      '<button type="button" class="chip" id="reload" aria-label="読み直す">↻</button></div>' +
+      '<div class="list">' + (list.length ? list.map(function(i){ var o = parseBody(i.body), cs = D.comments[i.n] || [], L = cs[cs.length-1];
+        return '<button type="button" class="card" data-n="' + i.n + '"><div class="row between"><span class="st s' + i.st + '">' + STAGES[i.st] + '</span><span class="sub">次の予定 ' + esc(fmtD(o["次の予定"])) + '</span></div>' +
+          '<b>' + esc(o["現場"] || i.title) + '</b><span class="sub">' + esc(o["方面"] || "") + '　営業担当 ' + esc(o["営業担当"] || "") + '</span>' +
+          (L ? '<span class="sub"><span class="kind ' + kindCls(L.c.kind) + '">' + esc(L.c.kind) + '</span>' + esc(L.c.who) + ' ' + fmt(L.t) + '：' + esc(L.c.text.slice(0, 40)) + '</span>' : '') + '</button>';
+      }).join("") : '<p class="empty">まだ記録がありません。「＋ 新しい記録」から登録してください</p>') + '</div>';
+    $("tNew").onclick = function(){ go(viewNew); };
+    $("tStat").onclick = function(){ go(viewStat); };
+    $("reload").onclick = function(){ refresh().then(viewList); };
+    view.querySelectorAll("[data-f]").forEach(function(b){ b.onclick = function(){ filter = b.dataset.f; viewList(); }; });
+    view.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ go(viewDetail, +b.dataset.n); }; });
+  }
+
+  // ---- 新しい記録 ----
+  function viewNew(){
+    var chosen = null;
+    view.innerHTML = '<h1 style="font-size:1.4rem">新しい営業記録</h1><p class="msg">' + esc(PNAME) + '</p>' +
+      '<div class="field"><label for="fSite">現場（お客様）</label><input id="fSite" autocomplete="off" placeholder="名前の一部を入れると台帳から出ます"><div id="sug" class="sug" role="listbox" aria-label="台帳の現場の候補"></div><span class="sub" id="fSiteHelp">台帳から選ぶと、住所と方面も入ります。台帳にないお客様はそのまま書いてください</span></div>' +
+      '<div class="grid2"><div class="field"><label for="fWho">お客様の担当</label><input id="fWho" placeholder="例：施設管理の課長"></div><div class="field"><label for="fFrom">きっかけ</label><select id="fFrom"><option>こちらから提案</option><option>お客様から相談</option><option>点検のついでに</option><option>紹介</option><option>その他</option></select></div></div>' +
+      '<div class="grid2"><div class="field"><label for="fSize">規模</label><input id="fSize" placeholder="' + (P === "gen" ? "例：発電機1台 100kVA" : "例：タンク4基") + '"></div><div class="field"><label for="fAmt">見込み金額（円）</label><input id="fAmt" inputmode="numeric" placeholder="わかれば"></div></div>' +
+      '<div class="field"><label for="fNext">次の予定</label><input id="fNext" type="date"></div>' +
+      '<div class="field"><label for="fVisit">今日の訪問の記録</label><textarea id="fVisit" rows="4" placeholder="話した内容、お客様の反応、困っていること"></textarea></div>' +
+      '<button type="button" class="main" id="save" style="min-height:52px">登録して全員に共有</button>';
+    var fs = $("fSite"), sug = $("sug");
+    fs.addEventListener("input", function(){
+      chosen = null; var q = norm(fs.value); if(!q){ sug.innerHTML = ""; return; }
+      loadSites().then(function(L){
+        var hit = L.filter(function(s){ return s.k.indexOf(q) >= 0; }).slice(0, 8);
+        sug.innerHTML = hit.length ? hit.map(function(s, k){ return '<button type="button" role="option" data-k="' + k + '"><b>' + esc(s.name) + '</b><span class="sub">' + esc(s.addr) + '</span></button>'; }).join("") : '<p class="sub" style="margin:4px 2px">台帳に見つかりません。そのまま書けば登録できます</p>';
+        sug.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ chosen = hit[+b.dataset.k]; fs.value = chosen.name; sug.innerHTML = ""; $("fSiteHelp").textContent = chosen.addr + "（" + chosen.hou + "）"; }; });
+      });
+    });
+    $("save").onclick = async function(){
+      var o = { "現場": fs.value.trim(), "現場ID": chosen ? chosen.id : "", "住所": chosen ? chosen.addr : "", "方面": chosen ? chosen.hou : "その他", "お客様の担当": $("fWho").value.trim(), "きっかけ": $("fFrom").value, "規模": $("fSize").value.trim(), "見込み金額": $("fAmt").value.replace(/[^\d]/g, ""), "次の予定": $("fNext").value, "営業担当": me() };
+      if(!o["現場"]){ say("現場（お客様）を入れてください", true); return; }
+      this.disabled = true; say("登録しています…");
+      try{
+        var is = await gh("/issues", { method: "POST", body: { title: "【" + PNAME + "】" + o["現場"], body: makeBody(o), labels: ["営業", PNAME, "段階:訪問"] } });
+        var v = $("fVisit").value.trim();
+        if(v) await gh("/issues/" + is.number + "/comments", { method: "POST", body: { body: "**" + me() + "**【訪問】\n" + v } });
+        await refresh(); say("登録しました"); stack.pop(); go(viewDetail, is.number);
+      }catch(e){ this.disabled = false; fail(e); }
+    };
+  }
+
+  // ---- 中身：訪問・質問・回答・アドバイス ----
+  var kindSel = "訪問";
+  function viewDetail(n){
+    var i = D.items.filter(function(x){ return x.n === n; })[0]; if(!i){ viewList(); return; }
+    var o = parseBody(i.body), cs = D.comments[n] || [];
+    view.innerHTML = '<div style="display:flex;flex-direction:column;gap:4px"><span class="sub">' + esc(PNAME) + '</span><h1 style="font-size:1.35rem">' + esc(o["現場"] || i.title) + '</h1>' +
+      '<span class="sub">' + esc(o["住所"] || "") + (o["方面"] ? "（" + esc(o["方面"]) + "）" : "") + '</span>' +
+      '<span class="sub">お客様の担当 ' + esc(o["お客様の担当"] || "—") + '　きっかけ ' + esc(o["きっかけ"] || "—") + '　規模 ' + esc(o["規模"] || "—") + (o["見込み金額"] ? '　見込み ' + Number(o["見込み金額"]).toLocaleString() + '円' : '') + '</span>' +
+      '<span class="sub">営業担当 ' + esc(o["営業担当"] || "") + '　次の予定 ' + esc(fmtD(o["次の予定"])) + (o["失注の理由"] ? '　失注の理由 ' + esc(o["失注の理由"]) : '') + '</span></div>' +
+      '<div class="stage" role="group" aria-label="段階">' + STAGES.map(function(s, k){ return '<button type="button" data-st="' + k + '" aria-pressed="' + (i.st === k) + '">' + s + '</button>'; }).join("") + '</div>' +
+      '<div class="field"><label for="fNext2">次の予定</label><div class="row"><input id="fNext2" type="date" value="' + esc(o["次の予定"] || "") + '" style="flex:1"><button type="button" id="setNext">変える</button></div></div>' +
+      '<h2 style="color:var(--muted);font-size:15px;margin-top:6px">やりとりの記録</h2><div class="box" id="logs">' +
+      (cs.length ? cs.map(function(x){ return '<div class="log"><span class="sub"><span class="kind ' + kindCls(x.c.kind) + '">' + esc(x.c.kind) + '</span>' + esc(x.c.who) + '　' + fmt(x.t) + '</span><span>' + esc(x.c.text).replace(/\n/g, "<br>") + '</span></div>'; }).join("") : '<p class="empty">まだ記録はありません</p>') + '</div>' +
+      '<div class="kinds" role="group" aria-label="書く種類">' + KINDS.map(function(k){ return '<button type="button" class="chip" data-k="' + k[1] + '" aria-pressed="' + (kindSel === k[1]) + '">' + k[1] + '</button>'; }).join("") + '</div>' +
+      '<p class="sub" id="kindHelp"></p>' +
+      '<div class="field"><label for="msg" class="sr">書く内容</label><textarea id="msg" rows="3"></textarea><button type="button" class="main" id="send" style="min-height:52px">記録する</button></div>';
+    var help = { "訪問": "訪問・電話で話したこと、お客様の反応", "質問": "お客様から聞かれたこと（あとで回答を書けます）", "回答": "質問への答え。ほかの人も使えるように", "アドバイス": "同僚への助言、うまくいった進め方" };
+    var setHelp = function(){ $("kindHelp").textContent = help[kindSel]; $("msg").placeholder = help[kindSel]; };
+    setHelp();
+    view.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ kindSel = b.dataset.k; view.querySelectorAll("[data-k]").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.k === kindSel); }); setHelp(); }; });
+    view.querySelectorAll("[data-st]").forEach(function(b){ b.onclick = function(){ setStage(i, +b.dataset.st); }; });
+    $("setNext").onclick = async function(){ o["次の予定"] = $("fNext2").value; await patchBody(i, o, "次の予定を " + fmtD(o["次の予定"]) + " にしました"); };
+    $("send").onclick = async function(){
+      var t = $("msg").value.trim(); if(!t) return;
+      this.disabled = true; say("記録しています…");
+      try{ await gh("/issues/" + n + "/comments", { method: "POST", body: { body: "**" + me() + "**【" + kindSel + "】\n" + t } }); say("記録しました"); await refresh(); viewDetail(n); }
+      catch(e){ this.disabled = false; fail(e); }
+    };
+  }
+  async function patchBody(i, o, note){
+    say("変えています…");
+    try{ await gh("/issues/" + i.n, { method: "PATCH", body: { body: makeBody(o) } }); await gh("/issues/" + i.n + "/comments", { method: "POST", body: { body: "**" + me() + "**【記録】\n" + note } }); await refresh(); say(note); viewDetail(i.n); }
+    catch(e){ fail(e); }
+  }
+  async function setStage(i, k){
+    if(i.st === k) return;
+    var o = parseBody(i.body);
+    if(k === 5){
+      var why = await pickReason(); if(!why) return; o["失注の理由"] = why;
+    }
+    say("段階を変えています…");
+    try{
+      var labels = ["営業", PNAME, "段階:" + STAGES[k]];
+      var body = { labels: labels, body: makeBody(o) };
+      if(k === 3 || k === 5){ body.state = "closed"; body.state_reason = k === 3 ? "completed" : "not_planned"; } else body.state = "open";
+      await gh("/issues/" + i.n, { method: "PATCH", body: body });
+      await gh("/issues/" + i.n + "/comments", { method: "POST", body: { body: "**" + me() + "**【記録】\n段階：" + STAGES[i.st] + " → " + STAGES[k] + (k === 5 ? "（理由：" + o["失注の理由"] + "）" : "") } });
+      await refresh(); say("「" + STAGES[k] + "」にしました"); viewDetail(i.n);
+    }catch(e){ fail(e); }
+  }
+  function pickReason(){
+    return new Promise(function(res){
+      var box = document.createElement("div"); box.className = "box"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "失注の理由");
+      box.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:14px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)";
+      box.innerHTML = '<b>失注の理由を選んでください</b><div class="kinds" style="margin:10px 0">' + LOST.map(function(r){ return '<button type="button" class="chip" data-r="' + r + '">' + r + '</button>'; }).join("") + '</div><button type="button" id="rCancel">やめる</button>';
+      document.body.appendChild(box);
+      box.querySelectorAll("[data-r]").forEach(function(b){ b.onclick = function(){ box.remove(); res(b.dataset.r); }; });
+      box.querySelector("#rCancel").onclick = function(){ box.remove(); res(null); };
+    });
+  }
+
+  // ---- 統計 ----
+  function viewStat(){
+    var it = D.items, total = it.length, won = it.filter(function(i){ return i.st === 3; }), lost = it.filter(function(i){ return i.st === 5; });
+    var rate = (won.length + lost.length) ? Math.round(won.length / (won.length + lost.length) * 100) : 0;
+    var amt = function(list){ return list.reduce(function(s, i){ return s + (+parseBody(i.body)["見込み金額"] || 0); }, 0); };
+    var open = it.filter(function(i){ return i.st < 3 || i.st === 4; });
+    var days = won.map(function(i){ return (new Date(i.closed || i.up) - new Date(i.at)) / 864e5; });
+    var avgDays = days.length ? Math.round(days.reduce(function(a, b){ return a + b; }, 0) / days.length) : 0;
+    var bars = function(title, pairs){ var mx = Math.max.apply(null, pairs.map(function(p){ return p[1]; }).concat([1])); return '<h2 style="margin-top:8px">' + title + '</h2><div class="box" style="padding:10px 14px;display:flex;flex-direction:column;gap:6px">' + (pairs.length ? pairs.map(function(p){ return '<div class="bar"><span>' + esc(p[0]) + '</span><i style="width:' + Math.max(2, p[1] / mx * 100) + '%"></i><span>' + p[1] + '</span></div>'; }).join("") : '<p class="empty" style="padding:6px">まだありません</p>') + '</div>'; };
+    var count = function(list, f){ var m = {}; list.forEach(function(i){ var k = f(i) || "—"; m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function(k){ return [k, m[k]]; }).sort(function(a, b){ return b[1] - a[1]; }); };
+    var byStage = STAGES.map(function(s, k){ return [s, it.filter(function(i){ return i.st === k; }).length]; });
+    var byHou = count(it, function(i){ return parseBody(i.body)["方面"]; });
+    var byFrom = count(it, function(i){ return parseBody(i.body)["きっかけ"]; });
+    var byLost = count(lost, function(i){ return parseBody(i.body)["失注の理由"]; });
+    var byMonth = {}; it.forEach(function(i){ var d = new Date(i.at), k = d.getFullYear() + "/" + (d.getMonth()+1); byMonth[k] = (byMonth[k] || 0) + 1; });
+    var months = Object.keys(byMonth).sort(function(a, b){ var pa = a.split("/"), pb = b.split("/"); return (+pa[0]*12 + +pa[1]) - (+pb[0]*12 + +pb[1]); }).slice(-12).map(function(k){ return [k, byMonth[k]]; });
+    // 受注した人ごと（営業担当）
+    var byWho = count(won, function(i){ return parseBody(i.body)["営業担当"]; });
+    // よくある質問：質問と、その後に書かれた回答
+    var qa = [];
+    it.forEach(function(i){ var cs = D.comments[i.n] || []; cs.forEach(function(x, k){ if(x.c.kind === "質問"){ var ans = cs.slice(k + 1).filter(function(y){ return y.c.kind === "回答"; })[0]; qa.push({ site: parseBody(i.body)["現場"], q: x.c.text, a: ans ? ans.c.text : "", t: x.t }); } }); });
+    qa.sort(function(a, b){ return a.t < b.t ? 1 : -1; });
+    var adv = []; it.forEach(function(i){ (D.comments[i.n] || []).forEach(function(x){ if(x.c.kind === "アドバイス") adv.push({ site: parseBody(i.body)["現場"], who: x.c.who, text: x.c.text, t: x.t }); }); });
+    adv.sort(function(a, b){ return a.t < b.t ? 1 : -1; });
+    view.innerHTML = '<h1 style="font-size:1.4rem">統計</h1><p class="msg">' + esc(PNAME) + '　全' + total + '件</p>' +
+      '<div class="kpi"><div><span class="sub">受注率（受注÷結果が出た件数）</span><b>' + rate + '％</b></div><div><span class="sub">受注 ／ 失注</span><b>' + won.length + ' ／ ' + lost.length + '</b></div>' +
+      '<div><span class="sub">進行中の見込み金額</span><b>' + (amt(open) ? Math.round(amt(open) / 10000).toLocaleString() + '万円' : '—') + '</b></div><div><span class="sub">受注までの平均日数</span><b>' + (avgDays ? avgDays + '日' : '—') + '</b></div></div>' +
+      bars("段階ごとの件数", byStage) + bars("方面ごとの件数", byHou) + bars("きっかけ", byFrom) + bars("失注の理由", byLost) + bars("月ごとの新しい記録（直近12か月）", months) + bars("受注した営業担当", byWho) +
+      '<h2 style="margin-top:8px">お客様からの質問と回答（新しい順）</h2><div class="tablewrap"><table><tr><th>現場</th><th>質問</th><th>回答</th></tr>' + (qa.length ? qa.slice(0, 50).map(function(x){ return '<tr><td>' + esc(x.site) + '</td><td>' + esc(x.q) + '</td><td>' + (x.a ? esc(x.a) : '<span class="err">まだ回答なし</span>') + '</td></tr>'; }).join("") : '<tr><td colspan="3" class="sub">まだありません</td></tr>') + '</table></div>' +
+      '<h2 style="margin-top:8px">同僚からのアドバイス（新しい順）</h2><div class="box">' + (adv.length ? adv.slice(0, 30).map(function(x){ return '<div class="log"><span class="sub">' + esc(x.who) + '　' + fmt(x.t) + '　' + esc(x.site) + '</span><span>' + esc(x.text) + '</span></div>'; }).join("") : '<p class="empty">まだありません</p>') + '</div>' +
+      '<button type="button" id="csv">一覧を CSV で保存（Excel で開けます）</button>';
+    $("csv").onclick = function(){
+      var head = ["番号", "段階", "登録日"].concat(FIELDS).concat(["記録の数", "質問の数"]);
+      var rows = it.map(function(i){ var o = parseBody(i.body), cs = D.comments[i.n] || []; return [i.n, STAGES[i.st], i.at.slice(0, 10)].concat(FIELDS.map(function(f){ return o[f] || ""; })).concat([cs.length, cs.filter(function(x){ return x.c.kind === "質問"; }).length]); });
+      var csv = "\ufeff" + [head].concat(rows).map(function(r){ return r.map(function(v){ v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(","); }).join("\r\n");
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "営業記録_" + PNAME + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+    };
+  }
+
+  function start(){
+    if(!token){ view.innerHTML = '<h1>' + esc(PNAME) + '</h1><div class="box" style="padding:16px"><b>このスマホではまだ使えません</b><p class="msg">営業記録は、案件と同じ合い言葉で使います。会社で配られた「案件のリンク」を、このスマホで1回開いてください。</p></div>'; return; }
+    ensureLabels();
+    go(viewList);
+    refresh().then(function(){ var cur = stack[stack.length-1]; if(cur && cur[0] === viewList) viewList(); });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

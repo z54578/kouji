@@ -701,5 +701,6 @@ if("serviceWorker" in navigator){ window.addEventListener("load", function(){ na
   document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest('a[href^="mailto:"]'); if(!a || e.defaultPrevented) return; e.preventDefault(); show(a.getAttribute("href")); });
 })();
 </script>
+<script src="./back.js"></script>
 </body>
 </html>

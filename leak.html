@@ -256,6 +256,20 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
 .top{flex-wrap:wrap;row-gap:4px}
 .top h2{flex:1 1 calc(100% - 52px)}
 .top .act:first-of-type{margin-left:auto}
+
+/* Excel から作った現場図：ボタンと文字を図の大きさに合わせる */
+.mapscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px}
+.mapscroll.z .mapbox{width:200%}
+.mapbox{container-type:inline-size}
+.mapbox.xmap .wbtn{width:clamp(22px,6.4cqw,42px);height:clamp(22px,6.4cqw,42px);border-width:2px}
+.mapbox.xmap .wbtn b{font-size:clamp(11px,3.5cqw,20px)}
+.mapbox.xmap .wbtn span{font-size:clamp(9px,2.7cqw,13px);padding:0 3px}
+.mapbox.xmap .tgrp{border-width:2px}
+.mapbox.xmap .tcell{gap:2px}
+.mapbox.xmap .tcell b{font-size:clamp(8px,2.5cqw,13px)}
+.mapbox.xmap .tcell small{font-size:clamp(7px,2.1cqw,11px)}
+.mapzoom{display:flex;justify-content:flex-end;margin-top:6px}
+.mapzoom button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surf,#fff);color:inherit;font-family:inherit;font-size:.85rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -296,7 +310,8 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       '<a class="act sm ghost2" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)+'" target="_blank" rel="noopener">ナビ</a></div></div>';
   }
   var justSentDate = null, drawNow = function(){};
-  var CLERK = "miwa-t@anm.co.jp,ayumi-m@anm.co.jp"; // 事務員さんのメールアドレス（送り先は固定）
+  var zoomMap = false; try{ zoomMap = localStorage.getItem("leak-mapzoom") === "1"; }catch(e){}
+  var CLERK = "miwa-t@anm.co.jp,ayumi-m@anm.co.jp,tomoko-f@anm.co.jp"; // 事務員さんのメールアドレス（送り先は固定）
   var esc = function(t){ return String(t==null?"":t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   function dec(b){ b = b.replace(/-/g,"+").replace(/_/g,"/"); while(b.length % 4) b += "="; return JSON.parse(decodeURIComponent(escape(atob(b)))); }
   var SK = "leak-sites-v1", sites = {};
@@ -473,12 +488,14 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
           if(site.map && ov){
             // 図そのものが入力欄：番号をタップ → 下から入力
             var photo = !/\.svg$|^data:image\/svg/i.test(site.map); // 写真の現場図：配管の数字は図の外、タンクは図の下に並べる
-            var mapH = '<div class="mapbox'+(photo ? ' photo' : '')+'">'+pipesHtml+(photo ? '<div class="mapin">' : '')+'<img class="map big" src="'+esc(site.map)+'" alt="'+esc(site.site)+'の現場図">'+r.wells.map(function(w,i){
+            var xmap = /(^|\/)map-x[0-9a-f]+\.svg$/i.test(site.map);
+            var mapH = '<div class="mapscroll'+(zoomMap ? ' z' : '')+'"><div class="mapbox'+(photo ? ' photo' : '')+(xmap ? ' xmap' : '')+'">'+pipesHtml+(photo ? '<div class="mapin">' : '')+'<img class="map big" src="'+esc(site.map)+'" alt="'+esc(site.site)+'の現場図">'+r.wells.map(function(w,i){
               var k = "wells."+i, ok = w.st !== "測定" || (w.depth !== "" && w.water !== ""), ng = eNg[k+".st"] || eNg[k+".depth"] || eNg[k+".water"];
               var val = w.st === "測定" ? (w.water !== "" ? w.water : "") : w.st;
               if(i >= pos.length) return "";
               return '<button type="button" class="wbtn'+(ok?' ok':'')+(ng?' ng':'')+'" data-wopen="'+i+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%"><b>'+(i+1)+'</b>'+(val ? '<span>'+esc(val)+'</span>' : '')+'</button>';
-            }).join("")+(photo ? '</div>' : '')+'</div>'+
+            }).join("")+(photo ? '</div>' : '')+'</div></div>'+
+              '<div class="mapzoom"><button type="button" data-mapzoom="1">'+(zoomMap ? '図を元の大きさに' : '図を大きく（横に動かせます）')+'</button></div>'+
               // 図に場所のない検知管と「＋検知管」：図の下に並べる
               '<div class="awells">'+r.wells.map(function(w,i){ if(i < pos.length) return "";
                 var k = "wells."+i, ok = w.st !== "測定" || (w.depth !== "" && w.water !== ""), ng = eNg[k+".st"] || eNg[k+".depth"] || eNg[k+".water"];
@@ -613,6 +630,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       var tk = app.querySelector("[data-tk]"); if(tk) tk.onclick = function(){ r.teiki = !r.teiki; save(); var y = window.scrollY; draw(); window.scrollTo(0,y); };
       var ib = app.querySelector("[data-info]"); if(ib) ib.onclick = function(){ showInfo = !showInfo; var y = window.scrollY; draw(); window.scrollTo(0,y); };
       app.querySelectorAll("[data-oopen]").forEach(function(b){ b.onclick = function(){ openW = -1; openT = -1; openM = -1; openO = b.dataset.oopen; var y = window.scrollY; draw(); window.scrollTo(0,y); var f = app.querySelector(".sheet .wfocus"); if(f) f.focus(); }; });
+      var mz = app.querySelector("[data-mapzoom]"); if(mz) mz.onclick = function(){ zoomMap = !zoomMap; try{ localStorage.setItem("leak-mapzoom", zoomMap ? "1" : ""); }catch(e){} var y = window.scrollY; draw(); window.scrollTo(0,y); };
       var wa = app.querySelector("[data-wadd]"); if(wa) wa.onclick = function(){ r.wells.push({st:"測定", depth:"", water:""}); try{ localStorage.setItem(WK, r.wells.length); }catch(e){} save(); openT = -1; openO = ""; openW = r.wells.length-1; var y = window.scrollY; draw(); window.scrollTo(0,y); var f = app.querySelector(".sheet .wfocus"); if(f) f.focus(); };
       var wd = app.querySelector("[data-wdel]"); if(wd) wd.onclick = function(){ if(!confirm("検知管"+r.wells.length+"を消しますか？")) return; r.wells.pop(); try{ localStorage.setItem(WK, r.wells.length); }catch(e){} save(); openW = -1; var y = window.scrollY; draw(); window.scrollTo(0,y); };
       app.querySelectorAll("[data-dry]").forEach(function(b){ b.onclick = function(){ var w = r.wells[+b.dataset.dry]; w.water = "0"; save();
@@ -693,5 +711,6 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
 <script>
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
+<script src="./back.js"></script>
 </body>
 </html>
