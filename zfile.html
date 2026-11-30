@@ -166,9 +166,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .g2r{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rentf .cfield input{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:1rem;padding:0 10px;width:100%}
 
-:root{--g-mat:#2F6FD6;--g-mat-soft:#E3ECFA;--g-veh:#2E7D4F;--g-veh-soft:#E2F2E8;--g-prep:#B7791F;--g-prep-soft:#FBF0DC;--g-tnk:#7A4FC4;--g-tnk-soft:#EFE7FA;--g-work:#0F7B6C;--g-work-soft:#DDF3EF}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--g-mat:#7FA8E0;--g-mat-soft:#1E2B3D;--g-veh:#6BC48F;--g-veh-soft:#1C2E24;--g-prep:#E2AC4E;--g-prep-soft:#33291A;--g-tnk:#B79AE8;--g-tnk-soft:#2A2238;--g-work:#5CC8B6;--g-work-soft:#173430}}
-:root[data-theme="dark"]{--g-mat:#7FA8E0;--g-mat-soft:#1E2B3D;--g-veh:#6BC48F;--g-veh-soft:#1C2E24;--g-prep:#E2AC4E;--g-prep-soft:#33291A;--g-tnk:#B79AE8;--g-tnk-soft:#2A2238;--g-work:#5CC8B6;--g-work-soft:#173430}
+:root{--g-mat:#2F6FD6;--g-mat-soft:#E3ECFA;--g-veh:#2E7D4F;--g-veh-soft:#E2F2E8;--g-prep:#B7791F;--g-prep-soft:#FBF0DC;--g-tnk:#7A4FC4;--g-tnk-soft:#EFE7FA;--g-safe:#C0392B;--g-safe-soft:#FBE9E7;--g-work:#0F7B6C;--g-work-soft:#DDF3EF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--g-mat:#7FA8E0;--g-mat-soft:#1E2B3D;--g-veh:#6BC48F;--g-veh-soft:#1C2E24;--g-prep:#E2AC4E;--g-prep-soft:#33291A;--g-tnk:#B79AE8;--g-tnk-soft:#2A2238;--g-safe:#F08A7E;--g-safe-soft:#3A2220;--g-work:#5CC8B6;--g-work-soft:#173430}}
+:root[data-theme="dark"]{--g-mat:#7FA8E0;--g-mat-soft:#1E2B3D;--g-veh:#6BC48F;--g-veh-soft:#1C2E24;--g-prep:#E2AC4E;--g-prep-soft:#33291A;--g-tnk:#B79AE8;--g-tnk-soft:#2A2238;--g-safe:#F08A7E;--g-safe-soft:#3A2220;--g-work:#5CC8B6;--g-work-soft:#173430}
 .grps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 0}
 .grp{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:62px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);border-top:5px solid var(--gc);background:var(--surface);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
 .grp b{font-size:1.05rem}
@@ -176,6 +176,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .grp[aria-pressed="true"]{background:var(--gc);border-color:var(--gc);color:#fff}
 .grp[aria-pressed="true"] span{color:rgba(255,255,255,.85)}
 .g-mat{--gc:var(--g-mat);--gs:var(--g-mat-soft)} .g-veh{--gc:var(--g-veh);--gs:var(--g-veh-soft)} .g-prep{--gc:var(--g-prep);--gs:var(--g-prep-soft)} .g-tnk{--gc:var(--g-tnk);--gs:var(--g-tnk-soft)} .g-work{--gc:var(--g-work);--gs:var(--g-work-soft)}
+.g-safe{--gc:var(--g-safe);--gs:var(--g-safe-soft)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .grp[aria-pressed="true"]{color:#161A1C} :root:not([data-theme="light"]) .grp[aria-pressed="true"] span{color:rgba(22,26,28,.8)}}
 .cats[class*="g-"]{background:var(--gs);border-radius:10px;padding:8px;margin-top:8px}
 .cats[class*="g-"] .chip[aria-pressed="true"]{background:var(--gc);border-color:var(--gc);color:#fff}
@@ -234,6 +235,8 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
 (function(){
   var sv = function(inner){ return '<svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">'+inner+'</svg>'; };
   var IC = {
+    fire: sv('<path d="M18 9 H30 V29 Q30 30 29 30 H19 Q18 30 18 29 Z" stroke-width="2.5"/><path d="M21 9 V5 H27 V9 M27 6 H36 L40 10" stroke-width="2.5"/><path d="M21 15 H27" stroke="#D8432F" stroke-width="2.5"/>'),
+    sign: sv('<rect x="6" y="4" width="36" height="18" rx="2" stroke-width="2.5"/><path d="M12 10 H36 M12 16 H28" stroke="#D8432F" stroke-width="2.5"/><path d="M14 22 V30 M34 22 V30" stroke-width="2.5"/>'),
     el: sv('<path d="M4 11 H27 V27" stroke-width="9"/><path d="M4 4.5 V17.5 M20.5 27 H33.5" stroke-width="2.5"/>'),
     tee: sv('<path d="M3 11 H45 M24 11 V27" stroke-width="9"/><path d="M3 4.5 V17.5 M45 4.5 V17.5 M17.5 27 H30.5" stroke-width="2.5"/>'),
     so: sv('<path d="M2 16 H46" stroke-width="3"/><rect x="14" y="9" width="20" height="14" rx="2" fill="currentColor" stroke="none"/>'),
@@ -1294,7 +1297,50 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     else if(cs.indexOf("コーティング") >= 0) m.order = "タマダ株式会社";
     else if(cs.some(function(c){ return ["ねじ込み継手","溶接継手","パッキン","ボルト","シール材"].indexOf(c) >= 0; })) m.order = "札幌軸受工具株式会社";
   });
-  var CATS = ["マンホール","プロテクター・ピット","注油口まわり","通気・計量・検知","配管部品","ベーパー・ドレン","点検用品・計測","ねじ込み継手","溶接継手","パッキン","樹脂配管","泡消火","エアー配管","電材","ボルト","ブラケット","シール材","コーティング","計量器立上がり","レンタル","宿","車両"];
+  // 保安用品：消火器と危険物の標識・掲示板（v230）
+  M.push(
+    {c:"消火器", ic:IC.fire, sizes:["10型","20型"], unit:"本", n:"粉末（ABC）消火器 蓄圧式", s:"給油所・地下タンク貯蔵所などに置く消火器",
+     use:"普通・油・電気の火災に使える粉末消火器。給油取扱所や地下タンク貯蔵所の消火設備として置く。",
+     place:TODO,
+     warn:["本数・大きさ・置き場所は所轄の消防の指導に合わせる","製造年と使用期限を確かめ、古いものは入れ替えを相談する","入れ替えた古い消火器の引き取り（リサイクル）も一緒に頼む"],
+     spec:[["種類","粉末（ABC）・蓄圧式"],["大きさ","10型・20型"]], from:null, order:null},
+    {c:"消火器", ic:IC.fire, unit:"台", n:"大型 粉末消火器（車載式 50型）", s:"車輪付きの大型消火器",
+     use:"大きな危険物施設で求められる大型の消火器。車輪で運ぶ。",
+     place:TODO,
+     warn:["必要かどうか・大きさは所轄の消防に確かめる","置き場所は通路をふさがない所に"],
+     spec:[["種類","粉末（ABC）・車載式"],["大きさ","50型"]], from:null, order:null},
+    {c:"危険物看板", ic:IC.sign, unit:"枚", n:"標識「危険物給油取扱所」", s:"施設の名前を示す標識（白地に黒字）",
+     use:"給油取扱所に掲げる標識。",
+     place:TODO,
+     warn:["大きさ・色・書き方は所轄の消防に確かめてから注文する"],
+     spec:[["大きさ","幅0.3m以上・長さ0.6m以上"],["色","白地に黒字"]], from:null, order:null},
+    {c:"危険物看板", ic:IC.sign, unit:"枚", n:"標識「危険物地下タンク貯蔵所」", s:"地下タンク貯蔵所の標識（白地に黒字）",
+     use:"地下タンク貯蔵所に掲げる標識。",
+     place:TODO,
+     warn:["大きさ・色・書き方は所轄の消防に確かめてから注文する"],
+     spec:[["大きさ","幅0.3m以上・長さ0.6m以上"],["色","白地に黒字"]], from:null, order:null},
+    {c:"危険物看板", ic:IC.sign, unit:"枚", n:"掲示板「危険物の類・品名・最大数量」", s:"貯蔵する危険物の中身を示す掲示板（白地に黒字）",
+     use:"危険物の類別・品名・貯蔵（取扱）最大数量・指定数量の倍数・危険物保安監督者の名前などを書く掲示板。",
+     place:TODO,
+     warn:["書く中身（品名・数量・倍数・監督者）を注文の前に台帳と許可書で確かめる","変更したときは掲示板も書き換える"],
+     spec:[["大きさ","幅0.3m以上・長さ0.6m以上"],["色","白地に黒字"]], from:null, order:null},
+    {c:"危険物看板", ic:IC.sign, unit:"枚", n:"掲示板「火気厳禁」", s:"火気の注意（赤地に白字）",
+     use:"引火性の危険物を扱う施設に掲げる注意の掲示板。",
+     place:TODO,
+     warn:["大きさ・色は所轄の消防に確かめてから注文する"],
+     spec:[["大きさ","幅0.3m以上・長さ0.6m以上"],["色","赤地に白字"]], from:null, order:null},
+    {c:"危険物看板", ic:IC.sign, unit:"枚", n:"掲示板「給油中エンジン停止」", s:"給油取扱所の掲示板（黄赤地に黒字）",
+     use:"給油取扱所に掲げる掲示板。",
+     place:TODO,
+     warn:["大きさ・色は所轄の消防に確かめてから注文する"],
+     spec:[["大きさ","幅0.3m以上・長さ0.6m以上"],["色","黄赤地に黒字"]], from:null, order:null},
+    {c:"危険物看板", ic:IC.sign, unit:"枚", n:"標識「危」（移動タンク貯蔵所）", s:"ローリーの前後に付ける標識（黒地に黄色の反射）",
+     use:"移動タンク貯蔵所（ローリー）の車両の前と後ろに付ける標識。",
+     place:TODO,
+     warn:["車両の前後の見やすい所に付ける","大きさは車両に合わせて選ぶ"],
+     spec:[["大きさ","0.3m〜0.4m 四方"],["色","黒地に黄色の反射塗料"]], from:null, order:null}
+  );
+  var CATS = ["消火器","危険物看板","マンホール","プロテクター・ピット","注油口まわり","通気・計量・検知","配管部品","ベーパー・ドレン","点検用品・計測","ねじ込み継手","溶接継手","パッキン","樹脂配管","泡消火","エアー配管","電材","ボルト","ブラケット","シール材","コーティング","計量器立上がり","レンタル","宿","車両"];
   var cur = "ねじ込み継手", q = "";
   var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   var GROUPS = [
@@ -1302,11 +1348,12 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     {k:"車両", g:"veh", d:"トラック・工具・機械", cats:["車両"]},
     {k:"地下タンク", g:"tnk", d:"マンホール・注油口・通気口など", cats:["マンホール","プロテクター・ピット","注油口まわり","通気・計量・検知","配管部品","ベーパー・ドレン","点検用品・計測"]},
     {k:"段取り", g:"prep", d:"レンタル・宿", cats:["レンタル","宿"]},
-    {k:"作業", g:"work", d:"泡消火・計量器の寸法図", cats:["泡消火","計量器立上がり"]}
+    {k:"作業", g:"work", d:"泡消火・計量器の寸法図", cats:["泡消火","計量器立上がり"]},
+    {k:"保安用品", g:"safe", d:"消火器・危険物の標識と掲示板", cats:["消火器","危険物看板"]}
   ];
   // アプリの切り出し：?app=rent（レンタル依頼）・inn（宿検索）・veh（車両管理）。何もなければハンドブック（切り出した分は出さない）
   var APP = (location.search.match(/[?&]app=([a-z]+)/) || [])[1] || "";
-  var APPS = {rent:{t:"レンタル依頼", g:"prep", cats:["レンタル"], lead:"機械を選んで、借りる日・現場を入れると片桐機械へのレンタル依頼メールができます。"}, inn:{t:"宿検索", g:"prep", cats:["宿"], lead:"地域ごとの宿の一覧。電話・地図をすぐ開けます。"}, order:{t:"材料注文", g:"mat", groups:["材料","地下タンク"], lead:"材料を選んでカートに入れ、注文・見積のメールを作ります。"}, veh:{t:"車両管理（工事課）", g:"veh", cats:["車両"], lead:"工事課の車両の説明・記録と月次点検。", back:"./vehicle.html", backT:"← 車両管理に戻る"}};
+  var APPS = {rent:{t:"レンタル依頼", g:"prep", cats:["レンタル"], lead:"機械を選んで、借りる日・現場を入れると片桐機械へのレンタル依頼メールができます。"}, inn:{t:"宿検索", g:"prep", cats:["宿"], lead:"地域ごとの宿の一覧。電話・地図をすぐ開けます。"}, order:{t:"材料注文", g:"mat", groups:["材料","地下タンク","保安用品"], lead:"材料を選んでカートに入れ、注文・見積のメールを作ります。"}, veh:{t:"車両管理（工事課）", g:"veh", cats:["車両"], lead:"工事課の車両の説明・記録と月次点検。", back:"./vehicle.html", backT:"← 車両管理に戻る"}};
   var OUT = ["レンタル","宿","車両"];
   (function(){
     var A = APPS[APP];

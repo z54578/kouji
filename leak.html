@@ -441,7 +441,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       var pipes = [["注入",site.d_in],["計量",site.d_meas],["吸引",site.d_suc],["戻り",site.d_ret],["送油",site.d_feed],["通気",site.d_vent]].filter(function(x){ return x[1] && x[1] !== "-" && x[1] !== "−"; });
       var mini = function(k, opts, cur){ return chips(k, opts, cur).replace('class="chips"','class="chips mini'+bad(k)+'"'); };
       var cs = (site.contacts||[]).filter(function(c){ return c.tel; }); if(!cs.length && site.tel) cs = [{name:"TEL", tel:site.tel}];
-      var ov = r.kind !== "資料のみ" && site.map && (site.wellPos||[]).length >= r.wells.length && (r.wells.length || (site.tankGroups||[]).length || (site.tankPos||[]).length); // 現場と図を1枚にまとめる
+      var ov = r.kind !== "資料のみ" && site.map && ((site.wellPos||[]).length || (site.tankGroups||[]).length || (site.tankPos||[]).length); // 図に置けない検知管（現場で足した分など）は図の下に並べる // 現場と図を1枚にまとめる
       var auto = r.kind !== "資料のみ" && !ov; // 現場図がない現場：同じ形の簡易図を自動で作る
       var useTabs = (ov || auto) && (units.length || r.mob.length);
       if(!useTabs) tab = "tank";
@@ -459,7 +459,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
         (showInfo ? '<div class="office" style="margin-top:8px">' : '<div hidden>')+(site.addr ? '<p style="margin:4px 0">'+esc(site.addr)+'</p>' : '')+contactsHtml()+'<dl class="kv">'+
         [["依頼先",site.req],["発送先",site.ship],["部数",site.copies],["周期",site.cycle],["前回",(site.prevDate||"")+"　"+(site.prevNo||"")]].map(function(x){ return '<dt>'+x[0]+'</dt><dd>'+esc(x[1]||"−")+'</dd>'; }).join("")+'</dl></div></div>';
       if(r.kind !== "資料のみ"){
-        var NUM = "①②③④⑤⑥⑦⑧⑨⑩", pos = site.wellPos || [];
+        var NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳", pos = site.wellPos || [];
         var wBtn = function(w, i, style){
           var k = "wells."+i, ok = w.st !== "測定" || (w.depth !== "" && w.water !== ""), ng = eNg[k+".st"] || eNg[k+".depth"] || eNg[k+".water"];
           var val = w.st === "測定" ? (w.water !== "" ? w.water : "") : w.st;
@@ -470,14 +470,22 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
             (r.wells.length < 10 ? '<button type="button" class="wadd" data-wadd="1" aria-label="検知管を足す">＋<small>検知管</small></button>' : '')+'</div>'+(site.map ? '<div style="text-align:center"><a class="mapl" href="'+esc(site.map)+'" target="_blank" rel="noopener">現場図を見る</a></div>' : '')+'@@METERS@@</div>');
         }
         if((r.wells.length || ov) && !auto){
-          if(site.map && pos.length >= r.wells.length){
+          if(site.map && ov){
             // 図そのものが入力欄：番号をタップ → 下から入力
             var photo = !/\.svg$|^data:image\/svg/i.test(site.map); // 写真の現場図：配管の数字は図の外、タンクは図の下に並べる
             var mapH = '<div class="mapbox'+(photo ? ' photo' : '')+'">'+pipesHtml+(photo ? '<div class="mapin">' : '')+'<img class="map big" src="'+esc(site.map)+'" alt="'+esc(site.site)+'の現場図">'+r.wells.map(function(w,i){
               var k = "wells."+i, ok = w.st !== "測定" || (w.depth !== "" && w.water !== ""), ng = eNg[k+".st"] || eNg[k+".depth"] || eNg[k+".water"];
               var val = w.st === "測定" ? (w.water !== "" ? w.water : "") : w.st;
+              if(i >= pos.length) return "";
               return '<button type="button" class="wbtn'+(ok?' ok':'')+(ng?' ng':'')+'" data-wopen="'+i+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%"><b>'+(i+1)+'</b>'+(val ? '<span>'+esc(val)+'</span>' : '')+'</button>';
-            }).join("")+(photo ? '</div>' : '')+'</div><p class="hint">番号をタップして入力'+((site.prevWells||[]).length ? '（深さは前回の値）' : '（初回は深さも）')+'</p>';
+            }).join("")+(photo ? '</div>' : '')+'</div>'+
+              // 図に場所のない検知管と「＋検知管」：図の下に並べる
+              '<div class="awells">'+r.wells.map(function(w,i){ if(i < pos.length) return "";
+                var k = "wells."+i, ok = w.st !== "測定" || (w.depth !== "" && w.water !== ""), ng = eNg[k+".st"] || eNg[k+".depth"] || eNg[k+".water"];
+                var val = w.st === "測定" ? (w.water !== "" ? w.water : "") : w.st;
+                return '<button type="button" class="wbtn'+(ok?' ok':'')+(ng?' ng':'')+'" data-wopen="'+i+'" style="position:relative;transform:none"><b>'+(i+1)+'</b>'+(val ? '<span>'+esc(val)+'</span>' : '')+'</button>';
+              }).join("")+(r.wells.length < 20 ? '<button type="button" class="wadd" data-wadd="1" aria-label="検知管を足す">＋<small>検知管</small></button>' : '')+'</div>'+
+              '<p class="hint">番号をタップして入力'+((site.prevWells||[]).length ? '（深さは前回の値）' : '（初回は深さも）')+'</p>';
             h = h.replace('@@MAP@@', mapH + '@@UNDER@@@@METERS@@');
             if(false){
               var w = r.wells[openW], k = "wells."+openW, pv = (site.prevWells||[])[openW];

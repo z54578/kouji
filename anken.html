@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>案件</title>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--soft:#DDE1DF;--focus:#1F4E8C;--on:#FFFFFF;
+--b-new:#FFF1DE;--f-new:#8A4600;--b-doing:#E3ECF8;--f-doing:#1F4E8C;--b-done:#E3F1E6;--f-done:#1F6B3A;--ng:#B42318;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root{--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--soft:#2A3236;--focus:#7FA8E0;--on:#10161C;
+--b-new:#3A2A14;--f-new:#F2B66D;--b-doing:#1E2A3D;--f-doing:#9CC0F0;--b-done:#1E3326;--f-done:#8BD3A0;--ng:#F59A90;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 96px;display:flex;flex-direction:column;gap:14px}
+a{color:var(--focus)}
+.back{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:15px}
+h1{margin:0;font-size:1.7rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+button,.btn{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--focus);border-color:var(--focus);color:var(--on);font-weight:700}
+.chip{border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%;min-height:0}
+.card b{font-size:16px}
+.sub{font-size:12.5px;color:var(--muted)}
+.st{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;display:inline-block}
+.st.s0{background:var(--b-new);color:var(--f-new)}.st.s1{background:var(--b-doing);color:var(--f-doing)}.st.s2{background:var(--b-done);color:var(--f-done)}
+label{font-size:14px;font-weight:700}
+input,select,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);width:100%}
+input,select{min-height:48px}
+.field{display:flex;flex-direction:column;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 14px}
+.log{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-top:1px solid var(--soft)}
+.log:first-child{border-top:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button[aria-pressed="true"]{border:2px solid var(--focus);background:var(--b-doing);color:var(--f-doing);font-weight:700}
+.msg{font-size:14px;color:var(--muted);margin:0}
+.err{color:var(--ng)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.compose{display:flex;gap:8px;align-items:flex-end}
+.compose textarea{flex:1;resize:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <a class="back" href="./index.html">← メニュー</a>
+  <div id="view"></div>
+  <p class="msg" id="status" role="status" aria-live="polite"></p>
+</div>
+<script>
+(function(){
+  // 案件は GitHub の非公開リポジトリ（z54578/anken）の Issue に保存する。
+  // 合い言葉（トークン）はコードに書かず、配られたリンク（anken.html#t=...）を開いたスマホにだけ覚えさせる。
+  var OWNER = "z54578", REPO = "anken", API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
+  var ST = ["受付", "対応中", "完了"];
+  var TK = "anken-token", CACHE = "anken-cache-v1";
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var get = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
+  var put = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} };
+  var me = function(){ return get("anm-name") || "（名前未登録）"; };
+  var view = $("view"), status = $("status");
+  var say = function(t, bad){ status.textContent = t || ""; status.className = "msg" + (bad ? " err" : ""); };
+
+  // リンクから合い言葉を受け取る（# の後ろはサーバーに送られない）
+  var justSet = false;
+  var m = location.hash.match(/[#&]t=([A-Za-z0-9_]+)/);
+  if(m){ put(TK, m[1]); justSet = true; history.replaceState(null, "", location.pathname + location.search); }
+  var token = get(TK);
+
+  async function gh(path, opt){
+    opt = opt || {};
+    var r = await fetch(API + path, { method: opt.method || "GET", cache: "no-store",
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
+      body: opt.body ? JSON.stringify(opt.body) : undefined });
+    if(r.status === 401 || r.status === 403 || r.status === 404){ var e = new Error("auth"); e.code = r.status; throw e; }
+    if(!r.ok){ var e2 = new Error("http " + r.status); e2.code = r.status; throw e2; }
+    return r.status === 204 ? null : r.json();
+  }
+
+  // 本文の形：1行目から「項目：値」
+  function parseBody(b){
+    var o = {}; String(b || "").split(/\r?\n/).forEach(function(l){ var x = l.match(/^(現場|頼まれたこと|担当|期限|受けた人)：(.*)$/); if(x) o[x[1]] = x[2].trim(); });
+    if(!o["頼まれたこと"]){ var rest = String(b || "").split(/\r?\n/).filter(function(l){ return !/^(現場|担当|期限|受けた人)：/.test(l); }).join("\n").trim(); o["頼まれたこと"] = rest; }
+    return o;
+  }
+  function makeBody(o){ return ["現場：" + (o.site || ""), "頼まれたこと：" + (o.what || "").replace(/\n/g, " "), "担当：" + (o.who || "未定"), "期限：" + (o.due || ""), "受けた人：" + (o.by || "")].join("\n"); }
+  function stOf(is){ if(is.state === "closed") return 2; var n = (is.labels || []).map(function(l){ return l.name; }); return n.indexOf("対応中") >= 0 ? 1 : 0; }
+  function commentText(c){ var x = String(c.body || "").match(/^\*\*(.+?)\*\*\s*\n?([\s\S]*)$/); return x ? { who: x[1], text: x[2].trim() } : { who: "", text: String(c.body || "") }; }
+  var fmt = function(iso){ var d = new Date(iso); return (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); };
+  var dueTxt = function(s){ var x = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return x ? (+x[2]) + "/" + (+x[3]) : (s || "—"); };
+
+  var DATA = { issues: [], last: {} }, filter = "doing";
+  try{ var c0 = JSON.parse(get(CACHE) || "null"); if(c0) DATA = c0; }catch(e){}
+
+  async function load(){
+    say("読み込み中…");
+    var all = [];
+    for(var p = 1; p <= 5; p++){ var pg = await gh("/issues?state=all&per_page=100&page=" + p); all = all.concat(pg.filter(function(i){ return !i.pull_request; })); if(pg.length < 100) break; }
+    var cm = await gh("/issues/comments?sort=updated&direction=desc&per_page=100");
+    var last = {}; cm.forEach(function(c){ var n = +String(c.issue_url).split("/").pop(); if(!last[n]) last[n] = { t: c.created_at, c: commentText(c) }; });
+    DATA = { issues: all.map(function(i){ return { n: i.number, title: i.title, body: i.body, st: stOf(i), at: i.created_at, up: i.updated_at, cnt: i.comments }; }), last: last, at: Date.now() };
+    put(CACHE, JSON.stringify(DATA));
+    say("");
+  }
+
+  // ---- 画面：合い言葉がない ----
+  function viewNoToken(){
+    view.innerHTML = '<h1>案件</h1><div class="box" style="padding:16px;display:flex;flex-direction:column;gap:10px"><b>このスマホではまだ使えません</b>' +
+      '<p class="msg">会社で配られた「案件」のリンクを、このスマホで1回開いてください。開くと、次からはメニューの「案件」で全員の案件が見られます。</p>' +
+      '<details><summary>リンクがないとき（管理する人向け）</summary><div class="field" style="margin-top:8px"><label for="tkIn">合い言葉（トークン）</label><input id="tkIn" type="password" autocomplete="off"><button type="button" class="main" id="tkGo">このスマホに入れる</button></div></details></div>';
+    $("tkGo").onclick = function(){ var v = $("tkIn").value.trim(); if(!v) return; put(TK, v); token = v; start(); };
+  }
+
+  // ---- 画面：一覧 ----
+  function viewList(){
+    var is = DATA.issues.slice(), mine = me();
+    var cnt = { doing: is.filter(function(i){ return i.st < 2; }).length, mine: is.filter(function(i){ return i.st < 2 && (parseBody(i.body)["担当"] || "").indexOf(mine.slice(0,1)) >= 0 && mine !== "（名前未登録）"; }).length };
+    var list = is.filter(function(i){ return filter === "done" ? i.st === 2 : (filter === "mine" ? i.st < 2 && (parseBody(i.body)["担当"] || "").indexOf(mine.slice(0,1)) >= 0 : i.st < 2); });
+    list.sort(function(a, b){ var da = parseBody(a.body)["期限"] || "9999", db = parseBody(b.body)["期限"] || "9999"; return filter === "done" ? (b.up > a.up ? 1 : -1) : (da > db ? 1 : da < db ? -1 : (b.up > a.up ? 1 : -1)); });
+    view.innerHTML = '<div class="row between"><h1>案件</h1><button type="button" class="main" id="newBtn">＋ 案件</button></div>' +
+      '<div class="row" role="group" aria-label="絞り込み">' +
+      '<button type="button" class="chip" data-f="doing" aria-pressed="' + (filter === "doing") + '">対応中 ' + cnt.doing + '</button>' +
+      '<button type="button" class="chip" data-f="mine" aria-pressed="' + (filter === "mine") + '">自分の担当 ' + cnt.mine + '</button>' +
+      '<button type="button" class="chip" data-f="done" aria-pressed="' + (filter === "done") + '">完了</button>' +
+      '<button type="button" class="chip" id="reload" aria-label="読み直す">↻</button></div>' +
+      '<div class="list">' + (list.length ? list.map(function(i){ var o = parseBody(i.body), L = DATA.last[i.n];
+        return '<button type="button" class="card" data-n="' + i.n + '"><div class="row between"><span class="st s' + i.st + '">' + ST[i.st] + '</span><span class="sub">期限 ' + esc(dueTxt(o["期限"])) + '</span></div>' +
+          '<b>' + esc(o["現場"] || i.title) + '</b><span style="font-size:14px">' + esc(o["頼まれたこと"] || "") + '</span>' +
+          '<span class="sub">担当 ' + esc(o["担当"] || "未定") + '　｜　' + (L ? esc(L.c.who) + ' ' + fmt(L.t) + '：' + esc(L.c.text.slice(0, 40)) : esc(o["受けた人"] || "") + ' ' + fmt(i.at) + ' 登録') + '</span></button>';
+      }).join("") : '<p class="empty">' + (filter === "done" ? "完了した案件はまだありません" : "対応中の案件はありません") + '</p>') + '</div>' +
+      (DATA.at ? '<p class="sub">最後に読み込んだ時刻：' + fmt(new Date(DATA.at).toISOString()) + '</p>' : '');
+    $("newBtn").onclick = viewNew;
+    $("reload").onclick = function(){ refresh(); };
+    view.querySelectorAll("[data-f]").forEach(function(b){ b.onclick = function(){ filter = b.dataset.f; viewList(); }; });
+    view.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ viewDetail(+b.dataset.n); }; });
+  }
+
+  // ---- 画面：登録 ----
+  var SITES = null;
+  function loadSites(){ if(SITES) return Promise.resolve(SITES); return fetch("./sites.json").then(function(r){ return r.json(); }).then(function(L){ SITES = L.map(function(s){ return s.site + (s.fac ? " " + s.fac : ""); }); return SITES; }).catch(function(){ SITES = []; return SITES; }); }
+  function viewNew(){
+    var crews = ["未定", "今・桑", "葵・匡", "夢・泉", "光・史", "松"];
+    view.innerHTML = '<button type="button" class="back" id="bk" style="border:0;background:none;padding:0;color:var(--focus)">← 案件の一覧</button><h1 style="font-size:1.5rem">案件を登録</h1>' +
+      '<div class="field"><label for="fSite">お客様・現場</label><input id="fSite" list="siteList" autocomplete="off" placeholder="名前の一部で探す"><datalist id="siteList"></datalist><span class="sub">台帳の現場から選べます。台帳にないお客様はそのまま書いてください</span></div>' +
+      '<div class="field"><label for="fWhat">頼まれたこと</label><textarea id="fWhat" rows="3"></textarea></div>' +
+      '<div class="grid2"><div class="field"><label for="fWho">担当</label><select id="fWho">' + crews.map(function(c){ return '<option>' + c + '</option>'; }).join("") + '</select></div>' +
+      '<div class="field"><label for="fDue">期限</label><input id="fDue" type="date"></div></div>' +
+      '<div class="field"><span style="font-size:14px;font-weight:700">受けた人</span><span class="box" style="padding:12px">' + esc(me()) + '（このスマホの名前）</span></div>' +
+      '<button type="button" class="main" id="save" style="min-height:52px">登録して全員に共有</button>';
+    $("bk").onclick = viewList;
+    loadSites().then(function(L){ $("siteList").innerHTML = L.slice(0, 2000).map(function(n){ return '<option value="' + esc(n) + '"></option>'; }).join(""); });
+    $("save").onclick = async function(){
+      var o = { site: $("fSite").value.trim(), what: $("fWhat").value.trim(), who: $("fWho").value, due: $("fDue").value, by: me() };
+      if(!o.site || !o.what){ say("お客様・現場と、頼まれたことを入れてください", true); return; }
+      this.disabled = true; say("登録しています…");
+      try{
+        var is = await gh("/issues", { method: "POST", body: { title: o.site + "｜" + o.what.slice(0, 40), body: makeBody(o), labels: [o.who !== "未定" ? "対応中" : "受付"] } });
+        await refresh(true); say("登録しました"); viewDetail(is.number);
+      }catch(e){ this.disabled = false; fail(e); }
+    };
+  }
+
+  // ---- 画面：中身と進み具合 ----
+  async function viewDetail(n){
+    var i = DATA.issues.filter(function(x){ return x.n === n; })[0]; if(!i){ viewList(); return; }
+    var o = parseBody(i.body);
+    view.innerHTML = '<button type="button" class="back" id="bk" style="border:0;background:none;padding:0;color:var(--focus)">← 案件の一覧</button>' +
+      '<div style="display:flex;flex-direction:column;gap:4px"><h1 style="font-size:1.35rem">' + esc(o["現場"] || i.title) + '</h1><span>' + esc(o["頼まれたこと"] || "") + '</span>' +
+      '<span class="sub">受けた人 ' + esc(o["受けた人"] || "") + '（' + fmt(i.at) + '）　担当 ' + esc(o["担当"] || "未定") + '　期限 ' + esc(dueTxt(o["期限"])) + '</span></div>' +
+      '<div class="seg" role="group" aria-label="状態">' + ST.map(function(s, k){ return '<button type="button" data-st="' + k + '" aria-pressed="' + (i.st === k) + '">' + s + '</button>'; }).join("") + '</div>' +
+      '<h2 style="margin:6px 0 0;font-size:15px;color:var(--muted)">進み具合</h2><div class="box" id="logs"><p class="empty">読み込み中…</p></div>' +
+      '<div class="compose"><label for="msg" class="sr">一言を書く</label><textarea id="msg" rows="2" placeholder="一言を書く（例：見積を送りました）"></textarea><button type="button" class="main" id="send" style="min-height:52px">送る</button></div>';
+    $("bk").onclick = viewList;
+    view.querySelectorAll("[data-st]").forEach(function(b){ b.onclick = function(){ setState(i, +b.dataset.st); }; });
+    $("send").onclick = async function(){
+      var t = $("msg").value.trim(); if(!t) return;
+      this.disabled = true; say("送っています…");
+      try{ await gh("/issues/" + n + "/comments", { method: "POST", body: { body: "**" + me() + "**\n" + t } }); $("msg").value = ""; say("送りました"); await refresh(true); viewDetail(n); }
+      catch(e){ this.disabled = false; fail(e); }
+    };
+    try{
+      var cs = await gh("/issues/" + n + "/comments?per_page=100");
+      var rows = [{ who: o["受けた人"] || "", when: i.at, text: "登録：" + (o["頼まれたこと"] || "") }].concat(cs.map(function(c){ var x = commentText(c); return { who: x.who, when: c.created_at, text: x.text }; }));
+      $("logs").innerHTML = rows.map(function(r){ return '<div class="log"><span class="sub">' + esc(r.who) + '　' + fmt(r.when) + '</span><span>' + esc(r.text).replace(/\n/g, "<br>") + '</span></div>'; }).join("");
+    }catch(e){ $("logs").innerHTML = '<p class="empty">電波がないか、読み込めませんでした</p>'; }
+  }
+  async function setState(i, k){
+    if(i.st === k) return;
+    say("状態を変えています…");
+    try{
+      if(k === 2) await gh("/issues/" + i.n, { method: "PATCH", body: { state: "closed", state_reason: "completed", labels: ["完了"] } });
+      else await gh("/issues/" + i.n, { method: "PATCH", body: { state: "open", labels: [ST[k]] } });
+      await gh("/issues/" + i.n + "/comments", { method: "POST", body: { body: "**" + me() + "**\n状態：" + ST[i.st] + " → " + ST[k] } });
+      await refresh(true); say("「" + ST[k] + "」にしました"); viewDetail(i.n);
+    }catch(e){ fail(e); }
+  }
+
+  function fail(e){
+    if(e && e.message === "auth") say("合い言葉が使えません（期限切れか、まちがい）。管理する人に新しいリンクをもらってください", true);
+    else say("送れませんでした。電波のある所でもう一度押してください", true);
+  }
+  async function refresh(quiet){
+    try{ await load(); if(!quiet) viewList(); }
+    catch(e){ fail(e); if(!quiet) viewList(); }
+  }
+  // ラベル（受付・対応中・完了）がなければ作る（最初の1回だけ）
+  async function ensureLabels(){
+    if(get("anken-labels") === "1") return;
+    try{
+      var have = (await gh("/labels?per_page=100")).map(function(l){ return l.name; });
+      var col = {"受付":"F2B66D","対応中":"7FA8E0","完了":"8BD3A0"};
+      for(var k=0;k<ST.length;k++){ if(have.indexOf(ST[k]) < 0){ try{ await gh("/labels", { method:"POST", body:{ name:ST[k], color:col[ST[k]] } }); }catch(e){} } }
+      put("anken-labels","1");
+    }catch(e){}
+  }
+  function start(){
+    if(!token){ viewNoToken(); return; }
+    ensureLabels();
+    viewList();
+    refresh().then(function(){ if(justSet && !status.classList.contains("err")) say("このスマホで案件を使えるようにしました"); });
+  }
+  start();
+})();
+</script>
+</body>
+</html>
