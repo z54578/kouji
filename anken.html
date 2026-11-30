@@ -46,6 +46,9 @@ input,select{min-height:48px}
 .empty{padding:20px;text-align:center;color:var(--muted)}
 .compose{display:flex;gap:8px;align-items:flex-end}
 .compose textarea{flex:1;resize:none}
+.sug{display:flex;flex-direction:column;gap:6px}
+.sug button{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 12px;min-height:48px}
+.sug button b{font-size:15px}
 </style>
 </head>
 <body>
@@ -145,18 +148,42 @@ input,select{min-height:48px}
 
   // ---- 画面：登録 ----
   var SITES = null;
-  function loadSites(){ if(SITES) return Promise.resolve(SITES); return fetch("./sites.json").then(function(r){ return r.json(); }).then(function(L){ SITES = L.map(function(s){ return s.site + (s.fac ? " " + s.fac : ""); }); return SITES; }).catch(function(){ SITES = []; return SITES; }); }
+  // 探すときは、株式会社・空白・全角半角・カタカナひらがなの違いを無視する
+  function norm(s){
+    return String(s || "").normalize("NFKC").toLowerCase()
+      .replace(/株式会社|有限会社|合同会社|\(株\)|\(有\)/g, "")
+      .replace(/[\u30a1-\u30f6]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); })
+      .replace(/[\s・.,、。()\-_|｜]/g, "");
+  }
+  function loadSites(){
+    if(SITES) return Promise.resolve(SITES);
+    return fetch("./sites.json").then(function(r){ return r.json(); }).then(function(L){
+      SITES = L.map(function(s){ var name = (s.site + (s.fac ? " " + s.fac : "")).replace(/\s+/g, " ").trim(); return { name: name, addr: s.addr || "", k: norm(name + (s.addr || "")) }; });
+      return SITES;
+    }).catch(function(){ SITES = []; return SITES; });
+  }
   function viewNew(){
     var crews = ["未定", "今・桑", "葵・匡", "夢・泉", "光・史", "松"];
     view.innerHTML = '<button type="button" class="back" id="bk" style="border:0;background:none;padding:0;color:var(--focus)">← 案件の一覧</button><h1 style="font-size:1.5rem">案件を登録</h1>' +
-      '<div class="field"><label for="fSite">お客様・現場</label><input id="fSite" list="siteList" autocomplete="off" placeholder="名前の一部で探す"><datalist id="siteList"></datalist><span class="sub">台帳の現場から選べます。台帳にないお客様はそのまま書いてください</span></div>' +
+      '<div class="field"><label for="fSite">お客様・現場</label><input id="fSite" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="名前の一部を入れると台帳から出ます" aria-describedby="siteHelp" aria-controls="sug"><div id="sug" class="sug" role="listbox" aria-label="台帳の現場の候補"></div><span class="sub" id="siteHelp">台帳の現場から選べます。台帳にないお客様はそのまま書いてください</span></div>' +
       '<div class="field"><label for="fWhat">頼まれたこと</label><textarea id="fWhat" rows="3"></textarea></div>' +
       '<div class="grid2"><div class="field"><label for="fWho">担当</label><select id="fWho">' + crews.map(function(c){ return '<option>' + c + '</option>'; }).join("") + '</select></div>' +
       '<div class="field"><label for="fDue">期限</label><input id="fDue" type="date"></div></div>' +
       '<div class="field"><span style="font-size:14px;font-weight:700">受けた人</span><span class="box" style="padding:12px">' + esc(me()) + '（このスマホの名前）</span></div>' +
       '<button type="button" class="main" id="save" style="min-height:52px">登録して全員に共有</button>';
     $("bk").onclick = viewList;
-    loadSites().then(function(L){ $("siteList").innerHTML = L.slice(0, 2000).map(function(n){ return '<option value="' + esc(n) + '"></option>'; }).join(""); });
+    var fs = $("fSite"), sug = $("sug");
+    var showSug = function(){
+      var q = norm(fs.value);
+      if(!q){ sug.innerHTML = ""; return; }
+      loadSites().then(function(L){
+        var hit = L.filter(function(s){ return s.k.indexOf(q) >= 0; }).slice(0, 8);
+        sug.innerHTML = hit.length ? hit.map(function(s){ return '<button type="button" role="option" data-site="' + esc(s.name) + '"><b>' + esc(s.name) + '</b>' + (s.addr ? '<span class="sub">' + esc(s.addr) + '</span>' : '') + '</button>'; }).join("") : '<p class="sub" style="margin:4px 2px">台帳に見つかりません。そのまま書けば登録できます</p>';
+        sug.querySelectorAll("[data-site]").forEach(function(b){ b.onclick = function(){ fs.value = b.dataset.site; sug.innerHTML = ""; $("fWhat").focus(); }; });
+      });
+    };
+    fs.addEventListener("input", showSug);
+    loadSites();
     $("save").onclick = async function(){
       var o = { site: $("fSite").value.trim(), what: $("fWhat").value.trim(), who: $("fWho").value, due: $("fDue").value, by: me() };
       if(!o.site || !o.what){ say("お客様・現場と、頼まれたことを入れてください", true); return; }
