@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>使い方（動画・説明書）</title>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--focus:#1F4E8C;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root{--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--focus:#7FA8E0;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 64px;display:flex;flex-direction:column;gap:16px}
+a{color:var(--focus)}
+.back{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:15px}
+h1{margin:0;font-size:1.7rem}
+h2{margin:0;font-size:1.15rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+video{width:100%;max-width:100%;border-radius:8px;background:#000;aspect-ratio:16/9}
+.muted{color:var(--muted);font-size:.92rem;margin:0}
+.chap{display:flex;flex-wrap:wrap;gap:8px}
+.chap button{font:inherit;font-size:.95rem;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.doc{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.doc b{display:block}.doc span{color:var(--muted);font-size:.9rem}
+.doc i{font-style:normal;color:var(--focus);font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./index.html">← メニュー</a>
+  <h1>使い方</h1>
+  <section class="card" aria-labelledby="vh">
+    <h2 id="vh">動画：ANMアプリの使い方（90秒）</h2>
+    <video id="v" controls playsinline preload="metadata" src="./howto.mp4"></video>
+    <p class="muted" id="vmsg">見たい所から始めるには、下のボタンを押してください。</p>
+    <div class="chap" role="group" aria-label="章を選んで再生">
+      <button type="button" data-t="5">1 漏洩検査の記録 0:05</button>
+      <button type="button" data-t="42">2 案件 0:42</button>
+      <button type="button" data-t="65">3 そのほか 1:05</button>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="dh">
+    <h2 id="dh">説明書（PDF）</h2>
+    <a class="doc" href="./manual-anm.pdf" target="_blank" rel="noopener"><div><b>ANMアプリの使い方</b><span>動画と同じ順番。項目ごとに動画の時間つき（4ページ）</span></div><i>開く</i></a>
+    <a class="doc" href="./manual-anken.pdf" target="_blank" rel="noopener"><div><b>「案件」の使い方</b><span>案件の登録・進み具合・困ったとき（3ページ）</span></div><i>開く</i></a>
+    <p class="muted">動画と説明書は、電波のある所で開いてください。</p>
+  </section>
+</div>
+<script>
+(function(){
+  var v = document.getElementById("v"), msg = document.getElementById("vmsg");
+  v.addEventListener("error", function(){ msg.textContent = "動画を読み込めませんでした。電波のある所で開き直してください。"; });
+  document.querySelectorAll("[data-t]").forEach(function(b){
+    b.onclick = function(){ var t = +b.dataset.t; try{ v.currentTime = t; }catch(e){} v.play().catch(function(){}); };
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // アプリを更新したときは、この番号を1つ上げてください（例：v1 → v2）
-const CACHE = "koujika-tools-v232";
+const CACHE = "koujika-tools-v233";
 const FILES = ["./", "./index.html", "./pc.html", "./thread.html", "./cut.html", "./weld.html", "./foam.html", "./foam-set.html", "./foam-unit.html", "./resin.html", "./sump-hole.html", "./materials.html", "./zfile.html", "./tokico-ga-1.jpg", "./tokico-ga-2.jpg", "./tatsuno-6m.jpg", "./tatsuno-6m-foot.jpg", "./foam-dim-unit.jpg", "./foam-dim-anchor.jpg", "./foam-dim-piping.jpg", "./foam-dim-head.jpg", "./foam-dim-headcase.jpg", "./gyomu.html", "./leak.html", "./leak-set.html", "./leak-admin.html", "./leak-list.html", "./remote-meter.html", "./kentei.html", "./schedule.html", "./checklist.html", "./accident.html", "./vehicle.html", "./gen-load.html", "./sites.json", "./schedule.json", "./map-kuribayashi.jpg", "./map-kuribayashi.svg", "./map-igarashi.jpg", "./map-igarashi.svg", "./map-ascent.svg", "./map-yakumo.svg", "./map-otoshibe.svg", "./map-sawara.svg", "./map-kudo.svg", "./map-shikabe.svg", "./map-wakimoto.svg", "./map-nakanokawa.svg", "./map-ainosato-duplex.svg", "./map-yubetsu-baro.svg", "./map-konomi2.svg", "./map-crea-asahigaoka.svg", "./map-yamaguchi-juki.svg", "./map-iwamizawa-taiikukan.svg", "./map-crea-nishioka.svg", "./map-nayoro-dokan.svg", "./map-hokusho-nayoro.svg", "./map-maruyama-heidens.svg", "./map-kita27-heidens.svg", "./map-urahoro-haiso.svg", "./map-laketoya.svg", "./map-iwaseki-sunagawa.svg", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => {
   // 1つのファイルが無くても、ほかは保存できるように1つずつ入れる
@@ -12,6 +12,8 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   // 案件（GitHub の API）は、スマホに残さずそのまま通す
   if (new URL(e.request.url).hostname === "api.github.com") return;
+  // 動画とPDFは大きいので、スマホに残さずそのまま通す（動画の途中から再生も効くように）
+  if (/\.(mp4|pdf)$/i.test(new URL(e.request.url).pathname)) return;
   // 文字（フォント）は一度取ったらスマホに残して、電波がなくても使う
   if (/fonts\.(googleapis|gstatic)\.com$/.test(new URL(e.request.url).hostname)) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const c = res.clone(); caches.open("anm-fonts").then(x => x.put(e.request, c)); return res; })));
