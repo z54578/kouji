@@ -286,6 +286,14 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
 .ph-th figcaption button{min-width:36px;min-height:36px;border:0;background:none;color:#B42318;font-size:1rem;cursor:pointer}
 .ph-acts{margin-top:10px}.ph-acts button{min-height:48px;width:100%;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
 .ph-acts button:disabled{opacity:.45}
+.refmap{margin:10px 0 0}.refmap img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;display:block}.refmap figcaption{font-size:.78rem;color:var(--muted,#475055);text-align:center;margin-top:4px}
+/* 作り直した手作りの図：検知管が多い現場でも重ならないよう、図の幅に合わせる */
+.mapbox.hmap .wbtn{width:clamp(22px,6.4cqw,34px);height:clamp(22px,6.4cqw,34px);border-width:2px}
+.mapbox.hmap .wbtn b{font-size:clamp(11px,3.4cqw,15px)}
+.mapbox.hmap .wbtn span{font-size:clamp(8px,2.4cqw,11px)}
+.mapbox.hmap .tcell b{font-size:clamp(10px,3.2cqw,14px)}
+.mapbox.hmap .tcell small{font-size:clamp(8px,2.5cqw,11px)}
+.mapbox.hmap .tbtn b{font-size:clamp(10px,3.2cqw,14px)}
 </style>
 <script src="./genba.js"></script>
 <!-- 写真（photo.js）は、使うときに読み込みを戻す --><!-- <script src="./photo.js"></script> -->
@@ -477,7 +485,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       var pipes = [["注入",site.d_in],["計量",site.d_meas],["吸引",site.d_suc],["戻り",site.d_ret],["送油",site.d_feed],["通気",site.d_vent]].filter(function(x){ return x[1] && x[1] !== "-" && x[1] !== "−"; });
       var mini = function(k, opts, cur){ return chips(k, opts, cur).replace('class="chips"','class="chips mini'+bad(k)+'"'); };
       var cs = (site.contacts||[]).filter(function(c){ return c.tel; }); if(!cs.length && site.tel) cs = [{name:"TEL", tel:site.tel}];
-      var ov = r.kind !== "資料のみ" && site.map && ((site.wellPos||[]).length || (site.tankGroups||[]).length || (site.tankPos||[]).length); // 図に置けない検知管（現場で足した分など）は図の下に並べる // 現場と図を1枚にまとめる
+      var ov = r.kind !== "資料のみ" && site.map && !/(^|\/)map-x[0-9a-f]+\.svg$/i.test(site.map) && ((site.wellPos||[]).length || (site.tankGroups||[]).length || (site.tankPos||[]).length); // Excel から自動で作った図（map-x）は、ボタンの位置がずれることがあるので重ねない // 図に置けない検知管（現場で足した分など）は図の下に並べる // 現場と図を1枚にまとめる
       var auto = r.kind !== "資料のみ" && !ov; // 現場図がない現場：同じ形の簡易図を自動で作る
       var useTabs = (ov || auto) && (units.length || r.mob.length);
       if(!useTabs) tab = "tank";
@@ -503,14 +511,15 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
         };
         if(auto){
           h = h.replace('@@MAP@@', '<div class="mapbox autobox">'+pipesHtml+'<div class="atanks">@@TANKS@@</div><div class="awells">'+r.wells.map(function(w,i){ return wBtn(w,i,""); }).join("")+
-            (r.wells.length < 10 ? '<button type="button" class="wadd" data-wadd="1" aria-label="検知管を足す">＋<small>検知管</small></button>' : '')+'</div>'+(site.map ? '<div style="text-align:center"><a class="mapl" href="'+esc(site.map)+'" target="_blank" rel="noopener">現場図を見る</a></div>' : '')+'@@METERS@@</div>');
+            (r.wells.length < 20 ? '<button type="button" class="wadd" data-wadd="1" aria-label="検知管を足す">＋<small>検知管</small></button>' : '')+'</div>'+(site.map ? (/(^|\/)map-x[0-9a-f]+\.svg$/i.test(site.map) ? '<figure class="refmap"><a href="'+esc(site.map)+'" target="_blank" rel="noopener"><img src="'+esc(site.map)+'" alt="'+esc(site.site)+'の現場図"></a><figcaption>現場図（台帳の Excel から・見るだけ）　押すと大きく見られます</figcaption></figure>' : '<div style="text-align:center"><a class="mapl" href="'+esc(site.map)+'" target="_blank" rel="noopener">現場図を見る</a></div>') : '')+'@@METERS@@</div>');
         }
         if((r.wells.length || ov) && !auto){
           if(site.map && ov){
             // 図そのものが入力欄：番号をタップ → 下から入力
             var photo = !/\.svg$|^data:image\/svg/i.test(site.map); // 写真の現場図：配管の数字は図の外、タンクは図の下に並べる
             var xmap = /(^|\/)map-x[0-9a-f]+\.svg$/i.test(site.map);
-            var mapH = '<div class="mapscroll'+(zoomMap ? ' z' : '')+'"><div class="mapbox'+(photo ? ' photo' : '')+(xmap ? ' xmap' : '')+'">'+pipesHtml+(photo ? '<div class="mapin">' : '')+'<img class="map big" src="'+esc(site.map)+'" alt="'+esc(site.site)+'の現場図">'+r.wells.map(function(w,i){
+            var hmap = /(^|\/)map-h[0-9a-f]+\.svg$/i.test(site.map); // 手作りの図（作り直した分）
+            var mapH = '<div class="mapscroll'+(zoomMap ? ' z' : '')+'"><div class="mapbox'+(photo ? ' photo' : '')+(xmap ? ' xmap' : '')+(hmap ? ' hmap' : '')+'">'+pipesHtml+(photo ? '<div class="mapin">' : '')+'<img class="map big" src="'+esc(site.map)+'" alt="'+esc(site.site)+'の現場図">'+r.wells.map(function(w,i){
               var k = "wells."+i, ok = w.st !== "測定" || (w.depth !== "" && w.water !== ""), ng = eNg[k+".st"] || eNg[k+".depth"] || eNg[k+".water"];
               var val = w.st === "測定" ? (w.water !== "" ? w.water : "") : w.st;
               if(i >= pos.length) return "";

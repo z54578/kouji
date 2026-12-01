@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 310" font-family="'BIZ UDPGothic','Hiragino Sans','Noto Sans JP',sans-serif">
+<rect width="380" height="310" fill="#ffffff"/>
+<line x1="8" y1="216" x2="80" y2="216" stroke="#1C2326" stroke-width="1.5"/>
+<line x1="80" y1="216" x2="80" y2="95" stroke="#1C2326" stroke-width="1.5"/>
+<line x1="80" y1="95" x2="312" y2="95" stroke="#1C2326" stroke-width="1.5"/>
+<line x1="312" y1="95" x2="312" y2="216" stroke="#1C2326" stroke-width="1.5"/>
+<line x1="312" y1="216" x2="372" y2="216" stroke="#1C2326" stroke-width="1.5"/>
+<text x="150" y="112" font-size="8" text-anchor="middle" fill="#1C2326">注入口 ○○○○</text>
+<text x="255" y="112" font-size="8" text-anchor="middle" fill="#1C2326">通気口 ○○○○</text>
+</svg>
