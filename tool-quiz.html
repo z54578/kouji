@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<meta name="theme-color" content="#1C2326">
+<link rel="icon" href="icon-192.png" type="image/png">
+<title>工具クイズ</title>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--steel:#8E9AA3;--steel2:#C9D1D6;--steel3:#5E6B74;--nut:#C9A227;--nut2:#8A6D12;--ok:#1F7A4D;--ng:#B42318;--blue:#2F6FD6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;color-scheme:dark}}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:12px 16px 40px}
+a.back{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none;font-size:1rem}
+h1{font-size:1.4rem;margin:8px 0 6px}
+.lead{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.prog{display:flex;gap:6px;margin:0 0 12px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.ok{background:var(--ok)}.prog i.ng{background:var(--ng)}.prog i.now{background:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pic{background:#F4F6F7;border-bottom:1px solid var(--line)}
+.pic svg{display:block;width:100%;height:auto}
+.body{padding:14px 16px 16px}
+.qn{font-size:.85rem;color:var(--muted)}
+.q{font-size:1.2rem;font-weight:700;margin:2px 0 12px;line-height:1.45}
+.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;margin:0 0 10px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:1.05rem;font-weight:700;cursor:pointer}
+.op .ic{flex:none;width:64px;height:40px}
+.op .ic svg{width:100%;height:100%}
+.op.ok{border-color:var(--ok);background:rgba(31,122,77,.1)}.op.ng{border-color:var(--ng);background:rgba(180,35,24,.08)}
+.op:disabled{cursor:default;opacity:1;color:var(--ink)}
+.hint{min-height:44px;padding:0 14px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);font-family:inherit;font-size:.9rem;cursor:pointer;margin:0 0 10px}
+.ex{border-left:5px solid var(--ok);background:rgba(31,122,77,.08);border-radius:6px;padding:10px 12px;margin:4px 0 12px;font-size:.98rem}
+.ex.ng{border-left-color:var(--ng);background:rgba(180,35,24,.06)}
+.ex b{display:block;font-size:1.05rem}
+.next{width:100%;min-height:52px;border:0;border-radius:10px;background:var(--ink);color:var(--surface);font-family:inherit;font-weight:700;font-size:1.1rem;cursor:pointer}
+.res{text-align:center;padding:24px 16px}
+.res .big{font-size:3.2rem;font-weight:700;line-height:1}
+.res p{margin:8px 0 16px}
+.rv{text-align:left;margin:0 0 16px;padding:0;list-style:none}.rv li{padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}.rv li b{color:var(--ok)}.rv li b.x{color:var(--ng)}
+.best{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./index.html">← メニューに戻る</a>
+  <h1>工具クイズ</h1>
+  <p class="lead" id="sub">スパナとメガネレンチの使い分け</p>
+  <div id="app"></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDE3E7"/><stop offset=".5" stop-color="#AEB9C0"/><stop offset="1" stop-color="#7D8A93"/></linearGradient>
+    <linearGradient id="nt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7C64A"/><stop offset="1" stop-color="#A88512"/></linearGradient>
+    <!-- 六角ナット（中心0,0 二面幅40） -->
+    <g id="nut"><polygon points="23.1,0 11.5,20 -11.5,20 -23.1,0 -11.5,-20 11.5,-20" fill="url(#nt)" stroke="#6E560C" stroke-width="2"/><circle r="9" fill="#F4F6F7" stroke="#6E560C" stroke-width="2"/><circle r="9" fill="none" stroke="#6E560C" stroke-width="1" stroke-dasharray="2 2" transform="scale(.75)"/></g>
+    <!-- スパナ（口の中心0,0、右へ柄が伸びる） -->
+    <g id="spanner"><path d="M-4,-30 C-30,-30 -44,-14 -44,0 C-44,14 -30,30 -4,30 L18,22 L18,-22 Z M-20,-21 L-20,21 L4,21 L4,-21 Z" fill="none"/>
+      <path d="M2,-34 C-28,-36 -48,-18 -48,0 C-48,18 -28,36 2,34 L26,14 L190,14 Q200,14 200,4 L200,-4 Q200,-14 190,-14 L26,-14 Z" fill="url(#st)" stroke="#4C5860" stroke-width="2"/>
+      <rect x="-22" y="-20.5" width="24" height="41" fill="#F4F6F7" stroke="#4C5860" stroke-width="2"/>
+      <rect x="-60" y="-20.5" width="40" height="41" fill="#F4F6F7"/>
+      <path d="M-22,-20.5 L-44,-20.5 M-22,20.5 L-44,20.5" stroke="#4C5860" stroke-width="2"/>
+      <rect x="60" y="-5" width="110" height="10" rx="5" fill="#fff" opacity=".35"/></g>
+    <!-- メガネ（輪の中心0,0、右へ柄） -->
+    <g id="ring"><path d="M0,-36 A36,36 0 1 1 0,36 A36,36 0 1 1 0,-36 Z" fill="url(#st)" stroke="#4C5860" stroke-width="2"/>
+      <polygon points="24,0 20.8,12 12,20.8 0,24 -12,20.8 -20.8,12 -24,0 -20.8,-12 -12,-20.8 0,-24 12,-20.8 20.8,-12" fill="#F4F6F7" stroke="#4C5860" stroke-width="2" transform="scale(1)"/>
+      <path d="M30,-13 L190,-13 Q200,-13 200,-3 L200,3 Q200,13 190,13 L30,13 Z" fill="url(#st)" stroke="#4C5860" stroke-width="2"/>
+      <rect x="60" y="-4.5" width="110" height="9" rx="4.5" fill="#fff" opacity=".35"/></g>
+  </defs>
+</svg>
+<script>
+(function(){
+  // 工具クイズ：絵を見て答える。結果はこのスマホに一番いい点だけ残す
+  var S = '<svg viewBox="0 0 400 220" role="img" aria-label="ILLU">', E = '</svg>';
+  var arrow = function(d, c){ return '<path d="'+d+'" fill="none" stroke="'+(c||"#2F6FD6")+'" stroke-width="6" stroke-linecap="round" marker-end="url(#ah)"/>'; };
+  var ah = '<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#2F6FD6"/></marker></defs>';
+  var lab = function(x, y, t, c){ return '<text x="'+x+'" y="'+y+'" font-size="17" font-weight="700" fill="'+(c||"#1C2326")+'" text-anchor="middle" font-family="BIZ UDPGothic,sans-serif">'+t+'</text>'; };
+  var ILL = {
+    // Q1：メガネはナットのまわりを全部囲む、スパナは2面だけ
+    q1: S.replace("ILLU","メガネとスパナでナットをつかむ様子")+
+      '<g transform="translate(80,140)"><g transform="rotate(-40) scale(.85)"><use href="#ring"/></g><use href="#nut" transform="rotate(-40) scale(.8)"/></g>'+
+      '<g transform="translate(245,140)"><g transform="rotate(-40) scale(.85)"><use href="#spanner"/></g><use href="#nut" transform="rotate(-40) scale(.8)"/></g>'+
+      lab(100,208,"メガネ：全部囲む","#1F7A4D")+lab(290,208,"スパナ：2面だけ","#B42318")+E,
+    // Q2：配管の途中のナット。上からはかぶせられない
+    q2: S.replace("ILLU","壁ぎわにあるナット。スパナは横から入るが、メガネは壁に当たる")+ah+
+      '<defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#B9B3A8"/><line x1="0" y1="0" x2="0" y2="10" stroke="#8C857A" stroke-width="3"/></pattern></defs>'+
+      // 壁（障害物）
+      '<rect x="10" y="10" width="124" height="200" fill="url(#hatch)" stroke="#6B655B" stroke-width="2"/>'+
+      lab(72,118,"壁","#3B362F").replace('font-size="17"','font-size="22"')+
+      '<g transform="translate(170,110) scale(1.3)">'+
+        // スパナ（口を左に向けて、右から差し込む）
+        '<path d="M-22,-20.5 L-22,-31 Q-22,-36 -16,-36 L18,-36 Q34,-34 40,-14 L200,-14 L200,14 L40,14 Q34,34 18,36 L-16,36 Q-22,36 -22,31 L-22,20.5 L13,20.5 L13,-20.5 Z" fill="url(#st)" stroke="#4C5860" stroke-width="1.6"/>'+
+        '<rect x="60" y="-4" width="130" height="8" rx="4" fill="#fff" opacity=".35"/>'+
+        '<use href="#nut"/>'+
+        // メガネを入れようとした輪（壁に当たる）
+        '<circle r="36" fill="none" stroke="#B42318" stroke-width="2.5" stroke-dasharray="6 5"/>'+
+      '</g>'+
+      '<path d="M112,96 L132,116 M132,96 L112,116" stroke="#B42318" stroke-width="5" stroke-linecap="round"/>'+
+      arrow("M380,58 L280,58")+
+      lab(318,40,"スパナ：横から入る","#1F7A4D")+
+      lab(270,196,"メガネ（点線）：壁に当たる","#B42318")+E,
+    // Q3：なめたナット（角が丸くつぶれる）
+    q3: S.replace("ILLU","角がつぶれたナット")+
+      '<g transform="translate(110,105) scale(1.7)"><use href="#nut"/></g>'+lab(110,205,"ふつうのナット")+
+      '<g transform="translate(290,105) scale(1.7)"><path d="M21,-3 Q24,0 21,3 L13,17 Q11.5,20 8,20 L-8,20 Q-11.5,20 -13,17 L-21,3 Q-24,0 -21,-3 L-13,-17 Q-11.5,-20 -8,-20 L8,-20 Q11.5,-20 13,-17 Z" fill="url(#nt)" stroke="#6E560C" stroke-width="1.2"/><circle r="9" fill="#F4F6F7" stroke="#6E560C" stroke-width="1.2"/></g>'+
+      lab(290,205,"？？？","#B42318")+E,
+    // Q4：手前に引く・向こうへ押す
+    q4: S.replace("ILLU","レンチを引くか押すか")+ah+
+      '<g transform="translate(60,95)"><g transform="scale(.75)"><use href="#ring"/></g><use href="#nut" transform="scale(.7)"/></g>'+
+      '<g transform="translate(205,95)"><circle r="15" fill="#E8B996" stroke="#8C5E3C" stroke-width="2"/></g>'+
+      '<g transform="translate(205,212)"><circle cy="-40" r="16" fill="#5E6B74"/><path d="M-40,8 Q-40,-20 0,-20 Q40,-20 40,8 Z" fill="#5E6B74"/></g>'+lab(260,205,"自分")+
+      arrow("M240,80 L240,30")+lab(320,40,"向こうへ押す？")+
+      arrow("M240,110 L240,150")+lab(310,140,"手前に引く？")+E,
+    // Q5：コンビネーションレンチ
+    q5: S.replace("ILLU","片側がスパナ、反対側がメガネのレンチ")+
+      '<g transform="translate(70,110)"><g transform="scale(.82)"><use href="#ring"/></g></g>'+
+      '<g transform="translate(330,110) rotate(180)"><g transform="scale(.82)"><path d="M2,-34 C-28,-36 -48,-18 -48,0 C-48,18 -28,36 2,34 L26,14 L160,14 L160,-14 L26,-14 Z" fill="url(#st)" stroke="#4C5860" stroke-width="2"/><rect x="-22" y="-20.5" width="24" height="41" fill="#F4F6F7" stroke="#4C5860" stroke-width="2"/><rect x="-60" y="-20.5" width="40" height="41" fill="#F4F6F7"/></g></g>'+
+      lab(70,195,"メガネ側")+lab(330,195,"スパナ側")+E
+  };
+  // 選択肢の小さい絵
+  var mini = function(k){ var v = {
+      spanner:'<svg viewBox="-60 -40 270 80"><use href="#spanner"/></svg>',
+      ring:'<svg viewBox="-40 -40 250 80"><use href="#ring"/></svg>',
+      socket:'<svg viewBox="0 0 270 80"><rect x="10" y="22" width="44" height="36" rx="5" fill="url(#st)" stroke="#4C5860" stroke-width="2"/><circle cx="82" cy="40" r="26" fill="url(#st)" stroke="#4C5860" stroke-width="2"/><circle cx="82" cy="40" r="9" fill="#4C5860"/><rect x="104" y="30" width="150" height="20" rx="10" fill="#2B2F33"/><rect x="54" y="34" width="10" height="12" fill="#4C5860"/></svg>',
+      monkey:'<svg viewBox="0 0 270 80"><path d="M10,12 L58,12 L58,30 L34,30 L34,50 L58,50 L58,68 L22,68 Q10,68 10,56 Z" fill="url(#st)" stroke="#4C5860" stroke-width="2"/><rect x="58" y="28" width="22" height="24" fill="#AEB9C0" stroke="#4C5860" stroke-width="2"/><path d="M80,30 L250,30 Q260,30 260,40 Q260,50 250,50 L80,50 Z" fill="url(#st)" stroke="#4C5860" stroke-width="2"/></svg>',
+      pipe:'<svg viewBox="0 0 270 80"><path d="M14,10 L54,10 L54,26 L28,26 Z M14,70 L54,70 L54,54 L28,54 Z" fill="url(#st)" stroke="#4C5860" stroke-width="2"/><rect x="54" y="8" width="18" height="64" fill="#C2272D" stroke="#7A1418" stroke-width="2"/><rect x="72" y="30" width="180" height="20" rx="8" fill="#C2272D" stroke="#7A1418" stroke-width="2"/></svg>'
+    }; return v[k] ? '<span class="ic">'+v[k]+'</span>' : ''; };
+  var Q = [
+    {k:"q1", q:"固く締まったナットを、最初に緩めるときに使うのはどれ？", o:[["スパナ","spanner"],["メガネレンチ","ring"],["どちらでも同じ",""]], a:1, hint:"強い力がかかるのは、緩めはじめと最後の締めです。", ex:"メガネはナットのまわりを全部囲むので、強い力をかけてもなめにくい。緩めはじめと本締めはメガネ。"},
+    {k:"q3", q:"スパナで強く締めすぎると起きやすいことは？", o:[["ナットの角がつぶれる（なめる）",""],["ボルトが長くなる",""],["何も起きない",""]], a:0, ex:"スパナは2つの面だけでつかむので、力をかけすぎると角がつぶれやすい。強い力をかけるときはメガネ。"},
+    {k:"q4", q:"レンチに力をかけるとき、安全なのはどれ？", o:[["向こう側へ押す",""],["手前に引く",""]], a:1, ex:"手前に引けば、外れたときに手や体をぶつけにくい。"},
+    {k:"q5", q:"片側がスパナ、反対側がメガネになっているレンチの名前は？", o:[["コンビネーションレンチ",""],["モンキーレンチ","monkey"],["パイプレンチ","pipe"]], a:0, ex:"コンビネーションレンチ。メガネ側で緩めはじめ、スパナ側で早回し、と1本で使い分けられる。"}
+  ];
+  var app = document.getElementById("app"), i = 0, res = [], picked = -1, showHint = false;
+  var KEY = "tool-quiz-best";
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function bar(){ return '<div class="prog">'+Q.map(function(_,k){ return '<i class="'+(k < res.length ? (res[k] ? "ok" : "ng") : (k === i ? "now" : ""))+'"></i>'; }).join("")+'</div>'; }
+  function draw(){
+    if(i >= Q.length){ return done(); }
+    var q = Q[i], ans = picked >= 0;
+    app.innerHTML = bar()+'<div class="card"><div class="pic">'+ILL[q.k]+'</div><div class="body"><div class="qn">'+(i+1)+' / '+Q.length+'</div><div class="q">'+esc(q.q)+'</div>'+
+      q.o.map(function(o,k){ var c = ans ? (k === q.a ? " ok" : (k === picked ? " ng" : "")) : "";
+        return '<button type="button" class="op'+c+'" data-k="'+k+'"'+(ans ? " disabled" : "")+'>'+mini(o[1])+'<span>'+esc(o[0])+'</span></button>'; }).join("")+
+      (!ans && q.hint ? (showHint ? '<div class="ex" style="border-left-color:#2F6FD6;background:rgba(47,111,214,.08)">ヒント：'+esc(q.hint)+'</div>' : '<button type="button" class="hint" id="hint">ヒントを見る</button>') : '')+
+      (ans ? '<div class="ex'+(picked === q.a ? "" : " ng")+'"><b>'+(picked === q.a ? "正解！" : "おしい！")+'</b>'+esc(q.ex)+'</div><button type="button" class="next" id="next">'+(i+1 < Q.length ? "次の問題へ" : "結果を見る")+'</button>' : '')+
+      '</div></div>';
+    app.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ if(picked >= 0) return; picked = +b.dataset.k; res.push(picked === Q[i].a); draw(); var n = document.getElementById("next"); if(n) n.scrollIntoView({block:"nearest", behavior:"smooth"}); }; });
+    var h = document.getElementById("hint"); if(h) h.onclick = function(){ showHint = true; draw(); };
+    var n = document.getElementById("next"); if(n) n.onclick = function(){ i++; picked = -1; showHint = false; draw(); window.scrollTo(0,0); };
+  }
+  function done(){
+    var ok = res.filter(Boolean).length, best = 0;
+    try{ best = +(localStorage.getItem(KEY) || 0); if(ok > best){ best = ok; localStorage.setItem(KEY, String(ok)); } }catch(e){}
+    app.innerHTML = bar()+'<div class="card"><div class="res"><div class="big">'+ok+' / '+Q.length+'</div><p>'+(ok === Q.length ? "全問正解！現場でもこの使い分けで。" : ok >= 3 ? "あと少し。まちがえた所をもう一度見ておこう。" : "解説を読んで、もう一度やってみよう。")+'</p>'+
+      '<ul class="rv">'+Q.map(function(q,k){ return '<li><b class="'+(res[k] ? "" : "x")+'">'+(res[k] ? "○" : "×")+'</b>　'+esc(q.q)+'</li>'; }).join("")+'</ul>'+
+      '<button type="button" class="next" id="again">もう一度</button><p class="best">このスマホでの一番いい点：'+best+' / '+Q.length+'</p></div></div>';
+    document.getElementById("again").onclick = function(){ i = 0; res = []; picked = -1; showHint = false; draw(); window.scrollTo(0,0); };
+  }
+  draw();
+})();
+</script>
+<script src="./back.js"></script>
+</body>
+</html>
