@@ -188,7 +188,6 @@ a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;m
         (r.how ? '<h3>手順を見る</h3><div class="fcodes">'+r.how.map(function(x){ return '<a href="./maint.html?app='+x[1]+'&m='+x[0]+'">'+MN[x[0]]+'の計量器登録</a>'; }).join("")+'</div>' : '')+
         '</div>';
     }
-    if(!fpath.length) h += '<div class="frow"><a href="./maint.html?app=parts">展開図・部品表を見る</a></div>';
     h += '<div class="frow">'+(fpath.length ? '<button type="button" id="fb">← ひとつ戻る</button><button type="button" id="fr">はじめから</button>' : '')+'</div>'+
       '<p class="src">タツノ・トキコの資料、タツノのポンプマニュアル（FP-1001）と、よくある確認ポイントから作っています。判断に迷うときはメーカーに確認してください。</p>';
     app.innerHTML = h;
@@ -206,7 +205,7 @@ a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;m
     app.innerHTML = '<p class="lead">'+esc(A.lead)+'</p><div class="mk" role="group" aria-label="メーカー">'+MK.map(function(z){
       return '<button type="button" data-m="'+z.k+'" style="--c:'+z.c+'" aria-pressed="'+(maker===z.k)+'">'+z.n+'<span>'+esc(A.n)+'</span></button>'; }).join("")+'</div>'+
       (x ? '<div class="khead"><b>'+esc(x.n)+'の'+esc(A.n)+'</b></div><div id="mbody"><p class="lead">読み込んでいます…</p></div>' : '');
-    app.querySelectorAll("[data-m]").forEach(function(b){ b.onclick = function(){ maker = b.dataset.m; eq = ""; ef = ""; try{ localStorage.setItem("maint-maker", maker); }catch(e){} draw(); }; });
+    app.querySelectorAll("[data-m]").forEach(function(b){ b.onclick = function(){ maker = b.dataset.m; eq = ""; ef = ""; try{ localStorage.setItem("maint-maker-"+key, maker); }catch(e){} draw(); }; });
     if(x && key === "parts"){ load("parts", function(all){ var mb = document.getElementById("mbody"); if(!mb || maker !== x.k) return;
       var L = (all||[]).filter(function(p){ return p.maker === x.k; });
       if(!L.length){ mb.innerHTML = plan(x.n+'の'+A.n); return; }
@@ -215,7 +214,7 @@ a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;m
         if(!doc){ mb.innerHTML = '<p class="lead">見たい部品を選んでください。図をタップすると大きくなり、指で動かせます。</p>'+L.map(function(p){ return '<button type="button" class="fo" data-doc="'+p.k+'">'+esc(p.n)+'<span style="display:block;font-weight:400;font-size:.85rem;color:var(--muted)">'+esc(p.sub)+'・'+p.pages.length+'ページ</span></button>'; }).join("");
           mb.querySelectorAll("[data-doc]").forEach(function(b){ b.onclick = function(){ pdoc = b.dataset.doc; paint(); window.scrollTo(0,0); }; }); return; }
         mb.innerHTML = '<button type="button" class="kback" id="pdback">← 部品の一覧に戻る</button><h2 class="sec">'+esc(doc.n)+'</h2><p class="lead">'+esc(doc.sub)+'</p>'+
-          doc.pages.map(function(f,i){ return '<div class="pz"><img src="./parts/'+f+'" alt="'+esc(doc.n)+' '+(i+1)+'ページ" loading="lazy"><span>'+(i+1)+'/'+doc.pages.length+'</span></div>'; }).join("");
+          doc.pages.map(function(f,i){ return '<div class="pz"><img src="./pt-'+f+'" alt="'+esc(doc.n)+' '+(i+1)+'ページ" loading="lazy"><span>'+(i+1)+'/'+doc.pages.length+'</span></div>'; }).join("");
         document.getElementById("pdback").onclick = function(){ pdoc = ""; paint(); window.scrollTo(0,0); };
         if(upg){ var want = doc.k+'-'+upg[1]+'.webp', idx = doc.pages.indexOf(want); upg = null;
           if(idx >= 0){ var box = mb.querySelectorAll(".pz")[idx]; mb.querySelectorAll(".pz img").forEach(function(im,i){ if(i <= idx) im.loading = "eager"; });
@@ -232,14 +231,14 @@ a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;m
         mb.querySelectorAll("[data-f]").forEach(function(b){ b.onclick = function(){ ef = b.dataset.f; paint(); }; }); };
       paint(); });
   }
-  try{ maker = localStorage.getItem("maint-maker") || ""; }catch(e){}
+  try{ maker = localStorage.getItem("maint-maker-"+key) || ""; }catch(e){}
   var um = location.search.match(/[?&]m=(tatsuno|tokico|tominaga)/), uq = location.search.match(/[?&]q=([^&]*)/);
   if(um) maker = um[1]; if(uq) eq = decodeURIComponent(uq[1]);
   var ud = location.search.match(/[?&]doc=([\w-]+)/), upg = location.search.match(/[?&]p=(\d+)/);
   if(ud) pdoc = ud[1];
   window.ANM_BACK = function(){ if(key === "fix" && fpath.length){ fpath.pop(); drawFix(); return true; }
     if(key === "parts" && pdoc){ pdoc = ""; draw(); window.scrollTo(0,0); return true; }
-    if(A.maker && maker){ maker = ""; try{ localStorage.removeItem("maint-maker"); }catch(e){} draw(); return true; } return false; };
+    if(A.maker && maker){ maker = ""; try{ localStorage.removeItem("maint-maker-"+key); }catch(e){} draw(); return true; } return false; };
   draw();
 })();
 </script>

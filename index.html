@@ -117,26 +117,77 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
 #tools.editing a.tool svg{display:none}
 .mc select{min-height:42px;flex:1;max-width:160px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:.8rem}
 .ver{position:fixed;right:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));font-size:.72rem;color:var(--muted);background:var(--bg);padding:2px 6px;border-radius:6px;opacity:.85}
+
+/* v265：すっきりした見た目（線の太さをそろえたアイコン・カテゴリごとの色） */
+:root{--bg:#F2F4F6;--surface:#FFFFFF;--line:#E1E5E9;--shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.06)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121518;--surface:#1D2125;--line:#2C3237;--shadow:none}}
+.today b{font-size:1.5rem;letter-spacing:.02em}
+.schbtn{border:0;box-shadow:var(--shadow);border-radius:16px;background:linear-gradient(135deg,#1F3A5F,#2F6FD6);color:#fff}
+.schbtn small{color:rgba(255,255,255,.8)}
+.medit{border-radius:999px;border-color:var(--line)}
+#tools:not(.editing){gap:12px}
+#tools:not(.editing) a.tool{border:0;border-top:0;box-shadow:var(--shadow);border-radius:16px;padding:16px 8px 14px;min-height:112px;gap:10px;transition:transform .12s}
+#tools:not(.editing) a.tool:active{transform:scale(.97)}
+#tools:not(.editing) a.tool > svg{display:none}
+#tools:not(.editing) a.tool b{font-size:1.02rem;font-weight:700;letter-spacing:.02em}
+a.tool .ico{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--c,#2F6FD6) 13%,transparent);color:var(--c,#2F6FD6)}
+a.tool .ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools:not(.editing) a.tool span.ico{display:flex}
+#tools.editing .lb{display:none}
+#tools.editing a.tool span.ico{display:none}
+.mcat{margin:14px 0 0}
+.mcat b{font-size:1.15rem;letter-spacing:.06em;gap:10px}
+.mcat b span{width:6px;height:22px;border-radius:3px;background:var(--c,#1C2326);color:transparent;font-size:0;overflow:hidden}
+a.tool .num{display:none}
+
+/* v265：スクロールを減らす（スマホでも3列・カードを低く） */
+#tools:not(.editing){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tools:not(.editing) a.tool{min-height:96px;padding:12px 4px 10px;gap:6px;border-radius:14px}
+#tools:not(.editing) a.tool b{font-size:.92rem;line-height:1.25;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}
+a.tool .ico{width:42px;height:42px;border-radius:12px}
+a.tool .ico svg{width:24px;height:24px}
+.mcat{margin:10px 0 0}
+@media (min-width:700px){#tools:not(.editing){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* v266：スクロールをさらに減らす */
+.wrap{padding-top:12px}
+.toprow{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.toprow .today{flex:1;margin:0;flex-direction:column;gap:0;min-width:0}
+.toprow .today b{font-size:1.3rem;line-height:1.2}
+.toprow .today span{font-size:.85rem}
+.toprow .schbtn{flex:none;margin:0;padding:10px 16px;gap:8px}
+.toprow .schbtn b{font-size:1.05rem}
+.mhead{margin:0 0 4px}
+.me{font-size:.85rem}
+.medit,.me button{min-height:34px}
+#tools:not(.editing){gap:7px}
+#tools:not(.editing) a.tool{min-height:84px;padding:9px 3px 8px;gap:5px;border-radius:13px}
+a.tool .ico{width:38px;height:38px;border-radius:11px}
+a.tool .ico svg{width:22px;height:22px}
+#tools:not(.editing) a.tool b{font-size:.9rem}
+.mcat{margin:8px 0 -1px}
+.mcat b{font-size:1.02rem}
+.mcat b span{height:18px;width:5px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="today"><b id="tDate"></b><span id="tTemp"></span></div>
-  <a class="schbtn" href="./schedule.html"><b>予定表</b><small>準備中</small></a>
+  <div class="toprow"><div class="today"><b id="tDate"></b><span id="tTemp"></span></div>
+  <a class="schbtn" href="./schedule.html"><b>予定表</b><small>準備中</small></a></div>
   <div class="mhead"><div class="me" id="me" hidden>名前：<b id="meName"></b><button type="button" id="meEdit">変える</button></div><button type="button" id="mEdit" class="medit">並べ替え</button></div>
   <div class="mbar" id="mBar" hidden><span id="mInfo">↑↓で順番、「カテゴリ」で移す場所、「隠す」で非表示。このスマホだけの設定です</span><div><button type="button" id="mReset">最初の並びに戻す</button><button type="button" id="mDone" class="done">完了</button></div></div>
   <div id="tools">
   <a class="tool" href="./pc.html">
     <svg viewBox="0 0 48 32" aria-hidden="true"><circle cx="24" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="16" r="8" fill="none" stroke="#2F6FD6" stroke-width="4"/></svg>
-    <div><b>PC打設量計算</b><span>配管ごとに、パイプコーティングの主剤（白）と硬化剤（青）の量を出す</span></div>
+    <div><b>PC打設量</b><span>配管ごとに、パイプコーティングの主剤（白）と硬化剤（青）の量を出す</span></div>
   </a>
   <a class="tool" href="./cut.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M4 11 H27 V27" stroke-width="9"/><path d="M4 4.5 V17.5 M20.5 27 H33.5" stroke-width="2.5"/><path d="M36 4 L44 12 M44 4 L36 12" stroke="#2F6FD6" stroke-width="2.5"/></svg>
-    <div><b>配管 切断長計算</b><span>ねじ込み・溶接・樹脂（エスロン）。継手から管を切る長さを出す</span></div>
+    <div><b>配管 切断長</b><span>ねじ込み・溶接・樹脂（エスロン）。継手から管を切る長さを出す</span></div>
   </a>
   <a class="tool" href="./foam-set.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M16 4 H32 V8 H16 Z" stroke-width="2.5"/><path d="M24 8 V15" stroke-width="2.5"/><path d="M12 19 Q24 11 36 19" stroke-width="2.5"/><circle cx="14" cy="25" r="2.5" stroke-width="2"/><circle cx="24" cy="26" r="3" stroke-width="2"/><circle cx="34" cy="25" r="2.5" stroke-width="2"/></svg>
-    <div><b>泡消火 寸法計算</b><span>泡消火配管（x から切断寸法）とユニットの中の配管寸法</span></div>
+    <div><b>泡消火 寸法</b><span>泡消火配管（x から切断寸法）とユニットの中の配管寸法</span></div>
   </a>
 <a class="tool" href="./sump-hole.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="6" y="4" width="36" height="24" rx="2" stroke-width="2.5"/><circle cx="20" cy="16" r="6" stroke-width="2"/><path d="M17 16 h6 M20 13 v6" stroke-width="2"/><circle cx="33" cy="17" r="4" stroke-width="2"/></svg>
@@ -148,11 +199,11 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
   </a>
   <a class="tool" href="./zfile.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="24" cy="16" r="13" stroke-width="2.5"/><circle cx="24" cy="16" r="6.5" stroke-width="2.5"/></svg>
-    <div><b>工事課ハンドブック</b><span>材料・工具・機械の説明と棚卸し</span></div>
+    <div><b>工事課</b><span>材料・工具・機械の説明と棚卸し</span></div>
   </a>
   <a class="tool" href="./gyomu.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="4" y="10" width="26" height="14" rx="1" stroke-width="2.5"/><path d="M30 14 H38 L44 20 V24 H30 Z" stroke-width="2.5"/><circle cx="12" cy="27" r="3" fill="currentColor" stroke="none"/><circle cx="37" cy="27" r="3" fill="currentColor" stroke="none"/></svg>
-    <div><b>業務課ハンドブック</b><span>検査機器・検査の手順</span></div>
+    <div><b>業務課</b><span>検査機器・検査の手順</span></div>
   </a>
   <a class="tool" href="./leak-set.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><ellipse cx="24" cy="18" rx="18" ry="9" stroke-width="2.5"/><path d="M24 2 V9" stroke-width="2.5"/><path d="M36 4 C38 8 38 10 36 12 C34 10 34 8 36 4 Z" fill="#2F6FD6" stroke="none"/></svg>
@@ -210,13 +261,13 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="5" y="5" width="26" height="22" rx="2" stroke-width="2.5"/><path d="M10 12 H26 M10 18 H22 M10 24 H18" stroke-width="2"/><path d="M38 6 L46 26 H30 Z" stroke="#2F6FD6" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 13 V19" stroke="#2F6FD6" stroke-width="2.5"/><circle cx="38" cy="22.5" r="1.4" fill="#2F6FD6" stroke="none"/></svg>
     <div><b>エラー一覧</b><span>タツノ・トキコ・トミナガ</span></div>
   </a>
-  <a class="tool" href="./maint.html?app=parts">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="14" cy="16" r="7" stroke-width="2.5"/><circle cx="14" cy="16" r="2.5" stroke-width="2"/><path d="M14 4 V8 M14 24 V28 M2 16 H6 M22 16 H26" stroke-width="2.5"/><rect x="30" y="6" width="14" height="20" rx="1.5" stroke="#2F6FD6" stroke-width="2.5"/><path d="M33 12 H41 M33 17 H41 M33 22 H38" stroke="#2F6FD6" stroke-width="2"/></svg>
-    <div><b>展開図・部品表</b><span>タツノ・トキコのポンプ・ノズル・メーター</span></div>
-  </a>
   <a class="tool" href="./maint.html?app=fix">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M8 27 L22 13" stroke-width="3"/><path d="M20 9 A7 7 0 0 0 28 17 L31 14 L27 10 L30 7 A7 7 0 0 0 20 9 Z" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 20 L43 30 M43 20 L33 30" stroke="#2F6FD6" stroke-width="0"/><rect x="32" y="18" width="12" height="10" rx="1.5" stroke="#2F6FD6" stroke-width="2.5"/><path d="M35 23 H41" stroke="#2F6FD6" stroke-width="2"/></svg>
     <div><b>修理</b><span>症状を選んで、原因と直し方を出す</span></div>
+  </a>
+  <a class="tool" href="./tool-quiz.html">
+    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="10" cy="20" r="6" stroke-width="2.5"/><path d="M15 17 L30 8" stroke-width="3"/><circle cx="37" cy="13" r="9" stroke="#2F6FD6" stroke-width="2.5"/><path d="M34 10.5 Q34 7.5 37 7.5 Q40 7.5 40 10 Q40 12 37 13 V15" stroke="#2F6FD6" stroke-width="2"/><circle cx="37" cy="18" r="1.2" fill="#2F6FD6" stroke="none"/></svg>
+    <div><b>工具クイズ</b><span>絵を見て答える。スパナとメガネの使い分け</span></div>
   </a>
   <a class="tool" href="./checklist.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="10" y="3" width="28" height="27" rx="2" stroke-width="2.5"/><path d="M15 11 L18 14 L23 9" stroke="#2F6FD6" stroke-width="2.5"/><path d="M26 12 H33" stroke-width="2.5"/><path d="M15 21 L18 24 L23 19" stroke="#2F6FD6" stroke-width="2.5"/><path d="M26 22 H33" stroke-width="2.5"/></svg>
@@ -283,11 +334,11 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
   var KEY = "anm-menu-v3", box = document.getElementById("tools");
   var all = [].slice.call(box.querySelectorAll("a.tool"));
   var CATS = [
-    {k:"insp", n:"検査・メンテナンス", a:["./leak-set.html","./report.html","./kentei.html","./maint.html?app=reg","./maint.html?app=err","./maint.html?app=fix","./maint.html?app=parts"]},
+    {k:"insp", n:"検査・メンテナンス", a:["./leak-set.html","./report.html","./kentei.html","./maint.html?app=reg","./maint.html?app=err","./maint.html?app=fix"]},
     {k:"sales", n:"案件・営業", a:["./anken.html","./genba.html","./seikyu.html","./remote-meter.html","./gen-load.html"]},
-    {k:"prep", n:"手配", a:["./zfile.html?app=order","./zfile.html?app=rent","./zfile.html?app=inn","./vehicle.html"]},
+    {k:"prep", n:"手配", a:["./zfile.html?app=order","./zfile.html?app=rent","./zfile.html?app=inn"]},
     {k:"calc", n:"計算", a:["./pc.html","./cut.html","./foam-set.html","./sump-hole.html"]},
-    {k:"book", n:"ハンドブック", a:["./help.html","./zfile.html","./gyomu.html","./checklist.html"]}
+    {k:"book", n:"ハンドブック", a:["./help.html","./zfile.html","./gyomu.html","./tool-quiz.html","./vehicle.html","./checklist.html"]}
   ];
   var hrefOf = function(a){ return a.getAttribute("href"); }, byHref = function(h){ return all.filter(function(a){ return hrefOf(a) === h; })[0]; };
   var st = null; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
@@ -303,6 +354,12 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
     st.cats.forEach(function(k){ st.items[k] = st.items[k].filter(function(h){ return h !== "./report.html"; }); });
     var li = st.items.insp.indexOf("./leak-set.html"); st.items.insp.splice(li < 0 ? 0 : li+1, 0, "./report.html");
     localStorage.setItem("anm-mig-report","1"); try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
+  } }catch(e){}
+  // v265：車両管理を「ハンドブック」へ（1回だけ移す）
+  try{ if(!localStorage.getItem("anm-mig-vehicle") && byHref("./vehicle.html") && st.items.book){
+    st.cats.forEach(function(k){ st.items[k] = st.items[k].filter(function(h){ return h !== "./vehicle.html"; }); });
+    var ci = st.items.book.indexOf("./checklist.html"); st.items.book.splice(ci < 0 ? st.items.book.length : ci, 0, "./vehicle.html");
+    localStorage.setItem("anm-mig-vehicle","1"); try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
   } }catch(e){}
   var editing = false;
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
@@ -348,6 +405,58 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
 })();
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
-<div class="ver">v262</div>
+<div class="ver">v266</div>
+
+<script>
+(function(){
+  // v265：アイコンを線の太さがそろったものに、カテゴリごとに色を付ける
+  var P = {
+    "./pc.html":'<path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>',
+    "./cut.html":'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+    "./foam-set.html":'<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/>',
+    "./sump-hole.html":'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
+    "./help.html":'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>',
+    "./zfile.html":'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    "./gyomu.html":'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    "./leak-set.html":'<path d="M3.3 19a10 10 0 1 1 17.4 0"/><path d="m12 14 4-4"/><circle cx="12" cy="14" r="1.5"/>',
+    "./report.html":'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+    "./anken.html":'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
+    "./seikyu.html":'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    "./genba.html":'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
+    "./zfile.html?app=order":'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+    "./zfile.html?app=rent":'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2m10 0H9m10 0h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4A1 1 0 0 0 17.5 9H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+    "./zfile.html?app=inn":'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
+    "./vehicle.html":'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H6.3a2 2 0 0 0-1.6.8L2 10.4V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
+    "./kentei.html":'<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76z"/><path d="m9 12 2 2 4-4"/>',
+    "./remote-meter.html":'<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/><circle cx="12" cy="12" r="2"/>',
+    "./gen-load.html":'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+    "./maint.html?app=reg":'<path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/>',
+    "./maint.html?app=err":'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4m0 4h.01"/>',
+    "./maint.html?app=fix":'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+    "./maint.html?app=parts":'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    "./tool-quiz.html":'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+    "./checklist.html":'<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>'
+  };
+  // 3列で読みやすいところで改行する
+  var BR = {"請求書の読み取り":["請求書の","読み取り"],"遠隔検針システム":["遠隔検針","システム"],"発電機負荷試験":["発電機","負荷試験"],"使い方（動画・説明書）":["使い方","動画・説明書"],"展開図・部品表":["展開図","部品表"],"プロテクター 穴の芯":["プロテクター","穴の芯"],"チェックリスト":["チェック","リスト"]};
+  var COL = {insp:"#2F6FD6", sales:"#E0701B", prep:"#1F9D6B", calc:"#7A5AF8", book:"#5E6B74"};
+  var NAME = {"検査・メンテナンス":"insp","案件・営業":"sales","手配":"prep","計算":"calc","ハンドブック":"book"};
+  var box = document.getElementById("tools"); if(!box) return;
+  function paint(){
+    var c = "#2F6FD6";
+    [].slice.call(box.children).forEach(function(el){
+      if(el.classList.contains("mcat")){ var n = (el.textContent||"").replace(/^\s*\d+/,"").replace(/[↑↓].*$/,"").trim(); var k = Object.keys(NAME).filter(function(x){ return n.indexOf(x) === 0; })[0]; c = COL[NAME[k]] || "#5E6B74"; el.style.setProperty("--c", c); return; }
+      if(el.tagName !== "A") return;
+      el.style.setProperty("--c", c);
+      var bb = el.querySelector("b"); if(bb && !bb.querySelector(".lb")){ var L = BR[(bb.textContent||"").trim()]; if(L) bb.innerHTML = L.map(function(x){ return x.replace(/[&<>]/g,""); }).join('<br class="lb">'); }
+      if(!el.querySelector(".ico")){ var h = el.getAttribute("href"), p = P[h]; if(!p) return;
+        var s = document.createElement("span"); s.className = "ico"; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'; el.insertBefore(s, el.firstChild); }
+    });
+  }
+  paint();
+  new MutationObserver(function(){ obs.disconnect(); paint(); obs.observe(box, {childList:true}); }).observe(box, {childList:true});
+  var obs = { disconnect:function(){}, observe:function(){} };
+})();
+</script>
 </body>
 </html>
