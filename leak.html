@@ -248,6 +248,8 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
 .tcell.ng{background:#FDECEC;box-shadow:inset 0 0 0 3px #B42318}
 .tab[disabled]{opacity:.55;cursor:default;font-weight:400}.tab small{font-size:.7rem}
 .tbtn.tg{padding:2px 6px}.tbtn.tg b{font-size:.8rem;line-height:1.15}.tbtn.tg span{font-size:.7rem}.tbtn.tg.h b{white-space:nowrap}
+.tbtn.tg.h{overflow:hidden}.tbtn.tg small{font-size:.7rem;font-weight:700;white-space:nowrap}.tbtn.tg.h{flex-direction:row;gap:4px}.tbtn.tg.h span{display:none}
+.mapbox.hmap .tbtn.tg small,.mapbox.hmap .tcell small{font-size:clamp(7px,2.1cqw,10px)}.mapbox.hmap .tbtn.tg b,.mapbox.hmap .tcell b{font-size:clamp(9px,2.6cqw,12px)}.mapbox.hmap .tcell{overflow:hidden;padding:0 2px}.mapbox.hmap .tcell,.mapbox.hmap .tbtn.tg{container-type:size}@container (max-height:40px){.tcell small,.tbtn.tg small,.tbtn.tg span{display:none}}.mapbox.hmap .tbtn.tg{padding:2px 1px}@container (max-width:38px){.tcell small,.tbtn.tg small,.tbtn.tg span{display:none}.tcell b,.tbtn.tg b{font-size:9px!important;white-space:nowrap;letter-spacing:-.3px}}@container (max-height:24px){.tcell b,.tbtn.tg b{font-size:10px!important}}.mapbox.hmap .tgrp.h .tcell{flex-direction:row;gap:3px;min-width:0}.tbtn.tg.h,.tgrp.h .tcell{justify-content:center}.tbtn.tg.h b,.tgrp.h .tcell b{flex-shrink:0}.tbtn.tg.h small,.tgrp.h .tcell small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1}.tbtn.tg:not(.h) small{white-space:normal;text-align:center;line-height:1.1}
 .cutsw{display:grid;grid-template-columns:1fr 1fr 1.5fr;margin:6px 0 10px;border:2px solid var(--ink,#1C2326);border-radius:12px;overflow:hidden}
 .cutsw a{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--ink,#1C2326);background:var(--surface,#fff);text-decoration:none;font-weight:700;font-size:.92rem;border-left:1px solid var(--line,#B4BCC0)}
 .cutsw a:first-child{border-left:0}
@@ -336,7 +338,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       '<a class="act sm ghost2" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)+'" target="_blank" rel="noopener">ナビ</a></div></div>';
   }
   var justSentDate = null, drawNow = function(){};
-  var zoomMap = false; try{ zoomMap = localStorage.getItem("leak-mapzoom") === "1"; }catch(e){}
+  var zoomMap = false; try{ localStorage.removeItem("leak-mapzoom"); }catch(e){} // 「図を大きく」はやめた（前に押した人も元の大きさに戻す）
   var CLERK = "miwa-t@anm.co.jp,ayumi-m@anm.co.jp,tomoko-f@anm.co.jp"; // 事務員さんのメールアドレス（送り先は固定）
   var esc = function(t){ return String(t==null?"":t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   function dec(b){ b = b.replace(/-/g,"+").replace(/_/g,"/"); while(b.length % 4) b += "="; return JSON.parse(decodeURIComponent(escape(atob(b)))); }
@@ -524,8 +526,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
               var val = w.st === "測定" ? (w.water !== "" ? w.water : "") : w.st;
               if(i >= pos.length) return "";
               return '<button type="button" class="wbtn'+(ok?' ok':'')+(ng?' ng':'')+'" data-wopen="'+i+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%"><b>'+(i+1)+'</b>'+(val ? '<span>'+esc(val)+'</span>' : '')+'</button>';
-            }).join("")+(photo ? '</div>' : '')+'</div></div>'+
-              '<div class="mapzoom"><button type="button" data-mapzoom="1">'+(zoomMap ? '図を元の大きさに' : '図を大きく（横に動かせます）')+'</button></div>'+
+            }).join("")+'@@MAPOV@@'+(photo ? '</div>' : '')+'</div></div>'+ // @@MAPOV@@：タンクを図の上に重ねる場所
               // 図に場所のない検知管と「＋検知管」：図の下に並べる
               '<div class="awells">'+r.wells.map(function(w,i){ if(i < pos.length) return "";
                 var k = "wells."+i, ok = w.st !== "測定" || (w.depth !== "" && w.water !== ""), ng = eNg[k+".st"] || eNg[k+".depth"] || eNg[k+".water"];
@@ -578,18 +579,18 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
             return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join(""));
         } else if(ov && (site.tankGroups||[]).length){
           // タンクの形どおり：二重殻は二重枠、中仕切りで区切った室ごとにタップ
-          h = h.replace('</div><p class="hint">番号をタップして入力', site.tankGroups.map(function(g){
+          h = h.replace('番号をタップして入力','番号・タンクをタップして入力').replace('@@MAPOV@@', site.tankGroups.map(function(g){
             var gs = 'left:'+g.pos[0]+'%;top:'+g.pos[1]+'%;width:'+g.size[0]+'%;height:'+g.size[1]+'%';
             if(g.tanks.length === 1 && !g.dbl){ var i0 = g.tanks[0], t0 = r.tanks[i0], s0 = site.tanks[i0]; if(!t0 || !s0) return ''; // 一重殻・1室：ほかの現場と同じカプセル形
-              return '<button type="button" class="tbtn tg'+(g.h?' h':'')+(tOk(t0)?' ok':'')+(tNg(i0)?' ng':'')+'" data-topen="'+i0+'" style="'+gs+'"><b>No.'+esc(s0.no)+' '+esc(s0.oil)+' '+esc(s0.kl)+'kL</b><span>'+esc(tSum(t0,1))+'</span></button>'; }
+              return '<button type="button" class="tbtn tg'+(g.h?' h':'')+(tOk(t0)?' ok':'')+(tNg(i0)?' ng':'')+'" data-topen="'+i0+'" style="'+gs+'"><b>No.'+esc(s0.no)+'</b><small>'+esc(s0.oil)+' '+esc(s0.kl)+'kL</small><span>'+esc(tSum(t0,1))+'</span></button>'; }
             return '<div class="tgrp'+(g.dbl ? ' dbl' : '')+(g.h ? ' h' : '')+'" style="left:'+g.pos[0]+'%;top:'+g.pos[1]+'%;width:'+g.size[0]+'%;height:'+g.size[1]+'%">'+g.tanks.map(function(i){ var t = r.tanks[i], st = site.tanks[i]; if(!t || !st) return '';
-              return '<button type="button" class="tcell'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+'</b><small>'+esc(st.oil)+' '+esc(st.kl)+'kL</small></button>'; }).join("")+'</div>'; }).join("")+'</div><p class="hint">番号・タンクをタップして入力');
+              return '<button type="button" class="tcell'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+'</b><small>'+esc(st.oil)+' '+esc(st.kl)+'kL</small></button>'; }).join("")+'</div>'; }).join(""));
         } else if(ov && !tOnMap){
           h = h.replace('@@UNDER@@', '<div class="atanks under">'+r.tanks.map(function(t,i){ var st = site.tanks[i];
             return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join("")+'</div>');
         } else if(tOnMap){
-          h = h.replace('</div><p class="hint">番号をタップして入力', r.tanks.map(function(t,i){ var st = site.tanks[i];
-            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'" style="left:'+tpos[i][0]+'%;top:'+tpos[i][1]+'%"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join("")+'</div><p class="hint">番号・タンクをタップして入力');
+          h = h.replace('番号をタップして入力','番号・タンクをタップして入力').replace('@@MAPOV@@', r.tanks.map(function(t,i){ var st = site.tanks[i];
+            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'" style="left:'+tpos[i][0]+'%;top:'+tpos[i][1]+'%"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join(""));
         } else {
           h += '<div class="card tight"><h2>タンク</h2>'+r.tanks.map(function(t,i){ var st = site.tanks[i];
             return '<button type="button" class="tile'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t))+'</span></button>'; }).join("")+'</div>';
@@ -637,7 +638,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       if(resumed){ var sd = new Date(r.saved); h = h.replace('@@TOP@@', '<div class="resume"><span>途中の入力から続けています（'+(sd.getMonth()+1)+'/'+sd.getDate()+' '+sd.getHours()+':'+("0"+sd.getMinutes()).slice(-2)+' 保存）</span><button type="button" id="fresh">消して最初から</button></div>'); }
       h = h.replace('</div><!--ohmend--><div class="card tight">', '<hr class="cardsep">');
       h = h.replace(/<p class="hint">番号[^<]*<\/p>/, '');
-      h = h.replace('@@TABS@@','').replace('@@PANES@@','').replace('@@UNDER@@','');
+      h = h.replace('@@TABS@@','').replace('@@PANES@@','').replace('@@UNDER@@','').replace('@@MAPOV@@','');
       app.innerHTML = h.replace('@@TOP@@','');
       wire(); status();
       if(window.ANM_PHOTO) ANM_PHOTO.fillThumbs(app, site.id);
