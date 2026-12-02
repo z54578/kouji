@@ -1,0 +1,173 @@
+[
+{
+"k": "t-nozzle3154",
+"n": "ノズルバルブ",
+"sub": "REF.NO.3154",
+"maker": "tatsuno",
+"pages": [
+"t-nozzle3154-1.webp",
+"t-nozzle3154-2.webp",
+"t-nozzle3154-3.webp"
+]
+},
+{
+"k": "t-pgs0255",
+"n": "ポンプ PGS-0255",
+"sub": "部品表（手書きの単価入り）",
+"maker": "tatsuno",
+"pages": [
+"t-pgs0255-1.webp",
+"t-pgs0255-2.webp",
+"t-pgs0255-3.webp",
+"t-pgs0255-4.webp"
+]
+},
+{
+"k": "t-nozzle3070",
+"n": "ノズルバルブ（MFAS）",
+"sub": "REF.NO.3070",
+"maker": "tatsuno",
+"pages": [
+"t-nozzle3070-1.webp",
+"t-nozzle3070-2.webp",
+"t-nozzle3070-3.webp"
+]
+},
+{
+"k": "t-smallpump",
+"n": "小型ポンプ",
+"sub": "REF.NO.4235",
+"maker": "tatsuno",
+"pages": [
+"t-smallpump-1.webp",
+"t-smallpump-2.webp",
+"t-smallpump-3.webp"
+]
+},
+{
+"k": "t-pgs0257",
+"n": "ポンプ PGS-0257",
+"sub": "REF.NO.2807",
+"maker": "tatsuno",
+"pages": [
+"t-pgs0257-1.webp",
+"t-pgs0257-2.webp",
+"t-pgs0257-3.webp",
+"t-pgs0257-4.webp",
+"t-pgs0257-5.webp"
+]
+},
+{
+"k": "t-piston",
+"n": "ピストンメータ",
+"sub": "REF.NO.4468",
+"maker": "tatsuno",
+"pages": [
+"t-piston-1.webp",
+"t-piston-2.webp"
+]
+},
+{
+"k": "t-fp1001",
+"n": "ポンプ FP-1001（富永製作所向け）",
+"sub": "ポンプマニュアル：仕様・分解・ホイール交換・トラブルシューティング・部品表",
+"maker": "tatsuno",
+"pages": [
+"t-fp1001-1.webp",
+"t-fp1001-3.webp",
+"t-fp1001-4.webp",
+"t-fp1001-5.webp",
+"t-fp1001-6.webp",
+"t-fp1001-7.webp",
+"t-fp1001-8.webp",
+"t-fp1001-9.webp",
+"t-fp1001-10.webp",
+"t-fp1001-11.webp",
+"t-fp1001-12.webp",
+"t-fp1001-13.webp",
+"t-fp1001-14.webp",
+"t-fp1001-15.webp",
+"t-fp1001-16.webp",
+"t-fp1001-17.webp",
+"t-fp1001-18.webp",
+"t-fp1001-19.webp",
+"t-fp1001-20.webp",
+"t-fp1001-21.webp",
+"t-fp1001-22.webp",
+"t-fp1001-23.webp",
+"t-fp1001-24.webp",
+"t-fp1001-25.webp",
+"t-fp1001-26.webp",
+"t-fp1001-27.webp",
+"t-fp1001-28.webp",
+"t-fp1001-29.webp",
+"t-fp1001-30.webp",
+"t-fp1001-31.webp",
+"t-fp1001-32.webp"
+]
+},
+{
+"k": "k-gpu1",
+"n": "ポンプユニット GPU-1",
+"sub": "技術解説／メンテナンスマニュアル（S/3-3584）：構造・部品交換・トラブルシューティング・定期交換・パーツリスト",
+"maker": "tokico",
+"pages": [
+"k-gpu1-1.webp",
+"k-gpu1-2.webp",
+"k-gpu1-3.webp",
+"k-gpu1-4.webp",
+"k-gpu1-5.webp",
+"k-gpu1-6.webp",
+"k-gpu1-8.webp",
+"k-gpu1-9.webp",
+"k-gpu1-10.webp",
+"k-gpu1-11.webp",
+"k-gpu1-12.webp",
+"k-gpu1-14.webp",
+"k-gpu1-15.webp",
+"k-gpu1-16.webp",
+"k-gpu1-17.webp",
+"k-gpu1-18.webp",
+"k-gpu1-19.webp",
+"k-gpu1-20.webp",
+"k-gpu1-21.webp",
+"k-gpu1-22.webp",
+"k-gpu1-23.webp",
+"k-gpu1-24.webp",
+"k-gpu1-25.webp",
+"k-gpu1-26.webp",
+"k-gpu1-27.webp",
+"k-gpu1-28.webp",
+"k-gpu1-29.webp",
+"k-gpu1-30.webp",
+"k-gpu1-31.webp",
+"k-gpu1-32.webp",
+"k-gpu1-33.webp",
+"k-gpu1-34.webp",
+"k-gpu1-35.webp",
+"k-gpu1-36.webp",
+"k-gpu1-37.webp",
+"k-gpu1-38.webp",
+"k-gpu1-39.webp",
+"k-gpu1-40.webp",
+"k-gpu1-41.webp",
+"k-gpu1-42.webp",
+"k-gpu1-43.webp",
+"k-gpu1-44.webp",
+"k-gpu1-45.webp",
+"k-gpu1-46.webp",
+"k-gpu1-47.webp",
+"k-gpu1-48.webp",
+"k-gpu1-50.webp",
+"k-gpu1-51.webp",
+"k-gpu1-52.webp",
+"k-gpu1-53.webp",
+"k-gpu1-54.webp",
+"k-gpu1-55.webp",
+"k-gpu1-56.webp",
+"k-gpu1-57.webp",
+"k-gpu1-58.webp",
+"k-gpu1-60.webp"
+]
+}
+]

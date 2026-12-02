@@ -75,7 +75,26 @@ details.pc>summary::-webkit-details-marker{display:none}details.pc>summary::afte
 .er dd.mm{font-weight:700}
 .sp kbd{display:inline-block;font-family:inherit;font-weight:700;font-size:.95rem;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:1px 3px 1px 0;background:var(--surface);line-height:1.5}
 .sp kbd.num{font-family:ui-monospace,Menlo,monospace;font-size:1.1rem;letter-spacing:.12em}
+.pz{position:relative;background:#fff;border:1px solid var(--line);border-radius:8px;margin:0 0 12px;overflow:hidden}
+.pz img{display:block;width:100%;height:auto;cursor:zoom-in}
+.pz.z{overflow:auto;max-height:80vh;-webkit-overflow-scrolling:touch}.pz.z img{width:280%;max-width:none;cursor:zoom-out}
+.pz span{position:absolute;right:6px;top:6px;font-size:.75rem;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:1px 8px;pointer-events:none}
+.pz.z span{position:sticky;float:right}
+.kc{margin:0;padding-left:1.4em}.kc li{margin:0 0 12px}.kc li b{display:block}.kc li div{font-size:.92rem}
+a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:.88rem;font-weight:700}
 .src{font-size:.8rem;color:var(--muted);margin:14px 0 0}
+.fq{font-size:1.2rem;font-weight:700;margin:6px 0 12px;line-height:1.4}
+.fo{display:block;width:100%;text-align:left;min-height:56px;margin:0 0 10px;padding:12px 44px 12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;position:relative;line-height:1.4}
+.fo::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:1.6rem;color:var(--muted)}
+.fpath{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.fpath button{font-family:inherit;font-size:.85rem;border:0;border-radius:999px;padding:4px 10px;background:rgba(127,127,127,.15);color:var(--ink);cursor:pointer;text-align:left}
+.fres{background:var(--surface);border:1px solid var(--line);border-top:6px solid #1F7A4D;border-radius:10px;padding:14px 16px}
+.fres h2{margin:0 0 8px;font-size:1.25rem}.fres h3{font-size:.95rem;margin:12px 0 4px;color:var(--muted)}
+.fres ul{margin:0;padding-left:1.2em}.fres li+li{margin-top:4px}
+.fcodes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.fcodes b{font-size:.85rem;min-width:4em}
+.fcodes a{font-family:ui-monospace,Menlo,monospace;font-weight:700;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:4px 10px;color:var(--ink);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.frow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.frow a,.frow button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:.95rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.frow .pri{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.ferr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 </style>
 </head>
 <body>
@@ -91,12 +110,13 @@ details.pc>summary::-webkit-details-marker{display:none}details.pc>summary::afte
   var APP = {
     reg:{n:"計量器登録", maker:true, lead:"メーカーを選んでください。", plan:["計量器の型式・製造番号・ノズル・油種・検定期限を登録","現場（台帳）とつなげて、検定の期限一覧にも反映","設定の手順（メーカーごとの操作）"]},
     err:{n:"エラー一覧", maker:true, lead:"メーカーを選んでください。", plan:["エラーコードと意味","よくある原因と直し方","番号でさがす"]},
+    parts:{n:"展開図・部品表", maker:true, lead:"メーカーを選んでください。", plan:["展開図と部品表（品番・部品名）"]},
     fix:{n:"修理", maker:false, plan:["現場（台帳）から選んで修理の記録","症状・交換した部品・写真","案件とつなげて進み具合を共有"]}
   };
   var app = document.getElementById("app"), m = location.search.match(/app=(\w+)/), key = m && APP[m[1]] ? m[1] : "reg", A = APP[key], maker = "";
   document.title = A.n; document.getElementById("ttl").textContent = A.n;
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  var DATA = {};
+  var DATA = {}, pdoc = "";
   function load(k, cb){ if(DATA[k]) return cb(DATA[k]); fetch("./maint-"+k+".json", {cache:"no-cache"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ DATA[k] = j; cb(j); }).catch(function(){ cb(null); }); }
   // 手順は1行ずつ：上に押すキー、下に「表示 → 内容」（スマホで横にはみ出さないように）
   // [7][1][7]… は「717…」の1つのキーに、[設定]などはキーの形にして、かっこを消す
@@ -136,14 +156,74 @@ details.pc>summary::-webkit-details-marker{display:none}details.pc>summary::afte
           (e.note ? '<div class="nt">'+esc(e.note)+'</div>' : '')+'</div>'; }).join("") : '<p class="lead">見つかりません。</p>')+
       '<p class="src">出典：'+esc(d.doc)+'</p>';
   }
+  // 修理：選んで進むフローチャート（maint-fix.json）。答えにはタツノ・トキコのエラー番号へのリンク
+  var FX = null, fpath = [];
+  var MN = {tatsuno:"タツノ", tokico:"トキコ", tominaga:"トミナガ"};
+  function drawFix(){
+    if(!FX){ app.innerHTML = '<p class="lead">読み込んでいます…</p>'; load("fix", function(d){ if(!d){ app.innerHTML = plan(A.n); return; } FX = d; drawFix(); }); return; }
+    var cur = fpath.length ? fpath[fpath.length-1].to : "start";
+    var crumbs = fpath.length ? '<div class="fpath">'+fpath.map(function(p,i){ return '<button type="button" data-back="'+i+'">'+esc(p.t)+'</button>'; }).join("")+'</div>' : '';
+    var h = crumbs;
+    if(cur === "err"){
+      h += '<div class="fq">どのメーカーの計量器ですか？</div><div class="ferr">'+["tatsuno","tokico"].map(function(m){ return '<a class="fo" href="./maint.html?app=err&m='+m+'">'+MN[m]+'</a>'; }).join("")+'</div><p class="lead">エラー一覧で番号を入れてさがせます。</p>';
+    } else if(FX.nodes[cur]){
+      var n = FX.nodes[cur];
+      h += '<div class="fq">'+esc(n.q)+'</div>'+n.o.map(function(o,i){ return '<button type="button" class="fo" data-o="'+i+'">'+esc(o[0])+'</button>'; }).join("");
+    } else if(FX.res[cur]){
+      var r = FX.res[cur];
+      var pl = function(pg, label){ return '<a class="pl" href="./maint.html?app=parts&m=tokico&doc=k-gpu1&p='+pg+'">'+esc(label)+'</a>'; };
+      if(r.causes || r.table){ h += '<div class="fres"><h2>'+esc(r.t)+'</h2>'+
+        (r.causes ? '<h3>考えられる原因（上から順に調べる）</h3><ol class="kc">'+r.causes.map(function(x){ return '<li><b>'+esc(x.c)+'</b>'+(x.chk ? '<div>確認：'+esc(x.chk)+'</div>' : '')+(x.fix ? '<div>対処：'+esc(x.fix)+'</div>' : '')+(x.ref ? pl(x.p, '手順を見る：'+x.ref) : '')+'</li>'; }).join("")+'</ol>' : '')+
+        (r.table ? '<div class="st"><table><tr><th>部品</th><th>交換の目安</th><th></th></tr>'+r.table.map(function(x){ return '<tr><td>'+esc(x[0])+'</td><td style="white-space:nowrap">'+esc(x[1])+'</td><td>'+pl(x[2],'手順')+'</td></tr>'; }).join("")+'</table></div>' : '')+
+        (r.note ? '<p class="src">'+esc(r.note)+'</p>' : '')+
+        (r.also ? r.also.map(function(x){ return '<p>'+pl(r.alsop, x)+'</p>'; }).join("") : '')+
+        (Object.keys(r.e||{}).length ? '<h3>関係するエラー番号（押すと説明）</h3>'+Object.keys(r.e).map(function(m){ return '<div class="fcodes"><b>'+MN[m]+'</b>'+r.e[m].map(function(c){ return '<a href="./maint.html?app=err&m='+m+'&q='+encodeURIComponent(c)+'">'+esc(c)+'</a>'; }).join("")+'</div>'; }).join("") : '')+
+        (r.src && FX.srcs && FX.srcs[r.src] ? '<p class="src">出典：'+esc(FX.srcs[r.src])+'</p>' : '')+'</div>'; } else
+      h += '<div class="fres"><h2>'+esc(r.t)+'</h2>'+
+        '<h3>確認すること</h3><ul>'+r.chk.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ul>'+
+        '<h3>直し方</h3><ul>'+r.fix.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ul>'+
+        (Object.keys(r.e||{}).length ? '<h3>関係するエラー番号（押すと説明）</h3>'+Object.keys(r.e).map(function(m){ return '<div class="fcodes"><b>'+MN[m]+'</b>'+r.e[m].map(function(c){ return '<a href="./maint.html?app=err&m='+m+'&q='+encodeURIComponent(c)+'">'+esc(c)+'</a>'; }).join("")+'</div>'; }).join("") : '')+
+        (r.next ? '<button type="button" class="fo" id="fnext" style="margin-top:12px">'+esc(r.next[0])+'</button>' : '')+
+        (r.src && FX.srcs && FX.srcs[r.src] ? '<p class="src">出典：'+esc(FX.srcs[r.src])+'</p>' : '')+
+        (r.how ? '<h3>手順を見る</h3><div class="fcodes">'+r.how.map(function(x){ return '<a href="./maint.html?app='+x[1]+'&m='+x[0]+'">'+MN[x[0]]+'の計量器登録</a>'; }).join("")+'</div>' : '')+
+        '</div>';
+    }
+    if(!fpath.length) h += '<div class="frow"><a href="./maint.html?app=parts">展開図・部品表を見る</a></div>';
+    h += '<div class="frow">'+(fpath.length ? '<button type="button" id="fb">← ひとつ戻る</button><button type="button" id="fr">はじめから</button>' : '')+'</div>'+
+      '<p class="src">タツノ・トキコの資料、タツノのポンプマニュアル（FP-1001）と、よくある確認ポイントから作っています。判断に迷うときはメーカーに確認してください。</p>';
+    app.innerHTML = h;
+    app.querySelectorAll("[data-o]").forEach(function(b){ b.onclick = function(){ var o = FX.nodes[cur].o[+b.dataset.o]; fpath.push({t:o[0], to:o[1]}); drawFix(); window.scrollTo(0,0); }; });
+    app.querySelectorAll("[data-back]").forEach(function(b){ b.onclick = function(){ fpath = fpath.slice(0, +b.dataset.back); drawFix(); }; });
+    var fn = document.getElementById("fnext"); if(fn) fn.onclick = function(){ var r = FX.res[cur]; fpath.push({t:"ポンプを調べる", to:r.next[1]}); drawFix(); window.scrollTo(0,0); };
+    var fb = document.getElementById("fb"); if(fb) fb.onclick = function(){ fpath.pop(); drawFix(); };
+    var fr = document.getElementById("fr"); if(fr) fr.onclick = function(){ fpath = []; drawFix(); };
+  }
   function plan(t){ return '<div class="card"><p>'+esc(t)+'は準備中です。</p><p>ここに入れる予定のもの：</p><ul class="plan">'+A.plan.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ul></div>'; }
   function draw(){
+    if(key === "fix"){ drawFix(); return; }
     if(!A.maker){ app.innerHTML = plan(A.n); return; }
     var x = MK.filter(function(z){ return z.k === maker; })[0];
     app.innerHTML = '<p class="lead">'+esc(A.lead)+'</p><div class="mk" role="group" aria-label="メーカー">'+MK.map(function(z){
       return '<button type="button" data-m="'+z.k+'" style="--c:'+z.c+'" aria-pressed="'+(maker===z.k)+'">'+z.n+'<span>'+esc(A.n)+'</span></button>'; }).join("")+'</div>'+
       (x ? '<div class="khead"><b>'+esc(x.n)+'の'+esc(A.n)+'</b></div><div id="mbody"><p class="lead">読み込んでいます…</p></div>' : '');
     app.querySelectorAll("[data-m]").forEach(function(b){ b.onclick = function(){ maker = b.dataset.m; eq = ""; ef = ""; try{ localStorage.setItem("maint-maker", maker); }catch(e){} draw(); }; });
+    if(x && key === "parts"){ load("parts", function(all){ var mb = document.getElementById("mbody"); if(!mb || maker !== x.k) return;
+      var L = (all||[]).filter(function(p){ return p.maker === x.k; });
+      if(!L.length){ mb.innerHTML = plan(x.n+'の'+A.n); return; }
+      var paint = function(){
+        var doc = L.filter(function(p){ return p.k === pdoc; })[0];
+        if(!doc){ mb.innerHTML = '<p class="lead">見たい部品を選んでください。図をタップすると大きくなり、指で動かせます。</p>'+L.map(function(p){ return '<button type="button" class="fo" data-doc="'+p.k+'">'+esc(p.n)+'<span style="display:block;font-weight:400;font-size:.85rem;color:var(--muted)">'+esc(p.sub)+'・'+p.pages.length+'ページ</span></button>'; }).join("");
+          mb.querySelectorAll("[data-doc]").forEach(function(b){ b.onclick = function(){ pdoc = b.dataset.doc; paint(); window.scrollTo(0,0); }; }); return; }
+        mb.innerHTML = '<button type="button" class="kback" id="pdback">← 部品の一覧に戻る</button><h2 class="sec">'+esc(doc.n)+'</h2><p class="lead">'+esc(doc.sub)+'</p>'+
+          doc.pages.map(function(f,i){ return '<div class="pz"><img src="./parts/'+f+'" alt="'+esc(doc.n)+' '+(i+1)+'ページ" loading="lazy"><span>'+(i+1)+'/'+doc.pages.length+'</span></div>'; }).join("");
+        document.getElementById("pdback").onclick = function(){ pdoc = ""; paint(); window.scrollTo(0,0); };
+        if(upg){ var want = doc.k+'-'+upg[1]+'.webp', idx = doc.pages.indexOf(want); upg = null;
+          if(idx >= 0){ var box = mb.querySelectorAll(".pz")[idx]; mb.querySelectorAll(".pz img").forEach(function(im,i){ if(i <= idx) im.loading = "eager"; });
+            var go = function(){ box.scrollIntoView({block:"start"}); }; setTimeout(go, 50); setTimeout(go, 700); setTimeout(go, 1600); } }
+        mb.querySelectorAll(".pz img").forEach(function(im){ im.onclick = function(ev){ var w = im.parentNode, z = w.classList.toggle("z");
+          if(z){ var r = im.getBoundingClientRect(), fx = (ev.clientX - r.left)/r.width, fy = (ev.clientY - r.top)/r.height; requestAnimationFrame(function(){ w.scrollLeft = fx*im.offsetWidth - w.clientWidth/2; w.scrollTop = fy*im.offsetHeight - w.clientHeight/2; }); } }; });
+      };
+      paint(); }); return; }
     if(x) load(x.k, function(d){ var mb = document.getElementById("mbody"); if(!mb || maker !== x.k) return;
       if(!d){ mb.innerHTML = plan(x.n+'の'+A.n); return; }
       if(key === "reg"){ mb.innerHTML = regView(d); return; }
@@ -153,7 +233,13 @@ details.pc>summary::-webkit-details-marker{display:none}details.pc>summary::afte
       paint(); });
   }
   try{ maker = localStorage.getItem("maint-maker") || ""; }catch(e){}
-  window.ANM_BACK = function(){ if(A.maker && maker){ maker = ""; try{ localStorage.removeItem("maint-maker"); }catch(e){} draw(); return true; } return false; };
+  var um = location.search.match(/[?&]m=(tatsuno|tokico|tominaga)/), uq = location.search.match(/[?&]q=([^&]*)/);
+  if(um) maker = um[1]; if(uq) eq = decodeURIComponent(uq[1]);
+  var ud = location.search.match(/[?&]doc=([\w-]+)/), upg = location.search.match(/[?&]p=(\d+)/);
+  if(ud) pdoc = ud[1];
+  window.ANM_BACK = function(){ if(key === "fix" && fpath.length){ fpath.pop(); drawFix(); return true; }
+    if(key === "parts" && pdoc){ pdoc = ""; draw(); window.scrollTo(0,0); return true; }
+    if(A.maker && maker){ maker = ""; try{ localStorage.removeItem("maint-maker"); }catch(e){} draw(); return true; } return false; };
   draw();
 })();
 </script>
