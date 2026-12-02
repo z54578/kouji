@@ -109,7 +109,7 @@ h1{margin:0;font-size:1.45rem;line-height:1.3}
         } else if(ls.indexOf("営業") >= 0){
           if(field(i.body, "現場ID") !== S.id && G.key(field(i.body, "現場")) !== k) continue;
           var prod = ls.indexOf("遠隔検針システム") >= 0 ? "remote" : "gen", st = (ls.filter(function(x){ return /^段階:/.test(x); })[0] || "段階:訪問").replace("段階:", "");
-          ROWS.push({ kind: "営業", group: "営業", at: i.created_at, who: field(i.body, "営業担当"), text: (prod === "remote" ? "遠隔検針システム" : "非常用発電機負荷試験") + "　" + st, sub: field(i.body, "次の予定") ? "次の予定 " + field(i.body, "次の予定") : "", href: "./eigyo.html?p=" + prod + "&n=" + i.number });
+          ROWS.push({ kind: "営業", group: "営業", at: i.created_at, who: field(i.body, "営業担当"), text: (prod === "remote" ? "遠隔検針システム" : "発電機負荷試験") + "　" + st, sub: field(i.body, "次の予定") ? "次の予定 " + field(i.body, "次の予定") : "", href: "./eigyo.html?p=" + prod + "&n=" + i.number });
         } else {
           if(G.key(field(i.body, "現場")) !== k) continue;
           var stA = ls.indexOf("売上済") >= 0 ? "売上済" : (ls.indexOf("作業完了") >= 0 || ls.indexOf("完了") >= 0) ? "作業完了" : ls.indexOf("対応中") >= 0 ? "対応中" : "受付";

@@ -76,11 +76,13 @@ th{color:var(--muted);font-weight:700}
 </div>
 <script>
 (function(){
-  // 営業記録：遠隔検針システム・非常用発電機負荷試験。
+  // 営業記録：遠隔検針システム・発電機負荷試験。
   // 置き場所は案件と同じ非公開リポジトリ z54578/anken の Issue（ラベル「営業」＋商品＋段階）。合い言葉も案件と同じ。
   var API = "https://api.github.com/repos/z54578/anken";
-  var PRODUCTS = { remote: "遠隔検針システム", gen: "非常用発電機負荷試験" };
-  var P = (location.search.match(/[?&]p=(remote|gen)/) || [0, "remote"])[1], PNAME = PRODUCTS[P];
+  var PRODUCTS = { remote: "遠隔検針システム", gen: "発電機負荷試験" };
+  // v259：画面の名前は「発電機負荷試験」に。今までの記録とつながるよう、GitHubのラベルは前の名前のまま
+  var LABELS = { remote: "遠隔検針システム", gen: "非常用発電機負荷試験" };
+  var P = (location.search.match(/[?&]p=(remote|gen)/) || [0, "remote"])[1], PNAME = PRODUCTS[P], PLABEL = LABELS[P];
   var STAGES = ["訪問", "提案", "見積", "受注", "保留", "失注"];
   var LOST = ["価格", "時期", "他社に決定", "必要なし", "予算がない", "その他"];
   var KINDS = [["visit", "訪問"], ["q", "質問"], ["a", "回答"], ["adv", "アドバイス"]];
@@ -134,7 +136,7 @@ th{color:var(--muted);font-weight:700}
   async function load(){
     say("読み込み中…");
     var all = [];
-    for(var p = 1; p <= 5; p++){ var pg = await gh("/issues?state=all&labels=" + encodeURIComponent("営業," + PNAME) + "&per_page=100&page=" + p); all = all.concat(pg.filter(function(i){ return !i.pull_request; })); if(pg.length < 100) break; }
+    for(var p = 1; p <= 5; p++){ var pg = await gh("/issues?state=all&labels=" + encodeURIComponent("営業," + PLABEL) + "&per_page=100&page=" + p); all = all.concat(pg.filter(function(i){ return !i.pull_request; })); if(pg.length < 100) break; }
     var nums = {}; all.forEach(function(i){ nums[i.number] = 1; });
     var cm = {};
     for(var q = 1; q <= 5; q++){ var cs = await gh("/issues/comments?sort=created&direction=desc&per_page=100&page=" + q); cs.forEach(function(c){ var n = +String(c.issue_url).split("/").pop(); if(nums[n]){ (cm[n] = cm[n] || []).push({ t: c.created_at, c: parseC(c) }); } }); if(cs.length < 100) break; }
@@ -211,7 +213,7 @@ th{color:var(--muted);font-weight:700}
       if(!o["現場"]){ say("現場（お客様）を入れてください", true); return; }
       this.disabled = true; say("登録しています…");
       try{
-        var is = await gh("/issues", { method: "POST", body: { title: "【" + PNAME + "】" + o["現場"], body: makeBody(o), labels: ["営業", PNAME, "段階:訪問"] } });
+        var is = await gh("/issues", { method: "POST", body: { title: "【" + PNAME + "】" + o["現場"], body: makeBody(o), labels: ["営業", PLABEL, "段階:訪問"] } });
         var v = $("fVisit").value.trim();
         if(v) await gh("/issues/" + is.number + "/comments", { method: "POST", body: { body: "**" + me() + "**【訪問】\n" + v } });
         await refresh(); say("登録しました"); stack.pop(); go(viewDetail, is.number);
@@ -261,7 +263,7 @@ th{color:var(--muted);font-weight:700}
     }
     say("段階を変えています…");
     try{
-      var labels = ["営業", PNAME, "段階:" + STAGES[k]];
+      var labels = ["営業", PLABEL, "段階:" + STAGES[k]];
       var body = { labels: labels, body: makeBody(o) };
       if(k === 3 || k === 5){ body.state = "closed"; body.state_reason = k === 3 ? "completed" : "not_planned"; } else body.state = "open";
       await gh("/issues/" + i.n, { method: "PATCH", body: body });
