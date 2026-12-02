@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 310" font-family="'BIZ UDPGothic','Hiragino Sans','Noto Sans JP',sans-serif">
+<rect width="380" height="310" fill="#ffffff"/>
+<line x1="0" y1="75" x2="362" y2="75" stroke="#1C2326" stroke-width="1.5"/>
+<text x="205" y="68" font-size="8" text-anchor="middle" fill="#1C2326">通気管 ②①③④⑤</text>
+<text x="290" y="68" font-size="8" text-anchor="middle" fill="#1C2326">注入管 ③④⑤</text>
+<rect x="127.0" y="84.0" width="12" height="12" fill="none" stroke="#1C2326" stroke-width="1.4"/><path d="M127.0 84.0 L139.0 96.0 M139.0 84.0 L127.0 96.0" stroke="#1C2326" stroke-width="1.4"/>
+<rect x="19" y="118" width="52" height="46" fill="none" stroke="#1C2326" stroke-width="1.6"/>
+<text x="45.0" y="144.2" font-size="9" text-anchor="middle" fill="#1C2326">ピット室</text>
+<rect x="71" y="118" width="54" height="46" fill="none" stroke="#1C2326" stroke-width="1.6"/>
+<text x="98.0" y="144.2" font-size="9" text-anchor="middle" fill="#1C2326">販売室</text>
+<rect x="108.0" y="181.0" width="12" height="12" fill="none" stroke="#1C2326" stroke-width="1.4"/><path d="M108.0 181.0 L120.0 193.0 M120.0 181.0 L108.0 193.0" stroke="#1C2326" stroke-width="1.4"/>
+<rect x="284.0" y="206.0" width="12" height="12" fill="none" stroke="#1C2326" stroke-width="1.4"/><path d="M284.0 206.0 L296.0 218.0 M296.0 206.0 L284.0 218.0" stroke="#1C2326" stroke-width="1.4"/>
+</svg>

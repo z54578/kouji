@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 310" font-family="'BIZ UDPGothic','Hiragino Sans','Noto Sans JP',sans-serif">
+<rect width="380" height="310" fill="#ffffff"/>
+<rect x="52" y="90" width="96" height="136" fill="none" stroke="#1C2326" stroke-width="1.6"/>
+<rect x="206" y="82" width="90" height="198" fill="none" stroke="#1C2326" stroke-width="1.6"/>
+<rect x="152" y="122" width="48" height="134" fill="none" stroke="#1C2326" stroke-width="1.6"/>
+<text x="176.0" y="191.8" font-size="8" text-anchor="middle" fill="#1C2326">ステージ</text>
+<text x="176" y="200" font-size="6.5" text-anchor="middle" fill="#1C2326">灯油・軽油</text>
+<text x="176" y="212" font-size="6.5" text-anchor="middle" fill="#1C2326">A重油</text>
+<rect x="152" y="262" width="48" height="12" fill="none" stroke="#1C2326" stroke-width="1.6"/>
+<text x="176.0" y="270.1" font-size="6" text-anchor="middle" fill="#1C2326">分離槽</text>
+<text x="176" y="112" font-size="6" text-anchor="middle" fill="#1C2326">通気管③①② 注入管②①</text>
+</svg>

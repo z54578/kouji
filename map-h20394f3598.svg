@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 310" font-family="'BIZ UDPGothic','Hiragino Sans','Noto Sans JP',sans-serif">
+<rect width="380" height="310" fill="#ffffff"/>
+<rect x="65.0" y="105.0" width="14" height="14" fill="none" stroke="#1C2326" stroke-width="1.4"/><path d="M65.0 105.0 L79.0 119.0 M79.0 105.0 L65.0 119.0" stroke="#1C2326" stroke-width="1.4"/>
+<text x="72" y="94" font-size="8" text-anchor="middle" fill="#1C2326">計量機</text>
+<line x1="62" y1="66" x2="62" y2="219" stroke="#1C2326" stroke-width="1.5"/>
+<line x1="8" y1="279" x2="52" y2="279" stroke="#1C2326" stroke-width="1.5"/>
+<line x1="262" y1="66" x2="262" y2="170" stroke="#1C2326" stroke-width="1.5"/>
+<line x1="262" y1="170" x2="270" y2="170" stroke="#1C2326" stroke-width="1.5"/>
+<line x1="270" y1="170" x2="270" y2="283" stroke="#1C2326" stroke-width="1.5"/>
+<line x1="270" y1="283" x2="372" y2="283" stroke="#1C2326" stroke-width="1.5"/>
+<text x="298" y="205" font-size="8" text-anchor="middle" fill="#1C2326">通気管</text>
+<rect x="315" y="283" width="34" height="10" fill="none" stroke="#1C2326" stroke-width="1.6"/>
+</svg>
