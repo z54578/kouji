@@ -192,7 +192,7 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
   </a>
   <a class="tool" href="./kentei.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="8" y="3" width="20" height="26" rx="2" stroke-width="2.5"/><rect x="12" y="7" width="12" height="7" rx="1" stroke-width="2"/><path d="M28 12 H34 V24" stroke-width="2.5"/><circle cx="38" cy="22" r="6" stroke="#2F6FD6" stroke-width="2.5"/><path d="M35 22 L37.5 24.5 L41.5 19.5" stroke="#2F6FD6" stroke-width="2"/></svg>
-    <div><b>検定</b><span>計量器（7年）・ローリー（5年）</span></div>
+    <div><b>検定</b><span>計量器の期限切れ・今月・来月／ローリー</span></div>
   </a>
   <a class="tool" href="./remote-meter.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="6" y="8" width="22" height="20" rx="2" stroke-width="2.5"/><path d="M11 22 A6 6 0 0 1 23 22" stroke-width="2"/><path d="M17 22 L20 17" stroke-width="2"/><path d="M33 12 A6 6 0 0 1 39 6 M33 18 A12 12 0 0 1 45 6" stroke="#2F6FD6" stroke-width="2.5"/></svg>
@@ -201,6 +201,18 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
   <a class="tool" href="./gen-load.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="4" y="9" width="30" height="18" rx="2" stroke-width="2.5"/><path d="M8 27 V30 M30 27 V30" stroke-width="2.5"/><path d="M21 12 L15 19 H20 L17 25 L25 17 H20 L23 12 Z" fill="#2F6FD6" stroke="none"/><path d="M34 15 H40 V21 H34" stroke-width="2.5"/><path d="M40 18 H45" stroke-width="2.5"/></svg>
     <div><b>非常用発電機負荷試験</b><span>営業記録（訪問・質疑応答・同僚のアドバイス）と統計</span></div>
+  </a>
+  <a class="tool" href="./maint.html?app=reg">
+    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="6" y="3" width="18" height="27" rx="2" stroke-width="2.5"/><rect x="10" y="7" width="10" height="6" rx="1" stroke-width="2"/><path d="M24 12 H29 V22" stroke-width="2.5"/><path d="M34 10 V22 M28 16 H40" stroke="#2F6FD6" stroke-width="2.5"/></svg>
+    <div><b>計量器登録</b><span>タツノ・トキコ・トミナガ</span></div>
+  </a>
+  <a class="tool" href="./maint.html?app=err">
+    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="5" y="5" width="26" height="22" rx="2" stroke-width="2.5"/><path d="M10 12 H26 M10 18 H22 M10 24 H18" stroke-width="2"/><path d="M38 6 L46 26 H30 Z" stroke="#2F6FD6" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 13 V19" stroke="#2F6FD6" stroke-width="2.5"/><circle cx="38" cy="22.5" r="1.4" fill="#2F6FD6" stroke="none"/></svg>
+    <div><b>エラー一覧</b><span>タツノ・トキコ・トミナガ</span></div>
+  </a>
+  <a class="tool" href="./maint.html?app=fix">
+    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M8 27 L22 13" stroke-width="3"/><path d="M20 9 A7 7 0 0 0 28 17 L31 14 L27 10 L30 7 A7 7 0 0 0 20 9 Z" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 20 L43 30 M43 20 L33 30" stroke="#2F6FD6" stroke-width="0"/><rect x="32" y="18" width="12" height="10" rx="1.5" stroke="#2F6FD6" stroke-width="2.5"/><path d="M35 23 H41" stroke="#2F6FD6" stroke-width="2"/></svg>
+    <div><b>修理</b><span>計量器などの修理の記録</span></div>
   </a>
   <a class="tool" href="./checklist.html">
     <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="10" y="3" width="28" height="27" rx="2" stroke-width="2.5"/><path d="M15 11 L18 14 L23 9" stroke="#2F6FD6" stroke-width="2.5"/><path d="M26 12 H33" stroke-width="2.5"/><path d="M15 21 L18 24 L23 19" stroke="#2F6FD6" stroke-width="2.5"/><path d="M26 22 H33" stroke-width="2.5"/></svg>
@@ -271,7 +283,8 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
     {k:"insp", n:"検定・検査", a:["./leak-set.html","./report.html","./kentei.html","./remote-meter.html","./gen-load.html"]},
     {k:"prep", n:"手配", a:["./anken.html","./seikyu.html","./genba.html","./zfile.html?app=order","./zfile.html?app=rent","./zfile.html?app=inn","./vehicle.html"]},
     {k:"book", n:"ハンドブック", a:["./help.html","./zfile.html","./gyomu.html"]},
-    {k:"check", n:"チェックリスト", a:["./checklist.html"]}
+    {k:"check", n:"チェックリスト", a:["./checklist.html"]},
+    {k:"maint", n:"メンテナンス", a:["./maint.html?app=reg","./maint.html?app=err","./maint.html?app=fix"]}
   ];
   var hrefOf = function(a){ return a.getAttribute("href"); }, byHref = function(h){ return all.filter(function(a){ return hrefOf(a) === h; })[0]; };
   var st = null; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
@@ -332,6 +345,6 @@ a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72re
 })();
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
-<div class="ver">v256</div>
+<div class="ver">v258</div>
 </body>
 </html>

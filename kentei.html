@@ -14,6 +14,7 @@
 :root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;color-scheme:dark}}
 *{box-sizing:inherit}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:18px;line-height:1.6}
 .wrap{max-width:640px;margin:0 auto;padding:12px 16px 40px}
 a.back{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none;font-size:1rem}
@@ -27,6 +28,24 @@ h1{font-size:1.4rem;margin:8px 0 16px}
 .kb span{font-size:.88rem;color:var(--muted)}
 .kback{min-height:44px;padding:0 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-weight:700;cursor:pointer}
 .khead{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}.khead b{font-size:1.2rem}.khead span{color:var(--muted);font-size:.9rem}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.tabs button{min-height:64px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;cursor:pointer;padding:6px 4px;line-height:1.25}
+.tabs button b{display:block;font-size:1.5rem}.tabs button span{font-size:.85rem}
+.tabs button[aria-pressed=true]{border-width:2px}
+.tabs .o[aria-pressed=true]{background:#B42318;border-color:#B42318;color:#fff}.tabs .o b{color:#B42318}.tabs .o[aria-pressed=true] b{color:#fff}
+.tabs .n[aria-pressed=true]{background:#B54708;border-color:#B54708;color:#fff}.tabs .n b{color:#B54708}.tabs .n[aria-pressed=true] b{color:#fff}
+.tabs .x[aria-pressed=true]{background:#1F4E8C;border-color:#1F4E8C;color:#fff}.tabs .x b{color:#1F4E8C}.tabs .x[aria-pressed=true] b{color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tabs .o b{color:#F97066}:root:not([data-theme="light"]) .tabs .n b{color:#FDB022}:root:not([data-theme="light"]) .tabs .x b{color:#7FA8E0}}
+.kq{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin:0 0 12px}
+.ms{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.ms.o{border-left-color:#B42318}.ms.n{border-left-color:#B54708}.ms.x{border-left-color:#1F4E8C}
+.ms h2{font-size:1.05rem;margin:0;line-height:1.35}.ms h2 small{display:block;font-weight:400;font-size:.88rem;color:var(--muted)}
+.ms .when{font-size:.9rem;font-weight:700;margin:4px 0 6px}.ms.o .when{color:#B42318}.ms.n .when{color:#B54708}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ms.o .when{color:#F97066}:root:not([data-theme="light"]) .ms.n .when{color:#FDB022}}
+.mt{overflow-x:auto}.mt table{border-collapse:collapse;width:100%;font-size:.85rem}.mt th,.mt td{text-align:left;padding:4px 6px;border-top:1px solid var(--line);white-space:nowrap}.mt th{color:var(--muted);font-weight:400}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts a{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.note{font-size:.85rem;color:var(--muted);margin:0 0 10px}
+.empty{color:var(--muted);padding:16px 0}
 </style>
 </head>
 <body>
@@ -37,14 +56,88 @@ h1{font-size:1.4rem;margin:8px 0 16px}
 </div>
 <script>
 (function(){
-  // 検定：計量器（7年）・ローリー（5年）。中身は準備中
-  var K = {meter:{n:"計量器", y:"7年", d:"給油所の計量器（ノズルごと）の検定"}, lorry:{n:"ローリー", y:"5年", d:"タンクローリーの検定"}};
-  var app = document.getElementById("app"), sel = "";
+  // 検定：計量器（7年）・ローリー（5年）
+  // 計量器は台帳（sites.json）の「検定期限」から、期限切れ・今月期限・来月期限を出す
+  var K = {meter:{n:"計量器", y:"7年", d:"給油所の計量器（ノズルごと）の検定。期限切れ・今月・来月を一覧で"}, lorry:{n:"ローリー", y:"5年", d:"タンクローリーの検定"}};
+  var app = document.getElementById("app"), sel = "", cat = "n", q = "", sites = null;
+  try{ var sv = JSON.parse(localStorage.getItem("kentei-view")) || {}; if(sv.cat) cat = sv.cat; }catch(e){}
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  // 「2027.3」「2027/03」「2027年3月」「R9.3」「H34.2」「34.2」などを [年, 月] に（台帳一覧と同じ読み方）
+  function ym(v){
+    var t = String(v||"").replace(/[０-９．／]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); }).replace(/\s/g,"");
+    var m, y, mo;
+    if((m = t.match(/^(\d{4})[.\/年-](\d{1,2})/))){ y = +m[1]; mo = +m[2]; }
+    else if((m = t.match(/^[RＲ令]和?\.?(\d{1,2})[.\/年](\d{1,2})/))){ y = 2018 + +m[1]; mo = +m[2]; }
+    else if((m = t.match(/^[HＨ平]成?\.?(\d{1,2})[.\/年](\d{1,2})/))){ y = 1988 + +m[1]; mo = +m[2]; }
+    else if((m = t.match(/^(\d{1,2})[.\/](\d{1,2})$/))){ y = +m[1] >= 31 ? 1988 + +m[1] : 2018 + +m[1]; mo = +m[2]; }
+    else return null;
+    if(mo < 1 || mo > 12) return null;
+    return y*12 + (mo-1);
+  }
+  function ymText(k){ return Math.floor(k/12)+"年"+(k%12+1)+"月"; }
+  var now = new Date(), NOW = now.getFullYear()*12 + now.getMonth();
+  function catOf(k){ if(k == null) return ""; if(k < NOW) return "o"; if(k === NOW) return "n"; if(k === NOW+1) return "x"; return ""; }
+  var CAT = {o:"期限切れ", n:"今月期限", x:"来月期限"};
+  // 製造番号の「-1」「-2」「-E」は、上の行と同じ計量器のノズル
+  function units(meters){
+    var us = [];
+    (meters||[]).forEach(function(m){ var sn = String(m["製造番号"]||"").trim(), last = us[us.length-1];
+      // 「-1」「-E」や「C」「E」だけの短い番号は、上の計量器のノズル
+      var nozzle = last && (/^[-‐－]/.test(sn) || /^[0-9０-９A-Za-zＡ-Ｚ]{1,2}$/.test(sn));
+      var base = nozzle ? last.base : sn.replace(/[-‐－][0-9０-９A-Za-zＡ-Ｚ]+$/,"");
+      if(last && base && base === last.base) last.n.push(m); else us.push({base:base, n:[m]}); });
+    us.forEach(function(u){ var best = null, bt = ""; u.n.forEach(function(m){ var k = ym(m["検定期限"]); if(k != null && (best == null || k < best)){ best = k; bt = m["検定期限"]; } }); u.due = best; u.dueText = bt; u.cat = catOf(best); });
+    return us;
+  }
+  function build(list){
+    var out = [];
+    list.forEach(function(s){
+      if(!s.meters || !s.meters.length) return;
+      var us = units(s.meters);
+      ["o","n","x"].forEach(function(c){
+        var hit = us.filter(function(u){ return u.cat === c; });
+        if(hit.length) out.push({s:s, c:c, us:hit, all:us.length, due:Math.min.apply(null, hit.map(function(u){ return u.due; }))});
+      });
+    });
+    return out;
+  }
+  var rows = [];
+  function drawMeter(){
+    var cnt = {o:0,n:0,x:0}; rows.forEach(function(r){ cnt[r.c]++; });
+    var ql = q.trim();
+    var L = rows.filter(function(r){ return r.c === cat && (!ql || ((r.s.site||"")+" "+(r.s.fac||"")+" "+(r.s.addr||"")).indexOf(ql) >= 0); });
+    // 期限切れは切れたばかりの順、今月・来月は名前順
+    L.sort(function(a,b){ return cat === "o" ? (b.due - a.due) : String(a.s.site+a.s.fac).localeCompare(String(b.s.site+b.s.fac), "ja"); });
+    var html = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="khead"><b>計量器の検定</b><span>有効期間 7年・'+ymText(NOW)+'現在</span></div>'+
+      '<div class="tabs" role="group" aria-label="期限">'+["o","n","x"].map(function(c){ return '<button type="button" class="'+c+'" data-c="'+c+'" aria-pressed="'+(cat===c)+'"><b>'+cnt[c]+'</b><span>'+CAT[c]+'</span></button>'; }).join("")+'</div>'+
+      '<input class="kq" id="kq" type="search" placeholder="会社名・給油所名・住所でさがす" value="'+esc(q)+'">'+
+      '<p class="note">'+(cat === "o" ? '台帳の検定期限が今月より前の計量器です。もう検定が済んでいて台帳が古いままのこともあります。' : cat === "n" ? ymText(NOW)+'が検定期限の計量器です。' : ymText(NOW+1)+'が検定期限の計量器です。')+'数は現場の数です。</p>';
+    if(!L.length) html += '<p class="empty">'+(ql ? 'この条件の現場はありません。' : CAT[cat]+'の計量器はありません。')+'</p>';
+    html += L.map(function(r){ var s = r.s, tel = ((s.contacts||[])[0]||{}).tel || s.tel || "";
+      var when = r.c === "o" ? ymText(r.due)+'に期限切れ（'+(NOW - r.due)+'か月前）' : ymText(r.due)+'まで';
+      return '<div class="ms '+r.c+'"><h2>'+esc(s.site)+(s.fac ? '<small>'+esc(s.fac)+'</small>' : '')+'</h2>'+
+        '<div class="when">'+esc(when)+'・'+r.us.length+'台 / 全'+r.all+'台</div>'+
+        '<div class="mt"><table><tr><th>型式</th><th>製造番号</th><th>油種</th><th>検定期限</th></tr>'+r.us.map(function(u){
+          return '<tr><td>'+esc(u.n[0]["型式"]||"")+'</td><td>'+esc(u.base||u.n[0]["製造番号"]||"")+'</td><td>'+esc(u.n.map(function(m){ return String(m["油種"]||"").trim(); }).filter(function(v,i,a){ return v && a.indexOf(v) === i; }).join("・"))+'</td><td>'+esc(u.dueText||"")+'</td></tr>'; }).join("")+'</table></div>'+
+        '<div class="acts"><a href="./leak.html?id='+encodeURIComponent(s.id)+'">記録用紙</a><a href="./kakusha.html?id='+encodeURIComponent(s.id)+'">各社資料</a>'+
+        (tel ? '<a href="tel:'+esc(String(tel).replace(/[^\d+]/g,""))+'">電話 '+esc(tel)+'</a>' : '')+
+        (s.addr ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.addr)+'" target="_blank" rel="noopener">ナビ</a>' : '')+'</div></div>';
+    }).join("");
+    app.innerHTML = html;
+    document.getElementById("kback").onclick = function(){ sel = ""; draw(); };
+    app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ cat = b.dataset.c; try{ localStorage.setItem("kentei-view", JSON.stringify({cat:cat})); }catch(e){} drawMeter(); }; });
+    var qi = document.getElementById("kq"); qi.oninput = function(){ q = qi.value; var p = qi.selectionStart; drawMeter(); var n = document.getElementById("kq"); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} };
+  }
   function draw(){
     if(!sel){
       app.innerHTML = '<p class="lead">検定の種類を選んでください。</p>'+Object.keys(K).map(function(k){ var x = K[k];
         return '<button type="button" class="kb" data-k="'+k+'"><b>'+x.n+'<small>（'+x.y+'）</small></b><span>'+x.d+'</span></button>'; }).join("");
       app.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ sel = b.dataset.k; draw(); window.scrollTo(0,0); }; });
+    } else if(sel === "meter"){
+      if(sites){ drawMeter(); return; }
+      app.innerHTML = '<p class="lead">台帳を読み込んでいます…</p>';
+      fetch("sites.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(list){ sites = list; rows = build(list); if(sel === "meter") drawMeter(); })
+        .catch(function(){ app.innerHTML = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="card"><p>台帳を読み込めませんでした。</p><p>電波のよい所で開き直してください。</p></div>'; document.getElementById("kback").onclick = function(){ sel = ""; draw(); }; });
     } else {
       var x = K[sel];
       app.innerHTML = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="khead"><b>'+x.n+'の検定</b><span>有効期間 '+x.y+'</span></div>'+
@@ -52,6 +145,9 @@ h1{font-size:1.4rem;margin:8px 0 16px}
       document.getElementById("kback").onclick = function(){ sel = ""; draw(); };
     }
   }
+  // 上の「← 戻る」：種類の画面に戻る
+  window.ANM_BACK = function(){ if(sel){ sel = ""; draw(); window.scrollTo(0,0); return true; } return false; };
+  if(/[?&]k=meter/.test(location.search)) sel = "meter";
   draw();
 })();
 </script>
