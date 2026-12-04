@@ -56,6 +56,10 @@ details.pc{background:var(--surface);border:1px solid var(--line);border-radius:
 details.pc>summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:8px;min-height:44px;align-items:center}
 details.pc>summary::-webkit-details-marker{display:none}details.pc>summary::after{content:"＋";color:var(--muted)}details.pc[open]>summary::after{content:"－"}
 .pb{padding:0 14px 12px;font-size:.92rem}.pb p{margin:0 0 8px}.pb .ex{color:var(--muted)}
+.rs{border:2px solid #B42318;background:rgba(180,35,24,.07);border-radius:10px;padding:10px 12px;margin:4px 0 14px;font-size:.92rem;line-height:1.7}.rs b{display:block;color:#B42318;font-size:1rem;margin-bottom:2px}
+.kt{width:100%;border-collapse:collapse;font-size:.9rem}.kt td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top}.kt tr:first-child td{border-top:0}.kt td:first-child{width:88px;white-space:nowrap}
+.ks{font-weight:700;margin:10px 0 2px!important;font-size:.88rem;color:var(--muted)}
+.mi{border-top:1px solid var(--line);padding:8px 0}.mi:first-of-type{border-top:0}.mh{font-weight:700}.mv{font-size:.85rem;margin:2px 0;font-family:inherit}.mn{font-size:.85rem;color:var(--muted)}
 .pb .warn{border-left:4px solid #B54708;padding:6px 10px;background:rgba(181,71,8,.08);border-radius:4px;margin-top:8px}
 .st{overflow-x:auto}.st table{border-collapse:collapse;width:100%;font-size:.88rem}.st th,.st td{text-align:left;padding:6px;border-top:1px solid var(--line);vertical-align:top}.st th{color:var(--muted);font-weight:400;white-space:nowrap}
 .st td.k{font-family:ui-monospace,Menlo,monospace;font-weight:700;white-space:nowrap}.st td.d{font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
@@ -73,8 +77,8 @@ details.pc>summary::-webkit-details-marker{display:none}details.pc>summary::afte
 .sp .r{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:.88rem;margin-top:2px}.sp .d{font-family:ui-monospace,Menlo,monospace;background:rgba(127,127,127,.14);border-radius:4px;padding:0 6px}.sp .n{color:var(--muted)}
 .cc{display:inline-block;min-width:2.4em;font-family:ui-monospace,Menlo,monospace;font-weight:700;margin-right:8px}
 .er dd.mm{font-weight:700}
-.sp kbd{display:inline-block;font-family:inherit;font-weight:700;font-size:.95rem;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:1px 3px 1px 0;background:var(--surface);line-height:1.5}
-.sp kbd.num{font-family:ui-monospace,Menlo,monospace;font-size:1.1rem;letter-spacing:.12em}
+.sp kbd,.kt kbd,.rs kbd{display:inline-block;font-family:inherit;font-weight:700;font-size:.95rem;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:1px 3px 1px 0;background:var(--surface);line-height:1.5}
+.sp kbd.num,.kt kbd.num,.rs kbd.num{font-family:ui-monospace,Menlo,monospace;font-size:1.1rem;letter-spacing:.12em}
 .pz{position:relative;background:#fff;border:1px solid var(--line);border-radius:8px;margin:0 0 12px;overflow:hidden}
 .pz img{display:block;width:100%;height:auto;cursor:zoom-in}
 .pz.z{overflow:auto;max-height:80vh;-webkit-overflow-scrolling:touch}.pz.z img{width:280%;max-width:none;cursor:zoom-out}
@@ -123,7 +127,11 @@ a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;m
   function keys(k){ return esc(k).replace(/(\[[0-9.．]\])+/g, function(m){ return '<kbd class="num">'+m.replace(/[\[\]]/g,"")+'</kbd>'; }).replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>'); }
   function steps(s){ return '<ol class="sp">'+s.map(function(r){ return '<li><span class="k">'+keys(r.k)+'</span>'+(r.d || r.n ? '<span class="r">'+(r.d ? '<span class="d">'+esc(r.d)+'</span>' : '')+(r.n ? '<span class="n">'+esc(r.n)+'</span>' : '')+'</span>' : '')+'</li>'; }).join("")+'</ol>'; }
   function regView(d){
-    return '<p class="lead">'+esc(d.remote)+'</p>'+
+    return (d.restart ? '<div class="rs"><b>登録したら再起動</b>'+keys(d.restart)+'</div>' : '')+
+      (d.basic ? '<h2 class="sec">メンテナンスモード</h2>'+d.basic.map(function(p){ return '<details class="pc" open><summary>'+esc(p.t)+'</summary><div class="pb">'+(p.pre ? '<p>'+esc(p.pre)+'</p>' : '')+(p.steps ? steps(p.steps) : '')+
+        (p.keys ? (p.sub ? '<p class="ks">'+esc(p.sub)+'</p>' : '')+'<table class="kt">'+p.keys.map(function(r){ return '<tr><td>'+keys(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'; }).join("")+'</table>' : '')+
+        (p.keys2 ? '<p class="ks">'+esc(p.sub2)+'</p><table class="kt">'+p.keys2.map(function(r){ return '<tr><td>'+keys(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'; }).join("")+'</table>' : '')+
+        (p.items ? p.items.map(function(r){ return '<div class="mi"><div class="mh"><span class="cc">'+esc(r[0])+'</span>'+esc(r[1])+'</div><div class="mv">'+esc(r[2])+'</div><div class="mn">'+esc(r[3])+'</div></div>'; }).join("") : '')+(p.warn ? '<div class="warn">'+esc(p.warn)+'</div>' : '')+'</div></details>'; }).join("") : '<p class="lead">'+esc(d.remote)+'</p>')+
       '<h2 class="sec">現地設定の手順</h2>'+d.reg.map(function(p){ return '<details class="pc"><summary>'+esc(p.t)+'</summary><div class="pb">'+(p.ex ? '<p class="ex">例）'+esc(p.ex)+'</p>' : '')+(p.pre ? '<p>'+esc(p.pre)+'</p>' : '')+steps(p.steps)+(p.warn ? '<div class="warn">'+esc(p.warn)+'</div>' : '')+'</div></details>'; }).join("")+
       (d.codes ? '<h2 class="sec">登録項目一覧（処理コード）</h2>'+d.codes.map(function(c){ return '<details class="pc"><summary><span><span class="cc">'+esc(c.c)+'</span>'+esc(c.n)+'</span></summary><div class="pb"><p class="ex">'+esc(c.m)+'</p>'+(c.d ? '<p>'+esc(c.d)+'</p>' : '')+((c.N||c.M) ? '<p class="ex">初期値　N型：'+esc(c.N||"—")+'　M型：'+esc(c.M||"—")+'</p>' : '')+'</div></details>'; }).join("") : '')+
       (d.memo ? '<p class="src">'+esc(d.memo)+'</p>' : '')+
