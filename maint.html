@@ -126,13 +126,16 @@ a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;m
   // [7][1][7]… は「717…」の1つのキーに、[設定]などはキーの形にして、かっこを消す
   function keys(k){ return esc(k).replace(/(\[[0-9.．]\])+/g, function(m){ return '<kbd class="num">'+m.replace(/[\[\]]/g,"")+'</kbd>'; }).replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>'); }
   function steps(s){ return '<ol class="sp">'+s.map(function(r){ return '<li><span class="k">'+keys(r.k)+'</span>'+(r.d || r.n ? '<span class="r">'+(r.d ? '<span class="d">'+esc(r.d)+'</span>' : '')+(r.n ? '<span class="n">'+esc(r.n)+'</span>' : '')+'</span>' : '')+'</li>'; }).join("")+'</ol>'; }
-  function regView(d){
-    return (d.restart ? '<div class="rs"><b>登録したら再起動</b>'+keys(d.restart)+'</div>' : '')+
-      (d.basic ? '<h2 class="sec">メンテナンスモード</h2>'+d.basic.map(function(p){ return '<details class="pc" open><summary>'+esc(p.t)+'</summary><div class="pb">'+(p.pre ? '<p>'+esc(p.pre)+'</p>' : '')+(p.steps ? steps(p.steps) : '')+
+  var bcard = function(p){ return '<details class="pc" open><summary>'+esc(p.t)+'</summary><div class="pb">'+(p.pre ? '<p>'+esc(p.pre)+'</p>' : '')+(p.steps ? steps(p.steps) : '')+
         (p.keys ? (p.sub ? '<p class="ks">'+esc(p.sub)+'</p>' : '')+'<table class="kt">'+p.keys.map(function(r){ return '<tr><td>'+keys(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'; }).join("")+'</table>' : '')+
         (p.keys2 ? '<p class="ks">'+esc(p.sub2)+'</p><table class="kt">'+p.keys2.map(function(r){ return '<tr><td>'+keys(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'; }).join("")+'</table>' : '')+
-        (p.items ? p.items.map(function(r){ return '<div class="mi"><div class="mh"><span class="cc">'+esc(r[0])+'</span>'+esc(r[1])+'</div><div class="mv">'+esc(r[2])+'</div><div class="mn">'+esc(r[3])+'</div></div>'; }).join("") : '')+(p.warn ? '<div class="warn">'+esc(p.warn)+'</div>' : '')+'</div></details>'; }).join("") : '<p class="lead">'+esc(d.remote)+'</p>')+
+        (p.items ? p.items.map(function(r){ return '<div class="mi"><div class="mh"><span class="cc">'+esc(r[0])+'</span>'+esc(r[1])+'</div><div class="mv">'+esc(r[2])+'</div><div class="mn">'+esc(r[3])+'</div></div>'; }).join("") : '')+
+        (p.warn ? '<div class="warn">'+esc(p.warn)+'</div>' : '')+'</div></details>'; };
+  function regView(d){
+    return (d.restart ? '<div class="rs"><b>登録したら再起動</b>'+keys(d.restart)+'</div>' : '')+
+      (d.basic ? '<h2 class="sec">設置調整モード（750100）</h2>'+d.basic.map(bcard).join("") : '<p class="lead">'+esc(d.remote)+'</p>')+
       '<h2 class="sec">現地設定の手順</h2>'+d.reg.map(function(p){ return '<details class="pc"><summary>'+esc(p.t)+'</summary><div class="pb">'+(p.ex ? '<p class="ex">例）'+esc(p.ex)+'</p>' : '')+(p.pre ? '<p>'+esc(p.pre)+'</p>' : '')+steps(p.steps)+(p.warn ? '<div class="warn">'+esc(p.warn)+'</div>' : '')+'</div></details>'; }).join("")+
+      (d.basic2 ? '<h2 class="sec">メンテナンスモード（750190）</h2>'+d.basic2.map(bcard).join("") : '')+
       (d.codes ? '<h2 class="sec">登録項目一覧（処理コード）</h2>'+d.codes.map(function(c){ return '<details class="pc"><summary><span><span class="cc">'+esc(c.c)+'</span>'+esc(c.n)+'</span></summary><div class="pb"><p class="ex">'+esc(c.m)+'</p>'+(c.d ? '<p>'+esc(c.d)+'</p>' : '')+((c.N||c.M) ? '<p class="ex">初期値　N型：'+esc(c.N||"—")+'　M型：'+esc(c.M||"—")+'</p>' : '')+'</div></details>'; }).join("") : '')+
       (d.memo ? '<p class="src">'+esc(d.memo)+'</p>' : '')+
       (d.pw ? '<h2 class="sec">パスワード一覧</h2><details class="pc"><summary>パスワードを見る（'+d.pw.length+'件）</summary><div class="pb"><div class="st"><table><tr><th>項目</th><th>パスワード</th><th>内容</th></tr>'+d.pw.map(function(p){ return '<tr><td>'+esc(p.n)+'</td><td class="k">'+esc(p.p)+'</td><td>'+esc(p.d)+'</td></tr>'; }).join("")+'</table></div></div></details>' : '')+

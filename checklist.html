@@ -9,26 +9,213 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <meta name="theme-color" content="#1C2326">
 <link rel="icon" href="icon-192.png" type="image/png">
-<title>チェックリスト</title>
+<title>積込みチェックリスト</title>
 <style>
-:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;color-scheme:dark}}
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#5A6468;--line:#C9D0D3;--acc:#2F6FD6;--accbg:#E7EFFC;--ok:#1F7A4D;--okbg:#E2F2E8;--warn:#B4560E;--warnbg:#FDF1E6;--sec:#E8EBEC;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--acc:#7EA8F0;--accbg:#1F2C42;--ok:#6BC48F;--okbg:#1C2E24;--warn:#F0A060;--warnbg:#3A2A1C;--sec:#2A3135;color-scheme:dark}}
 *{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:18px;line-height:1.6}
-.wrap{max-width:640px;margin:0 auto;padding:12px 16px 40px}
-a.back{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none;font-size:1rem}
-h1{font-size:1.4rem;margin:8px 0 16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
-.card p{margin:0}
-.card p + p{margin-top:8px;color:var(--muted);font-size:.9rem}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:12px 16px 90px}
+h1{font-size:1.35rem;margin:6px 0 10px}
+.trucks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.trucks button{font:inherit;font-size:.95rem;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.trucks button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:700}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;align-items:center;gap:10px}
+.prog{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
+.cnt{font-weight:700;font-size:.95rem;min-width:64px;text-align:right}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.sh{background:var(--sec);border-left:5px solid var(--ink);padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sh small{font-weight:400;color:var(--muted);font-size:.8rem}
+.sn{font-size:.8rem;color:var(--warn);padding:6px 12px 0}
+.it{display:flex;align-items:center;gap:12px;padding:11px 12px;border-top:1px solid var(--line);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.sn + .it,.sh + .it{border-top:0}
+.bx{width:26px;height:26px;flex:none;border:2px solid var(--muted);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.it.on .bx{background:var(--ok);border-color:var(--ok)}
+.it.on .bx::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.it.on .nm{color:var(--muted);text-decoration:line-through}
+.nm{flex:1;min-width:0}
+.q{font-weight:700;white-space:nowrap}
+.m{font-size:.75rem;color:var(--warn);white-space:nowrap}
+.memo{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.memo b{font-size:.9rem}
+.memo textarea{width:100%;min-height:70px;font:inherit;font-size:.95rem;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;background:var(--bg);color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:.95rem;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.d{color:#B42318}
+.btn:disabled{opacity:.5}
+.st{font-size:.8rem;color:var(--muted);margin:8px 2px}
+.msg{background:var(--warnbg);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-bottom:10px}
+/* 編集 */
+.ed .it{cursor:default;gap:6px;flex-wrap:wrap}
+.ed input{font:inherit;font-size:.95rem;border:1px solid var(--line);border-radius:7px;padding:7px 8px;background:var(--bg);color:var(--ink);min-width:0}
+.ed .in{flex:1 1 calc(100% - 86px)}.ed .iq{width:80px}.ed .im{flex:1 1 120px}
+.ed .sh input{flex:1;font-weight:700}
+.ed .sn input{width:100%}
+.mini{font:inherit;font-size:.85rem;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.mini.x{color:#B42318}
+.add{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-top:1px dashed var(--line);background:none;font:inherit;font-size:.9rem;color:var(--acc);font-weight:700}
+.hint{font-size:.75rem;color:var(--muted);width:100%}
+@media print{
+  body{background:#fff;color:#000;font-size:9.5pt;line-height:1.3;padding-top:0!important}
+  .bar,.trucks,.btns,.st,.msg,.anm-backbar{display:none!important}
+  .wrap{max-width:none;padding:0}
+  h1{font-size:16pt;border-bottom:1.5pt solid #000;padding-bottom:3mm}
+  #list{columns:3;column-gap:6mm}
+  .sec{break-inside:avoid;border:0;border-radius:0;margin-bottom:4mm}
+  .sh{background:#e8e8e8;border-left:4pt solid #000;padding:1.5mm 2.5mm}
+  .it{padding:.9mm 1mm;border-top:0;border-bottom:.5pt solid #bbb;gap:2mm}.sn{padding:.5mm 1mm 0;font-size:8pt}.sec{margin-bottom:3mm}h1{margin:0 0 3mm}
+  .bx{width:4mm;height:4mm;border:1pt solid #000;border-radius:0}
+  .memo textarea::placeholder{color:transparent}.memo textarea{resize:none}.it.on .bx{background:none;border-color:#000}.it.on .bx::after{display:none}.it.on .nm{text-decoration:none;color:#000}
+  .memo{border:1pt solid #888;border-radius:0}.memo textarea{border:0;min-height:12mm}
+  @page{size:A4;margin:12mm}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="./index.html">← メニューに戻る</a>
-  <h1>チェックリスト</h1>
-  <div class="card"><p>準備中です。</p><p>中身が決まったら、ここに入れます。</p></div>
+  <h1 id="ttl">積込みチェックリスト</h1>
+  <div class="trucks" id="trucks"></div>
+  <div id="msg"></div>
+  <div class="bar" id="bar"><div class="prog"><i id="pg"></i></div><div class="cnt" id="cnt"></div></div>
+  <div id="list"></div>
+  <div class="memo" id="memoBox"><b>メモ　足りない物・壊れている物</b><textarea id="memo" placeholder="例）ウエス残りわずか／チップソー刃こぼれ"></textarea></div>
+  <div class="btns" id="btns"></div>
+  <p class="st" id="st"></p>
 </div>
+<script src="./genba.js"></script>
+<script>
+(function(){
+  // 最初の中身（デカ 整理整頓チェックリストより）。編集すると共有の保存先（案件リポジトリ）に入り、全員に反映される。
+  var DEFAULT = {"デカ":[
+    {t:"キャビン", items:[["水糸"],["ガス濃度計"],["乾電池"],["リモコン","×2"],["ストップウォッチ"],["シールテープ"],["ヘルメチック"],["水平器"]]},
+    {t:"電動工具", n:"手前の取り出しやすい段", items:[["ウェルダー","","下段・前"],["溶接面"],["インパクトレンチ","×1"],["インパクトレンチ大","×1"],["マルチ充電器","×1"],["インパクトドライバー"],["サンダー","×1"],["セーバー","×1"],["ハンマードリル"],["ドリル"],["コンプレッサー","","下段・前"],["ラチェットカッター"],["チップソー"]]},
+    {t:"ネジ切り", n:"1つの箱にまとめる", items:[["ネジ切り"],["置きごま"],["ネジ切りオイル"],["キリ、タップ"]]},
+    {t:"手工具", items:[["ライトパイレン"],["300パイレン"],["900コーナー"],["チェーントング"],["Tレンチ"],["サーフェスソケット"],["ゲージ"],["ピック"],["ホールソー"]]},
+    {t:"吊り・固定", items:[["レバーブロック"],["ベルトスリング"],["ガッチャ"],["ポートパワー"]]},
+    {t:"金物", n:"サイズ別ケースにラベル", items:[["M16×55","250本"],["M16×65","100本"],["M12"],["5/8ナット"],["Uボルト"],["アンカー"],["ヤトイ管"]]},
+    {t:"ケミカル・消耗品", n:"火気（バーナー・溶接機）と離す", items:[["ラスペネ"],["パーツクリーナー"],["ゆとりクリーナー"],["コーキング"],["ペンキ"],["ウエス"],["吸着マット"],["ペトロ/防食テープ"]]},
+    {t:"大物", n:"荷台の奥・下", items:[["ポリタンク"],["ペール缶"],["台車"],["スコップ"],["ジョレン"],["土嚢袋"],["棚"],["アルミボックス"],["電気ボックス"],["圧力検査ジグ"],["バスポンプ"],["ハヤウマ"],["バーナー","","ケミカルと離す"]]}
+  ]};
+  var LABEL = "積込みリスト", G = window.ANM_GENBA;
+  var get = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
+  var put = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} };
+  function norm(o){ var r = {}; Object.keys(o).forEach(function(k){ r[k] = o[k].map(function(s){ return {t:s.t, n:s.n||"", items:s.items.map(function(i){ return Array.isArray(i) ? {n:i[0], q:i[1]||"", m:i[2]||""} : i; })}; }); }); return r; }
+  var DATA = norm(DEFAULT), issue = null, editing = false, draft = null, saving = false;
+  try{ var c = JSON.parse(get("cl-cache-v1")); if(c && c.data) DATA = c.data; }catch(e){}
+  var qv = new URLSearchParams(location.search).get("v");
+  var cur = qv || get("cl-truck") || Object.keys(DATA)[0];
+  if(!DATA[cur]) cur = Object.keys(DATA)[0];
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function ckKey(){ return "cl-check-" + cur; }
+  function checks(){ try{ return JSON.parse(get(ckKey())) || {}; }catch(e){ return {}; } }
+  function idOf(s, i){ return s.t + "|" + i.n; }
+
+  function draw(){
+    var trucks = Object.keys(editing ? draft : DATA);
+    $("trucks").innerHTML = trucks.map(function(t){ return '<button type="button" aria-pressed="'+(t===cur)+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'; }).join("") +
+      (editing ? '<button type="button" id="addTruck">＋ 車を追加</button>' : '');
+    $("ttl").textContent = cur + " 積込みチェックリスト";
+    document.title = cur + " 積込みチェックリスト";
+    $("bar").hidden = editing; $("memoBox").hidden = editing;
+    var list = (editing ? draft : DATA)[cur] || [];
+    var ck = checks(), h = "";
+    if(editing){
+      h = list.map(function(s, si){
+        return '<div class="sec ed"><div class="sh"><input data-s="'+si+'" data-f="t" value="'+esc(s.t)+'" aria-label="分類名"><button class="mini" data-up="'+si+'" aria-label="上へ">↑</button><button class="mini x" data-ds="'+si+'">分類を削除</button></div>'+
+          '<div class="sn"><input data-s="'+si+'" data-f="n" value="'+esc(s.n)+'" placeholder="置き場所・注意（なくてもよい）"></div>'+
+          s.items.map(function(it, ii){ return '<div class="it"><input class="in" data-s="'+si+'" data-i="'+ii+'" data-f="n" value="'+esc(it.n)+'" placeholder="品名"><input class="iq" data-s="'+si+'" data-i="'+ii+'" data-f="q" value="'+esc(it.q)+'" placeholder="数量"><input class="im" data-s="'+si+'" data-i="'+ii+'" data-f="m" value="'+esc(it.m)+'" placeholder="置き場所など"><button class="mini" data-s="'+si+'" data-iu="'+ii+'" aria-label="上へ">↑</button><button class="mini x" data-s="'+si+'" data-di="'+ii+'" aria-label="削除">×</button></div>'; }).join("")+
+          '<button class="add" data-ai="'+si+'">＋ 品物を追加</button></div>';
+      }).join("") + '<button class="btn" id="addSec" style="width:100%;margin-bottom:12px">＋ 分類を追加</button>';
+    } else {
+      var n = 0, on = 0;
+      h = list.map(function(s){
+        return '<div class="sec"><div class="sh"><span>'+esc(s.t)+'</span><small></small></div>'+(s.n ? '<div class="sn">'+esc(s.n)+'</div>' : '')+
+          s.items.map(function(it){ var k = idOf(s, it), c = !!ck[k]; n++; if(c) on++;
+            return '<div class="it'+(c?' on':'')+'" data-k="'+esc(k)+'" role="checkbox" aria-checked="'+c+'" tabindex="0"><span class="bx"></span><span class="nm">'+esc(it.n)+'</span>'+(it.m ? '<span class="m">'+esc(it.m)+'</span>' : '')+(it.q ? '<span class="q">'+esc(it.q)+'</span>' : '')+'</div>'; }).join("")+'</div>';
+      }).join("");
+      $("pg").style.width = (n ? on / n * 100 : 0) + "%";
+      $("cnt").textContent = on + " / " + n;
+      $("memo").value = get("cl-memo-" + cur);
+    }
+    $("list").innerHTML = h;
+    $("btns").innerHTML = editing
+      ? '<button class="btn p" id="save"'+(saving?' disabled':'')+'>'+(saving?'保存中…':'保存してみんなに反映')+'</button><button class="btn" id="cancel">やめる</button>'+(Object.keys(draft).length > 1 ? '<button class="btn d" id="delTruck">この車を削除</button>' : '')
+      : '<button class="btn" id="reset">チェックを全部外す</button><button class="btn" id="edit">項目・数量を編集</button><button class="btn" id="print">印刷</button>';
+  }
+  function msg(t){ $("msg").innerHTML = t ? '<div class="msg">'+t+'</div>' : ''; }
+
+  // 共有の保存先：案件リポジトリの Issue（ラベル「積込みリスト」）の本文に JSON で置く
+  async function load(){
+    if(!get("anken-token")){ $("st").textContent = "共有の最新版を読むにはメニューで名前とトークンの登録が必要です（今は保存してある中身を表示）"; return; }
+    try{
+      var is = await G.gh("/issues?state=open&labels=" + encodeURIComponent(LABEL) + "&per_page=10");
+      issue = is.filter(function(x){ return x.title === "積込みリスト"; })[0] || null;
+      if(issue){ var m = (issue.body || "").match(/```json\n([\s\S]*?)\n```/); if(m){ DATA = JSON.parse(m[1]).data; put("cl-cache-v1", JSON.stringify({data:DATA})); } }
+      if(!DATA[cur]) cur = Object.keys(DATA)[0];
+      $("st").textContent = issue ? "共有の最新版（" + new Date(issue.updated_at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}) + " 更新）" : "まだ編集されていません（最初の中身を表示）";
+      if(!editing) draw();
+    }catch(e){ $("st").textContent = e.message === "auth" ? "トークンが使えません。メニューで登録し直してください（今は保存してある中身を表示）" : "電波が弱いので保存してある中身を表示しています"; }
+  }
+  async function save(){
+    for(var k in draft){ draft[k] = draft[k].filter(function(s){ return s.t.trim(); }).map(function(s){ return {t:s.t.trim(), n:s.n.trim(), items:s.items.filter(function(i){ return i.n.trim(); }).map(function(i){ return {n:i.n.trim(), q:i.q.trim(), m:i.m.trim()}; })}; }); }
+    if(!get("anken-token")){ msg("保存にはトークンが必要です。メニューの名前登録でトークン入りのリンクを開いてから、もう一度保存してください。"); return; }
+    saving = true; draw();
+    var body = "積込みチェックリストの中身です。アプリの「チェックリスト → 項目・数量を編集」から変えてください（ここは直接書きかえないでください）。\n\n最終更新：" + (get("anm-name") || "（名前未登録）") + "\n\n```json\n" + JSON.stringify({data:draft}) + "\n```";
+    try{
+      if(issue){ issue = await G.gh("/issues/" + issue.number, {method:"PATCH", body:{body:body}}); }
+      else {
+        try{ await G.gh("/labels", {method:"POST", body:{name:LABEL, color:"5E6B74"}}); }catch(e){}
+        var is = await G.gh("/issues?state=open&labels=" + encodeURIComponent(LABEL) + "&per_page=10");
+        issue = is.filter(function(x){ return x.title === "積込みリスト"; })[0] || null;
+        issue = issue ? await G.gh("/issues/" + issue.number, {method:"PATCH", body:{body:body}}) : await G.gh("/issues", {method:"POST", body:{title:"積込みリスト", labels:[LABEL], body:body}});
+      }
+      DATA = draft; draft = null; editing = false; saving = false;
+      put("cl-cache-v1", JSON.stringify({data:DATA}));
+      if(!DATA[cur]) cur = Object.keys(DATA)[0];
+      msg(""); $("st").textContent = "保存しました。みんなのアプリにも反映されます。"; draw();
+    }catch(e){ saving = false; msg(e.message === "auth" ? "トークンが使えないので保存できませんでした。" : "保存できませんでした。電波のよい所でもう一度保存してください。"); draw(); }
+  }
+
+  $("trucks").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    if(b.id === "addTruck"){ var t = (prompt("車の呼び名（例：キャンター）") || "").trim(); if(!t || draft[t]) return; draft[t] = [{t:"キャビン", n:"", items:[{n:"", q:"", m:""}]}]; cur = t; draw(); return; }
+    cur = b.dataset.t; put("cl-truck", cur); draw();
+  });
+  $("list").addEventListener("click", function(e){
+    if(!editing){
+      var it = e.target.closest(".it"); if(!it) return;
+      var ck = checks(), k = it.dataset.k; if(ck[k]) delete ck[k]; else ck[k] = 1; put(ckKey(), JSON.stringify(ck)); draw(); return;
+    }
+    var b = e.target.closest("button"); if(!b) return; var L = draft[cur], d = b.dataset, t;
+    if(d.ai != null){ L[+d.ai].items.push({n:"", q:"", m:""}); draw(); var ins = $("list").querySelectorAll('input.in[data-s="'+d.ai+'"]'); ins[ins.length-1].focus(); }
+    else if(d.di != null){ L[+d.s].items.splice(+d.di, 1); draw(); }
+    else if(d.iu != null){ var a = L[+d.s].items, i = +d.iu; if(i > 0){ t = a[i-1]; a[i-1] = a[i]; a[i] = t; draw(); } }
+    else if(d.ds != null){ if(confirm("「" + L[+d.ds].t + "」の分類を中身ごと削除しますか？")){ L.splice(+d.ds, 1); draw(); } }
+    else if(d.up != null){ var j = +d.up; if(j > 0){ t = L[j-1]; L[j-1] = L[j]; L[j] = t; draw(); } }
+    else if(b.id === "addSec"){ L.push({t:"新しい分類", n:"", items:[{n:"", q:"", m:""}]}); draw(); }
+  });
+  $("list").addEventListener("keydown", function(e){ if(!editing && (e.key === " " || e.key === "Enter") && e.target.classList.contains("it")){ e.preventDefault(); e.target.click(); } });
+  $("list").addEventListener("input", function(e){
+    var x = e.target, d = x.dataset; if(!editing || d.f == null) return;
+    var s = draft[cur][+d.s]; if(d.i != null) s.items[+d.i][d.f] = x.value; else s[d.f] = x.value;
+  });
+  $("memo").addEventListener("input", function(){ put("cl-memo-" + cur, $("memo").value); });
+  $("btns").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    if(b.id === "reset"){ if(confirm("チェックを全部外しますか？")){ put(ckKey(), "{}"); draw(); } }
+    else if(b.id === "edit"){ draft = JSON.parse(JSON.stringify(DATA)); editing = true; msg(get("anken-token") ? "" : "編集の保存にはトークンが必要です（名前登録のリンクを開いた端末で編集してください）。"); draw(); scrollTo(0,0); }
+    else if(b.id === "cancel"){ editing = false; draft = null; msg(""); if(!DATA[cur]) cur = Object.keys(DATA)[0]; draw(); }
+    else if(b.id === "save"){ save(); }
+    else if(b.id === "delTruck"){ if(confirm("「" + cur + "」のリストを削除しますか？（保存するまでは元に戻せます）")){ delete draft[cur]; cur = Object.keys(draft)[0]; draw(); } }
+    else if(b.id === "print"){ window.print(); }
+  });
+  draw(); load();
+})();
+</script>
 <script src="./back.js"></script>
 </body>
 </html>

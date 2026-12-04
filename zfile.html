@@ -106,6 +106,7 @@ th:first-child,td:first-child{text-align:left;font-weight:700}
 .toolbar button{flex:1}
 .lead2{color:var(--muted);font-size:.9rem;margin:-6px 0 12px}
 .linkbtn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;margin-top:8px}
+.linkbtn.ckl{background:var(--g-veh);border-color:var(--g-veh);color:#fff;margin:0 0 12px}
 .spec{width:100%;border-collapse:collapse;font-size:.9rem}
 .spec td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;white-space:normal}
 .spec td:first-child{color:var(--muted);width:45%}
@@ -1202,7 +1203,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     el.innerHTML = '<b>車検が近い車両があります</b>'+list.map(function(x){ return '<div>'+esc(x.n)+'：'+(x.d<0 ? '<strong>'+(-x.d)+'日 切れています</strong>' : 'あと'+x.d+'日（'+esc(vval(x.n,"次回車検日"))+'）')+'</div>'; }).join("");
   }
   function vehHtml(v){
-    return VF.map(function(f){ return '<label class="cfield">'+f+(f==="次回車検日" ? '<input type="date" data-vk="'+v.n+'|'+f+'" value="'+esc(vval(v.n,f))+'">'+shakenNote(v.n) : f==="不具合・メモ" ? '<textarea data-vk="'+v.n+'|'+f+'" rows="3">'+esc(vval(v.n,f))+'</textarea>' : '<input data-vk="'+v.n+'|'+f+'" value="'+esc(vval(v.n,f))+'" placeholder="未登録">')+'</label>'; }).join("")+
+    return (v.n==="デカ" ? '<a class="linkbtn ckl" href="./checklist.html?v='+encodeURIComponent(v.n)+'">積込みチェックリストを開く</a>' : '')+VF.map(function(f){ return '<label class="cfield">'+f+(f==="次回車検日" ? '<input type="date" data-vk="'+v.n+'|'+f+'" value="'+esc(vval(v.n,f))+'">'+shakenNote(v.n) : f==="不具合・メモ" ? '<textarea data-vk="'+v.n+'|'+f+'" rows="3">'+esc(vval(v.n,f))+'</textarea>' : '<input data-vk="'+v.n+'|'+f+'" value="'+esc(vval(v.n,f))+'" placeholder="未登録">')+'</label>'; }).join("")+
       '<a class="linkbtn" href="#" data-vmail="'+v.n+'">この車両の記録をメンバーに共有</a>';
   }
   // 月次点検（全員に全項目、リーダーに異常だけ＋稟議書）
