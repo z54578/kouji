@@ -11,27 +11,225 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <title>車両管理</title>
 <style>
-:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;color-scheme:dark}}
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#5A6468;--line:#C9D0D3;--acc:#2E7D4F;--accbg:#E2F2E8;--warn:#B42318;--warnbg:#FDECEA;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--acc:#6BC48F;--accbg:#1C2E24;--warn:#F08A7E;--warnbg:#3A2220;color-scheme:dark}}
 *{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:18px;line-height:1.6}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:17px;line-height:1.5}
 .wrap{max-width:640px;margin:0 auto;padding:12px 16px 40px}
-a.back{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none;font-size:1rem}
-h1{font-size:1.4rem;margin:8px 0 16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
-.card p{margin:0}
-.card p + p{margin-top:8px;color:var(--muted);font-size:.9rem}
-a.vb{display:block;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:10px;padding:16px;margin-bottom:12px;color:var(--ink);text-decoration:none}
-a.vb b{display:block;font-size:1.15rem}a.vb span{font-size:.88rem;color:var(--muted)}
+h1{font-size:1.4rem;margin:6px 0 4px}
+.lead{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.alert{background:var(--warnbg);border:1px solid var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.9rem}
+.alert b{color:var(--warn)}
+h2{font-size:.9rem;color:var(--muted);margin:16px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.v{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px 8px;text-align:center;font:inherit;color:var(--ink);cursor:pointer;position:relative}
+.v svg{width:52px;height:34px;display:block;margin:0 auto 2px}
+.v b{display:block;font-size:.98rem;line-height:1.25}
+.v small{display:block;font-size:.7rem;color:var(--muted);line-height:1.3}
+.v .dot{position:absolute;top:6px;right:6px;font-size:.62rem;font-weight:700;color:#fff;background:var(--warn);border-radius:999px;padding:0 6px}
+.v .dot.ok{background:#B7791F}
+/* 詳細 */
+.dh{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.dh svg{width:72px;height:48px;flex:none}
+.dh b{font-size:1.3rem;display:block}.dh small{color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font:inherit;font-weight:700;margin-bottom:8px;width:100%}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.rec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;margin-top:4px}
+.rec label{display:block;font-size:.85rem;color:var(--muted);margin-top:10px}
+.rec input,.rec textarea{display:block;width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-top:3px}
+.shk{display:inline-block;font-size:.8rem;font-weight:700;margin-top:4px;color:var(--muted)}.shk.on{color:var(--warn)}
+.acc{display:flex;align-items:center;gap:12px;width:100%;background:#C0392B;color:#fff;border:0;border-radius:12px;padding:14px 16px;font:inherit;font-weight:700;font-size:1.15rem;text-align:left;margin:4px 0 12px;box-shadow:0 2px 0 #8E2A20}
+.acc svg{width:34px;height:34px;flex:none}.acc small{display:block;font-size:.78rem;font-weight:400;opacity:.92}
+.ah{font-size:1.35rem;color:#C0392B;margin:6px 0 10px}
+.as{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;gap:12px}
+.as .no{width:30px;height:30px;flex:none;border-radius:50%;background:#C0392B;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.as b{display:block;font-size:1.02rem}.as p{margin:3px 0 0;font-size:.88rem;color:var(--muted)}
+.tel{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:10px;background:#C0392B;color:#fff;text-decoration:none;font-weight:700;font-size:1.1rem;margin-top:8px}
+.tel.b{background:#1F5FBF}.tel.g{background:var(--acc)}
+.tels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ins{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:4px 12px 12px;margin-bottom:10px}
+.ins label{display:block;font-size:.82rem;color:var(--muted);margin-top:8px}
+.ins input{display:block;width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:3px}
+.v.ng{background:repeating-linear-gradient(135deg,var(--surface) 0 8px,var(--warnbg) 8px 16px);border-color:var(--warn)}
+.v.ng svg{opacity:.45;filter:grayscale(1)}
+.v.wn{border-color:#D08A1E}
+.v .sb{position:absolute;top:6px;left:6px;font-size:.62rem;font-weight:700;color:#fff;border-radius:999px;padding:1px 6px;display:flex;align-items:center;gap:2px}
+.v .sb.ng{background:var(--warn)}.v .sb.wn{background:#D08A1E}
+.v.ng,.v.wn{padding-top:26px}
+.v .x{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:44px;height:36px;pointer-events:none}
+.sts{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.sts h3{margin:0 0 8px;font-size:.95rem}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sg button{font:inherit;font-size:.85rem;font-weight:700;padding:10px 4px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);line-height:1.3}
+.sg button[aria-pressed=true].ok{background:var(--acc);border-color:var(--acc);color:#fff}
+.sg button[aria-pressed=true].wn{background:#D08A1E;border-color:#D08A1E;color:#fff}
+.sg button[aria-pressed=true].ng{background:var(--warn);border-color:var(--warn);color:#fff}
+.sts textarea{display:block;width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-top:8px}
+.sts .send{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:10px;background:#4B53BC;color:#fff;font:inherit;font-weight:700}
+.sts .now{font-size:.82rem;color:var(--muted);margin-top:8px}
+.sts .rp{font-size:.82rem;margin-top:6px;font-weight:700}.sts .rp.ok{color:var(--acc)}.sts .rp.ng{color:var(--warn)}
+.down{background:var(--warnbg);border:1px solid var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.9rem}
+.down b{color:var(--warn)}.down b.wn{color:#B4560E}
+.note{font-size:.78rem;color:var(--muted);margin:10px 2px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="./index.html">← メニューに戻る</a>
-  <h1>車両管理</h1>
-  <a class="vb" href="./zfile.html?app=veh"><b>工事課の車両</b><span>デカ・キャンター・10号車など。記録・車検・月次点検</span></a>
-  <a class="vb" href="./gyomu.html?app=veh"><b>業務課の車両</b><span>ハイエース・ユニック車・移動車など。記録・車検・月次点検</span></a>
+  <div id="listV">
+    <h1>車両管理</h1>
+    <button type="button" class="acc" id="accBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L22 20 H2 Z"/><path d="M12 10 V14"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>事故が起きたら<small>やることの順番と、保険会社への電話</small></span></button>
+    <p class="lead">車を選ぶと、記録（車番・車検・オイル・タイヤなど）と月次点検が開きます。</p>
+    <div class="down" id="down" hidden></div>
+    <div class="alert" id="shaken" hidden></div>
+    <div id="groups"></div>
+    <p class="note">記録はみんなで共有されます（名前とトークンを登録した端末）。</p>
+  </div>
+  <div id="detV" hidden></div>
+  <div id="accV" hidden></div>
 </div>
+<script src="./share.js"></script>
+<script>
+(function(){
+  var sv = function(inner){ return '<svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">'+inner+'</svg>'; };
+  var W = function(c){ return '<circle cx="12" cy="27" r="3" fill="#333" stroke="none"/><circle cx="37" cy="27" r="3" fill="#333" stroke="none"/>'; };
+  var IC = {
+    truck: function(f){ return sv('<rect x="4" y="10" width="26" height="14" rx="1" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/><path d="M30 14 H38 L44 20 V24 H30 Z" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/>'+W()); },
+    crane: function(f){ return sv('<rect x="18" y="14" width="16" height="10" rx="1" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/><path d="M34 14 H39 L44 19 V24 H34 Z" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/><path d="M4 24 H18 M20 14 L8 4 M8 4 V12" stroke="#B7791F" stroke-width="2.2"/>'+W()); },
+    van: function(f){ return sv('<path d="M4 24 V11 Q4 8 7 8 H32 Q36 8 40 14 L44 18 V24 Z" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/><path d="M33 10 L38 16 H30 V10 Z" fill="#CFE3F5" stroke="#555B5E" stroke-width="1"/>'+W()); },
+    car: function(f){ return sv('<path d="M3 24 V19 Q3 16 7 16 L13 10 Q15 8 18 8 H30 Q33 8 35 10 L40 16 Q45 16 45 20 V24 Z" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/><path d="M15 15 L19 11 H24 V15 Z M27 15 V11 H31 L34 15 Z" fill="#CFE3F5" stroke="#555B5E" stroke-width="1"/>'+W()); },
+    tank: function(f){ return sv('<rect x="4" y="11" width="27" height="12" rx="6" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/><path d="M31 14 H38 L44 20 V24 H31 Z" fill="#FFFFFF" stroke="#555B5E" stroke-width="1.5"/>'+W()); },
+    loader: function(f){ return sv('<path d="M14 22 V12 H24 L26 18 H30 V22 Z" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/><path d="M16 12 V7 H23 V12" stroke="#555B5E" stroke-width="1.5" fill="#CFE3F5"/><path d="M14 16 L7 18" stroke="#555B5E" stroke-width="2"/><path d="M2 22 L4 15 H9 L8 22 Z" fill="#8A9297" stroke="#555B5E" stroke-width="1.2"/><circle cx="16" cy="25" r="4.5" fill="#333"/><circle cx="29" cy="25" r="4.5" fill="#333"/>'); },
+    lift: function(f){ return sv('<rect x="4" y="16" width="26" height="8" rx="1" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/><path d="M30 14 H38 L44 20 V24 H30 Z" fill="'+f+'" stroke="#555B5E" stroke-width="1.5"/><path d="M10 16 L22 6 M18 3 H28 V8 H18 Z" stroke="#B7791F" stroke-width="2"/>'+W()); }
+  };
+  // 車の一覧（課で分けず、車の種類で並べる）。ins：月次点検を開くページ
+  var GROUPS = [
+    {t:"ハイエース", v:["1号車","2号車","3号車","5号車","6号車","7号車","8号車","10号車"].map(function(n){ return {n:n, d:"ハイエース", ic:IC.van("#FFFFFF"), ins:"gyomu"}; })},
+    {t:"ユニック車", v:[{n:"エルフ", d:"", ic:IC.crane("#E8EBEC"), ins:"gyomu"},{n:"ダブ", d:"", ic:IC.crane("#E8EBEC"), ins:"gyomu"},{n:"トヨ", d:"", ic:IC.crane("#E8EBEC"), ins:"gyomu"}]},
+    {t:"トラック", v:[{n:"デカ", d:"シルバー", ic:IC.truck("#B9C0C4"), ins:"zfile", ck:true},{n:"キャンター", d:"白", ic:IC.truck("#FFFFFF"), ins:"zfile"}]},
+    {t:"特殊車両", v:[{n:"高所作業車", d:"", ic:IC.lift("#F2C94C"), ins:"gyomu"},{n:"タンクローリー", d:"", ic:IC.tank("#E8EBEC"), ins:"gyomu"},{n:"ホイールローダー", d:"", ic:IC.loader("#F2C94C")}]},
+    {t:"乗用車", v:[{n:"クラウン", d:"", ic:IC.car("#3A4148")},{n:"レヴォーグ", d:"", ic:IC.car("#5B7FA6")},{n:"デミオ", d:"", ic:IC.car("#B33A3A")},{n:"カローラ", d:"", ic:IC.car("#E8EBEC")},{n:"サクシード", d:"", ic:IC.van("#FFFFFF"), ins:"gyomu"}]}
+  ];
+  var ALL = []; GROUPS.forEach(function(g){ g.v.forEach(function(v){ v.g = g.t; ALL.push(v); }); });
+  var VF = ["車番","車種","次回車検日","車検先（会社・電話）","前回オイル交換（日付・km）","次回オイル交換","タイヤのサイズ","タイヤの購入時期","ワイパーのサイズ","ワイパーの購入時期","クレーンの年次自主検査（ユニック車のみ）","不具合・メモ"];
+  var KEY = "veh-v1", rec = {};
+  try{ rec = JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ rec = null; }
+  if(!rec){   // 前の版の記録（工事課・業務課）を1つにまとめる
+    rec = {};
+    ["zfile-veh-v1","gyomu-veh-v1"].forEach(function(k){ try{ var o = JSON.parse(localStorage.getItem(k)) || {}; Object.keys(o).forEach(function(v){ rec[v] = Object.assign(rec[v] || {}, o[v]); }); }catch(e){} });
+    try{ localStorage.setItem(KEY, JSON.stringify(rec)); }catch(e){}
+  }
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function val(v, f){ return (rec[v] && rec[v][f]) || ""; }
+  function daysTo(v){ var d = val(v,"次回車検日"); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null; var p = d.split("-"), t = new Date(); return Math.round((new Date(+p[0],+p[1]-1,+p[2]) - new Date(t.getFullYear(),t.getMonth(),t.getDate()))/86400000); }
+  function shk(v){ var n = daysTo(v); if(n === null) return ""; return '<span class="shk'+(n<=60?' on':'')+'">'+(n<0 ? '車検が '+(-n)+'日 切れています' : '車検まで あと'+n+'日')+'</span>'; }
+  var cur = null;
+  function drawList(){
+    $("groups").innerHTML = GROUPS.map(function(g){
+      return '<h2>'+esc(g.t)+'</h2><div class="grid">'+g.v.map(function(v){ var n = daysTo(v.n), sub = val(v.n,"車番") || v.d;
+        var s = val(v.n,"状態"), sc = s === "修理中" ? "ng" : s === "不具合" ? "wn" : "";
+        return '<button type="button" class="v'+(sc?' '+sc:'')+'" data-v="'+esc(v.n)+'">'+(sc ? '<span class="sb '+sc+'">'+(sc==="ng" ? '✕ 使えない' : '⚠ 不具合')+'</span>' : '')+(sc==="ng" ? '<svg class="x" viewBox="0 0 44 36" aria-hidden="true"><path d="M8 4 L36 32 M36 4 L8 32" stroke="#C0392B" stroke-width="4" stroke-linecap="round"/></svg>' : '')+(n !== null && n <= 60 ? '<span class="dot'+(n<0?'':' ok')+'">'+(n<0?'車検切れ':'車検'+n+'日')+'</span>' : '')+v.ic+'<b'+(v.n.length>5?' style="font-size:.82rem"':'')+'>'+esc(v.n)+'</b><small>'+esc(sub || "　")+'</small></button>'; }).join("")+'</div>';
+    }).join("");
+    var D = ALL.filter(function(v){ return val(v.n,"状態") === "修理中" || val(v.n,"状態") === "不具合"; });
+    $("down").hidden = !D.length;
+    $("down").innerHTML = D.map(function(v){ var s = val(v.n,"状態"); return '<div><b'+(s==="修理中" ? '' : ' class="wn"')+'>'+(s==="修理中" ? '✕ 使えない' : '⚠ 不具合')+'</b>　'+esc(v.n)+(val(v.n,"状態の内容") ? '：'+esc(val(v.n,"状態の内容")) : '')+'</div>'; }).join("");
+    var L = ALL.map(function(v){ return {n:v.n, d:daysTo(v.n)}; }).filter(function(x){ return x.d !== null && x.d <= 60; }).sort(function(a,b){ return a.d-b.d; });
+    $("shaken").hidden = !L.length;
+    $("shaken").innerHTML = '<b>車検が近い車があります</b>'+L.map(function(x){ return '<div>'+esc(x.n)+'：'+(x.d<0 ? x.d*-1+'日 切れています' : 'あと'+x.d+'日（'+esc(val(x.n,"次回車検日"))+'）')+'</div>'; }).join("");
+  }
+  function drawDet(){
+    var v = ALL.filter(function(x){ return x.n === cur; })[0]; if(!v) return;
+    $("detV").innerHTML = '<div class="dh">'+v.ic+'<div><b>'+esc(v.n)+'</b><small>'+esc(v.g+(v.d && v.d!==v.g ? '・'+v.d : ''))+'</small></div></div>'+
+      stsHtml(v.n)+(v.ck ? '<a class="btn p" href="./checklist.html?v='+encodeURIComponent(v.n)+'">積込みチェックリスト</a>' : '')+
+      (v.ins ? '<a class="btn" href="./'+v.ins+'.html?insp='+encodeURIComponent(v.n)+'">月次点検をする</a>' : '')+
+      '<div class="rec">'+VF.filter(function(f){ return f.indexOf("ユニック") < 0 || v.g === "ユニック車"; }).map(function(f){
+        var k = esc(v.n+"|"+f), lab = f.replace("（ユニック車のみ）","");
+        return '<label>'+esc(lab)+(f==="次回車検日" ? '<input type="date" data-k="'+k+'" value="'+esc(val(v.n,f))+'">'+shk(v.n) : f==="不具合・メモ" ? '<textarea rows="3" data-k="'+k+'">'+esc(val(v.n,f))+'</textarea>' : '<input data-k="'+k+'" value="'+esc(val(v.n,f))+'" placeholder="未登録">')+'</label>'; }).join("")+'</div>';
+  }
+  // 車の状態（使える／不具合あり／修理中）。変えたら全体Teamsに共有
+  var ST = [["使える","ok","使える"],["不具合","wn","不具合あり<br>（使える）"],["修理中","ng","修理中<br>（使えない）"]], pick = {};
+  function stsHtml(n){
+    var s = val(n,"状態") || "使える", p = pick[n] || s, rp = pick["_rp_"+n] || "";
+    return '<div class="sts"><h3>車の状態</h3><div class="sg">'+ST.map(function(x){ return '<button type="button" class="'+x[1]+'" data-st="'+x[0]+'" aria-pressed="'+(p===x[0])+'">'+x[2]+'</button>'; }).join("")+'</div>'+
+      (p !== s ? (p === "使える" ? '<p class="now">直ったら、全体Teamsに「使えるようになった」と知らせます。</p>' : '<textarea id="stTxt" rows="3" placeholder="どこが・どうなったか（例：パワーゲートが下がらない）">'+esc(val(n,"状態の内容"))+'</textarea>')+
+        '<button type="button" class="send" id="stSend">'+(p === "使える" ? '使えるに戻して全体Teamsに共有' : '「'+(p==="修理中"?'修理中（使えない）':'不具合あり')+'」にして全体Teamsに共有')+'</button>'
+      : (s !== "使える" ? '<p class="now">'+esc(val(n,"状態の内容"))+'<br>'+esc(val(n,"状態の報告"))+'</p>' : ''))+
+      (rp ? '<p class="rp '+(rp==="ok"?'ok':'ng')+'">'+(rp==="ok" ? '✓ 全体Teamsに共有しました' : rp==="none" ? 'Teamsの報告先が未設定です。文をコピーしたので、Teamsに貼ってください（報告先は「事故・トラブル」の設定で登録）' : 'Teamsに送れませんでした。電波を確かめてください')+'</p>' : '')+'</div>';
+  }
+  function teams(title, lines, color){
+    var hook = ""; try{ hook = localStorage.getItem("anm-acc-hook") || ""; }catch(e){}
+    var text = title+"\n"+lines.join("\n");
+    if(!hook){ if(navigator.clipboard) navigator.clipboard.writeText(text).catch(function(){}); return Promise.resolve("none"); }
+    var card = {type:"message", attachments:[{contentType:"application/vnd.microsoft.card.adaptive", content:{type:"AdaptiveCard", version:"1.4", "$schema":"http://adaptivecards.io/schemas/adaptive-card.json", body:[
+      {type:"TextBlock", text:title, weight:"Bolder", size:"Large", color:color, wrap:true},
+      {type:"TextBlock", text:lines.join("\n\n"), wrap:true}]}}]};
+    return fetch(hook, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(card)}).then(function(){ return "ok"; }, function(){ return "fail"; });
+  }
+  function setRec(n, f, v){ (rec[n] = rec[n] || {})[f] = v; }
+  function sendStatus(n){
+    var p = pick[n], t = $("stTxt") ? $("stTxt").value.trim() : "", me = ""; try{ me = localStorage.getItem("anm-name") || ""; }catch(e){}
+    if(p !== "使える" && !t){ $("stTxt").focus(); $("stTxt").placeholder = "どこが・どうなったかを書いてください"; return; }
+    var d = new Date(), when = (d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
+    var before = val(n,"状態") || "使える", was = val(n,"状態の内容");
+    setRec(n,"状態", p === "使える" ? "" : p); setRec(n,"状態の内容", p === "使える" ? "" : t); setRec(n,"状態の報告", p === "使える" ? "" : when+" "+(me||"（名前未登録）"));
+    if(p !== "使える"){ var m = val(n,"不具合・メモ"); setRec(n,"不具合・メモ", (m ? m+"\n" : "")+when+" "+t); }
+    try{ localStorage.setItem(KEY, JSON.stringify(rec)); }catch(e){}
+    if(window.ANM_SHARE) ANM_SHARE.changed(KEY);
+    delete pick[n]; pick["_rp_"+n] = ""; drawDet();
+    var title = p === "使える" ? "【車両 復旧】"+n+" は使えるようになりました" : p === "修理中" ? "【車両 使用不可】"+n+" 修理中・使えません" : "【車両 不具合】"+n;
+    var lines = p === "使える" ? ["前の状態："+(before==="修理中"?"修理中（使えない）":"不具合あり")+(was ? "（"+was+"）" : ""), "報告者："+(me||"（名前未登録）"), "時刻："+when]
+      : ["車両："+n, "状態："+(p==="修理中"?"修理中（使えない）":"不具合あり（使える）"), "内容："+t, "報告者："+(me||"（名前未登録）"), "時刻："+when];
+    teams(title, lines, p === "使える" ? "Good" : p === "修理中" ? "Attention" : "Warning").then(function(r){ pick["_rp_"+n] = r; if(cur === n) drawDet(); });
+  }
+  $("detV").addEventListener("click", function(e){
+    var b = e.target.closest("[data-st]"); if(b){ pick[cur] = b.dataset.st; pick["_rp_"+cur] = ""; drawDet(); if($("stTxt")) $("stTxt").focus(); return; }
+    if(e.target.id === "stSend") sendStatus(cur);
+  });
+  function go(n){ cur = n; var a = n === "__acc"; $("listV").hidden = !!n; $("detV").hidden = !n || a; $("accV").hidden = !a; if(a){ drawAcc(); scrollTo(0,0); } else if(n){ drawDet(); scrollTo(0,0); } else drawList(); document.title = a ? "事故が起きたら｜車両管理" : n ? n + "｜車両管理" : "車両管理"; }
+  $("groups").addEventListener("click", function(e){ var b = e.target.closest("[data-v]"); if(b){ history.pushState({v:b.dataset.v}, "", "?v="+encodeURIComponent(b.dataset.v)); go(b.dataset.v); } });
+  window.addEventListener("popstate", function(){ go((history.state && history.state.v) || null); });
+  window.ANM_BACK = function(){ if(cur){ history.back(); return true; } return false; };
+  $("detV").addEventListener("input", function(e){
+    var k = e.target.dataset.k; if(!k) return; var p = k.split("|");
+    (rec[p[0]] = rec[p[0]] || {})[p[1]] = e.target.value;
+    try{ localStorage.setItem(KEY, JSON.stringify(rec)); }catch(err){}
+    if(window.ANM_SHARE) ANM_SHARE.changed(KEY);
+    if(p[1] === "次回車検日"){ var s = e.target.parentNode.querySelector(".shk"); if(s) s.remove(); var d = document.createElement("span"); d.innerHTML = shk(p[0]); if(d.firstChild) e.target.after(d.firstChild); }
+  });
+  // 事故が起きたら（保険会社などの電話番号は共有データに入れる。公開のファイルには書かない）
+  var AK = "_事故連絡", AF = [["保険会社","保険会社の名前"],["事故受付の電話","0120-..."],["証券番号",""],["会社の連絡先（名前）","上長など"],["会社の連絡先（電話）",""]];
+  function telOf(s){ return String(s||"").replace(/[^0-9+]/g,""); }
+  function drawAcc(){
+    var ins = val(AK,"保険会社"), it = telOf(val(AK,"事故受付の電話")), cn = val(AK,"会社の連絡先（名前）"), ct = telOf(val(AK,"会社の連絡先（電話）"));
+    var steps = 
+      '<div class="as"><span class="no">1</span><div><b>止まって、安全を確保</b><p>すぐに車を止める。ハザードを点け、後ろに三角表示板（発炎筒）を置いて、続けて事故が起きないようにする。</p></div></div>'+
+      '<div class="as"><span class="no">2</span><div style="flex:1"><b>けが人を助ける・警察に連絡</b><p>けが人がいたら救急車（119）。けががなくても、事故は必ず警察（110）に届ける。</p><div class="tels"><a class="tel" href="tel:119">119 救急</a><a class="tel b" href="tel:110">110 警察</a></div></div></div>'+
+      '<div class="as"><span class="no">3</span><div style="flex:1"><b>保険会社に電話</b><p>'+(it ? esc(ins || "保険会社")+(val(AK,"証券番号") ? '　証券番号：'+esc(val(AK,"証券番号")) : '') : '電話番号がまだ登録されていません。下の「連絡先」に入れてください。')+'</p>'+(it ? '<a class="tel g" href="tel:'+it+'">'+esc(ins || "保険会社")+'に電話</a>' : '')+'</div></div>'+
+      '<div class="as"><span class="no">4</span><div style="flex:1"><b>会社に連絡</b><p>'+(ct ? esc(cn || "会社") : '連絡先がまだ登録されていません。')+'</p>'+(ct ? '<a class="tel g" href="tel:'+ct+'">'+esc(cn || "会社")+'に電話</a>' : '')+'</div></div>'+
+      '<div class="as"><span class="no">5</span><div><b>相手と現場を記録</b><p>相手の名前・住所・電話・車のナンバー・保険会社をメモ。車の傷、場所、信号や標識の写真を撮る。その場で示談や「全部払います」の約束はしない。</p></div></div>'+
+      '';
+    var form = '<div class="ins"><label style="font-weight:700;color:var(--ink);font-size:.95rem">連絡先（みんなで共有）</label>'+AF.map(function(f){ return '<label>'+esc(f[0])+'<input data-k="'+esc(AK+"|"+f[0])+'" value="'+esc(val(AK,f[0]))+'" placeholder="'+esc(f[1]||"未登録")+'"'+(/電話/.test(f[0]) ? ' inputmode="tel"' : '')+'></label>'; }).join("")+'</div>';
+    if(!$("accS") || !onlySteps) $("accV").innerHTML = '<h1 class="ah">事故が起きたら</h1><div id="accS"></div>'+form;
+    $("accS").innerHTML = steps;
+  }
+  var onlySteps = false;
+  $("accBtn").addEventListener("click", function(){ history.pushState({v:"__acc"}, "", "?acc=1"); go("__acc"); });
+  $("accV").addEventListener("input", function(e){
+    var k = e.target.dataset.k; if(!k) return; var p = k.split("|");
+    (rec[p[0]] = rec[p[0]] || {})[p[1]] = e.target.value;
+    try{ localStorage.setItem(KEY, JSON.stringify(rec)); }catch(err){}
+    if(window.ANM_SHARE) ANM_SHARE.changed(KEY);
+  });
+  $("accV").addEventListener("input", function(){ onlySteps = true; drawAcc(); onlySteps = false; });
+  var q = new URLSearchParams(location.search).get("v");
+  if(new URLSearchParams(location.search).get("acc")){ history.replaceState({v:"__acc"}, "", location.href); go("__acc"); }
+  else if(q && ALL.some(function(x){ return x.n === q; })){ history.replaceState({v:q}, "", location.href); go(q); } else go(null);
+  if(window.ANM_SHARE) ANM_SHARE.use(KEY, {name:"車両の記録", get:function(){ return rec; }, set:function(o){
+    rec = o; try{ localStorage.setItem(KEY, JSON.stringify(rec)); }catch(e){}
+    var ae = document.activeElement; if(cur === "__acc"){ if(!(ae && $("accV").contains(ae))) drawAcc(); } else if(cur){ if(!(ae && $("detV").contains(ae))) drawDet(); } else drawList(); } });
+})();
+</script>
 <script src="./back.js"></script>
 </body>
 </html>

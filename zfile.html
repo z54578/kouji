@@ -231,8 +231,9 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   <div class="cartpanel" id="insp" hidden></div>
   <div class="zoomv" id="zoomv" hidden role="dialog" aria-label="図面の拡大表示"><div class="zoombar"><button type="button" id="zclose" aria-label="閉じる">×</button><span id="zpct">100%</span><span><button type="button" id="zout" aria-label="縮小">−</button> <button type="button" id="zin" aria-label="拡大">＋</button></span></div><div class="zoomarea" id="zarea"><img id="zimg" alt="図面"></div></div>
   <div class="toast" id="toast" role="status" hidden></div>
-  <p class="foot">車両の記録と点検の結果は、この端末に保存されます。共有はメールで行います。「未登録」は、会社の補充場所や注文先がまだ入っていない所です。わかったら追加します。</p>
+  <p class="foot">車両の記録は、みんなで共有されます（名前とトークンを登録した端末）。点検の結果はこの端末に保存され、メールで送ります。「未登録」は、会社の補充場所や注文先がまだ入っていない所です。わかったら追加します。</p>
 </div>
+<script src="./share.js"></script>
 <script>
 (function(){
   var sv = function(inner){ return '<svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">'+inner+'</svg>'; };
@@ -1135,7 +1136,8 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   var inv = {veh:"デカ", std:{}, now:{}, date:{}};
   try{ var is = JSON.parse(localStorage.getItem(IKEY)); if(is && is.std) inv = is; }catch(e){}
   if(VEH.indexOf(inv.veh) < 0) inv.veh = VEH[0];
-  function saveInv(){ try{ localStorage.setItem(IKEY, JSON.stringify(inv)); }catch(e){} }
+  function saveInv(){ try{ localStorage.setItem(IKEY, JSON.stringify(inv)); }catch(e){} if(window.ANM_SHARE && invShared) ANM_SHARE.changed(IKEY); }
+  var invShared = false;
   function stdOf(r){ var v = inv.std[r.n]; return v === undefined || v === "" ? (r.std == null ? "" : String(r.std)) : v; }
   function nowOf(r){ var v = (inv.now[inv.veh] || {})[r.n]; return v === undefined ? "" : v; }
   function shortOf(r){ var s = parseInt(stdOf(r),10), n = parseInt(nowOf(r),10); if(isNaN(s) || isNaN(n)) return 0; return Math.max(0, s-n); }
@@ -1144,7 +1146,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     var box = document.getElementById("inv");
     var h = '<div class="cartin"><div class="carthead"><h2>棚卸し</h2><button type="button" class="gbtn" id="iclose">閉じる</button></div>'+
       '<div class="cats" style="margin-top:0">'+VEH.map(function(v){ return '<button type="button" class="chip" data-veh="'+v+'" aria-pressed="'+(v===inv.veh)+'">'+v+'</button>'; }).join("")+'</div>'+
-      '<p class="tnote">「定数」は積んでおく数、「今」は数えた数です。定数は全車共通で、この端末に保存されます。'+(inv.date[inv.veh] ? '前回：'+inv.date[inv.veh] : '')+'</p>';
+      '<p class="tnote">「定数」は積んでおく数、「今」は数えた数です。定数は全車共通です。定数と数えた数はみんなで共有されます。'+(inv.date[inv.veh] ? '前回：'+inv.date[inv.veh] : '')+'</p>';
     var g = "";
     INV.forEach(function(r, i){
       if(r.g !== g){ g = r.g; h += '<h3 class="ig">'+g+'</h3>'; }
@@ -1180,14 +1182,16 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
       this.href = "mailto:"+TEAM_CC.join(",")+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
     };
   }
-  function openInv(){ drawInv(); document.getElementById("inv").hidden = false; document.body.style.overflow = "hidden"; }
+  // みんなで共有：棚卸しの定数・数（どの車を見ているかは端末ごと）
+  function invSync(){ if(!window.ANM_SHARE || invShared) return; invShared = true; ANM_SHARE.use(IKEY, {name:"棚卸し", skip:["veh"], get:function(){ return inv; }, set:function(o){
+    inv.std = o.std || {}; inv.now = o.now || {}; inv.date = o.date || {}; try{ localStorage.setItem(IKEY, JSON.stringify(inv)); }catch(e){}
+    var b = document.getElementById("inv"); if(b && !b.hidden && !(document.activeElement && b.contains(document.activeElement) && document.activeElement.tagName === "INPUT")) drawInv(); } }); }
+  function openInv(){ invSync(); drawInv(); document.getElementById("inv").hidden = false; document.body.style.overflow = "hidden"; }
   function closeInv(){ document.getElementById("inv").hidden = true; document.body.style.overflow = ""; }
   // 車両：記録はこの端末に保存（共有は「メールで共有」）
   var VEHS = [
     {n:"デカ", d:"シルバーのトラック"},
-    {n:"キャンター", d:"白いトラック"},
-    {n:"10号車", d:"車種：未登録"},
-    {n:"未登録", d:"車種：未登録"}
+    {n:"キャンター", d:"白いトラック"}
   ];
   var VF = ["車番","車種","次回車検日","車検先（会社・電話）","前回オイル交換（日付・km）","次回オイル交換","タイヤのサイズ","タイヤの購入時期","ワイパーのサイズ","ワイパーの購入時期","不具合・メモ"];
   var VKEY = "zfile-veh-v1", vrec = {};
@@ -1251,7 +1255,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
       '<button type="button" class="pbtn" id="psendlead" style="width:100%;margin-top:8px">報告する</button>'+
       '<button type="button" class="gbtn" id="pshare" style="width:100%;margin-top:8px">全項目をLINEなどで共有</button></div></div>';
     box.innerHTML = h;
-    document.getElementById("pclose").onclick = function(){ box.hidden = true; document.body.style.overflow = ""; };
+    document.getElementById("pclose").onclick = function(){ if(fromVeh){ history.back(); return; } box.hidden = true; document.body.style.overflow = ""; };
     box.querySelectorAll("[data-pveh]").forEach(function(b){ b.onclick = function(){ ps.veh = b.dataset.pveh; savePs(); drawInsp(); }; });
     document.getElementById("p-1").oninput = function(){ ps.p1 = this.value; savePs(); };
     document.getElementById("p-2").oninput = function(){ ps.p2 = this.value; savePs(); };
@@ -1549,10 +1553,17 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     var rl = (REL[m.n]||[]).filter(function(n, i, a){ return a.indexOf(n) === i && findM(n); });
     toast(rl.length ? "カートに入れました。一緒に：" + rl.slice(0,2).join("・") + " も必要ですか？" : "カートに入れました");
   });
+  // みんなで共有：車両の記録
+  function vehSync(){ if(!window.ANM_SHARE) return; ANM_SHARE.use(VKEY, {name:"車両の記録", get:function(){ return vrec; }, set:function(o){
+    vrec = o; try{ localStorage.setItem(VKEY, JSON.stringify(vrec)); }catch(e){}
+    document.querySelectorAll("[data-vk]").forEach(function(el){ if(el === document.activeElement) return; var p = el.dataset.vk.split("|"); el.value = vval(p[0], p[1]); var sn = el.parentNode.querySelector(".shk"); if(sn) sn.remove(); if(p[1] === "次回車検日"){ var nn = document.createElement("span"); nn.innerHTML = shakenNote(p[0]); if(nn.firstChild) el.after(nn.firstChild); } });
+    shakenAlert(); } }); }
+  if(APP === "veh") vehSync();
   document.getElementById("list").addEventListener("input", function(e){
     var k = e.target.dataset && e.target.dataset.vk; if(!k) return;
     var p = k.split("|"); vrec[p[0]] = vrec[p[0]] || {}; vrec[p[0]][p[1]] = e.target.value;
     try{ localStorage.setItem(VKEY, JSON.stringify(vrec)); }catch(err){}
+    if(window.ANM_SHARE) ANM_SHARE.changed(VKEY);
     if(p[1] === "次回車検日"){ shakenAlert(); var sn = e.target.parentNode.querySelector(".shk"); var nn = document.createElement("span"); nn.innerHTML = shakenNote(p[0]); if(sn) sn.remove(); if(nn.firstChild) e.target.after(nn.firstChild); }
   });
   document.getElementById("list").addEventListener("click", function(e){
@@ -1582,6 +1593,9 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     zi.addEventListener("dblclick", function(){ setLv(lv >= 2.5 ? 1 : lv+1); });
   })();
   document.getElementById("inspbtn").addEventListener("click", openInsp);
+  // 車両管理の「月次点検をする」から来たとき：その車の点検をすぐ開く
+  var fromVeh = false;
+  (function(){ var qi = new URLSearchParams(location.search).get("insp"); if(qi && VEHS.some(function(v){ return v.n === qi; })){ fromVeh = true; ps.veh = qi; savePs(); openInsp(); } })();
   document.getElementById("nHome").onclick = function(){ var qi = document.getElementById("q"); if(qi.value){ qi.value = ""; q = ""; drawList(); } document.querySelectorAll("#list > details[open]").forEach(function(d){ d.open = false; }); drawRecent(); window.scrollTo({top:0, behavior:"smooth"}); };
   document.getElementById("nFind").onclick = function(){ var qi = document.getElementById("q"); window.scrollTo({top:0, behavior:"smooth"}); setTimeout(function(){ qi.focus(); }, 250); };
   document.getElementById("nCart").onclick = function(){ document.getElementById("cartbtn").click(); };
