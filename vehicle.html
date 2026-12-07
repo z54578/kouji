@@ -297,8 +297,8 @@ h2{font-size:.9rem;color:var(--muted);margin:16px 0 6px}
   // ===== 運行日誌 =====
   // 1回の運行＝出発（乗った人・出発時のメーター・始業前点検）＋帰着（帰着時のメーター・給油）。
   // 案件リポジトリの Issue「運行日誌：車の名前」（ラベル「運行日誌」）にコメントとして1件ずつ残す。電波がないときは端末にためて、あとで送る。
-  var PEOPLE0 = ["今","桑","葵","匡","夢","泉","光","史","松","α"], LG = {}, lform = {}, LBL = "運行日誌";
-  function people(){ var s = val("_人","名前一覧"); return s ? s.split(",").filter(Boolean) : PEOPLE0.slice(); }
+  var PEOPLE0 = ["今","桑","葵","匡","夢","泉","光","史","松","α","渡","齊","舘","長","英","小","大","奈","深","上"], LG = {}, lform = {}, LBL = "運行日誌";
+  function people(){ var s = val("_人","名前一覧"), a = PEOPLE0.slice(); (s ? s.split(",") : []).forEach(function(x){ if(x && a.indexOf(x) < 0) a.push(x); }); return a; }
   function lget(n){ if(!LG[n]){ try{ LG[n] = JSON.parse(localStorage.getItem("nisshi-"+n)) || null; }catch(e){} LG[n] = LG[n] || {issue:0, list:[], q:[]}; } return LG[n]; }
   function lput(n){ try{ localStorage.setItem("nisshi-"+n, JSON.stringify(LG[n])); }catch(e){} }
   function km(s){ return String(s||"").replace(/[^0-9]/g,""); }
