@@ -172,7 +172,7 @@ a.tool .ico svg{width:22px;height:22px}
 </head>
 <body>
 <div class="wrap">
-  <div class="toprow"><div class="today"><b id="tDate"></b><span id="tTemp"></span></div>
+  <div class="toprow"><div class="today"><b id="tDate"></b></div>
   <a class="schbtn" href="./schedule.html"><b>予定表</b><small>準備中</small></a></div>
   <div class="mhead"><div class="me" id="me" hidden>名前：<b id="meName"></b><button type="button" id="meEdit">変える</button></div><button type="button" id="mEdit" class="medit">並べ替え</button></div>
   <div class="mbar" id="mBar" hidden><span id="mInfo">↑↓で順番、「カテゴリ」で移す場所、「隠す」で非表示。このスマホだけの設定です</span><div><button type="button" id="mReset">最初の並びに戻す</button><button type="button" id="mDone" class="done">完了</button></div></div>
@@ -312,18 +312,8 @@ a.tool .ico svg{width:22px;height:22px}
   if(inApp){ var w = document.createElement("div"); w.setAttribute("role", "alert"); w.style.cssText = "margin:8px 12px 0;padding:12px 14px;border-radius:12px;background:#FFF1DE;color:#8A4600;font-weight:700;line-height:1.6"; w.innerHTML = "このままだと名前や合い言葉が消えます。右上（または下）のメニューから「Safariで開く」を選び、ホーム画面に追加して、次からはホーム画面の「ANM」から開いてください。"; document.body.insertBefore(w, document.body.firstChild); }
 })();
 (function(){
-  // 今日の日付と、今いる所の気温（Open-Meteo）
+  // 今日の日付
   var d = new Date(); document.getElementById("tDate").textContent = (d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土".charAt(d.getDay())+"）";
-  var tt = document.getElementById("tTemp"), TK = "anm-temp-v1";
-  var show = function(v){ tt.textContent = v == null ? "" : "現在地 "+(Math.round(v*10)/10)+"℃"; };
-  var c = null; try{ c = JSON.parse(localStorage.getItem(TK)); }catch(e){}
-  if(c) show(c.t);
-  if(!c || Date.now() - c.at > 30*60*1000){
-    if(navigator.geolocation) navigator.geolocation.getCurrentPosition(function(p){
-      fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.coords.latitude.toFixed(3)+"&longitude="+p.coords.longitude.toFixed(3)+"&current=temperature_2m&timezone=Asia%2FTokyo")
-        .then(function(r){ return r.json(); }).then(function(j){ var t = j && j.current ? j.current.temperature_2m : null; if(t == null) return; show(t); try{ localStorage.setItem(TK, JSON.stringify({t:t, at:Date.now()})); }catch(e){} }).catch(function(){});
-    }, function(){}, {timeout:8000, maximumAge:600000});
-  }
 })();
 (function(){
   // メニュー：カテゴリごとに番号。カテゴリの順番・アプリの順番・入れるカテゴリ・非表示をスマホごとに変えられる
@@ -401,7 +391,7 @@ a.tool .ico svg{width:22px;height:22px}
 })();
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
-<div class="ver">v287</div>
+<div class="ver">v288</div>
 
 <script>
 (function(){
