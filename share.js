@@ -124,6 +124,8 @@ window.ANM_SHARE = (function(){
       save(key, s);
       if(token()) schedule(key);
     },
+    // 案件リポジトリへの読み書き（運行日誌などで使う）
+    gh: gh, hasToken: function(){ return !!token(); },
     // 項目ごとの「誰が・いつ」（表示用）
     who: async function(key){ try{ return (await pull(key)).d; }catch(e){ return {}; } }
   };
