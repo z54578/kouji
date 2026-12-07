@@ -7,14 +7,14 @@ window.ANM_SHARE = (function(){
   var put = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} };
   var token = function(){ return get("anken-token"); };
   var me = function(){ return get("anm-name") || "（名前未登録）"; };
-  var cfg = {}, timers = {}, busy = {};
+  var cfg = {}, timers = {}, busy = {}, lastErr = null;
 
   async function gh(path, opt){
     opt = opt || {};
     var r = await fetch(API + path, { method: opt.method || "GET", cache: "no-store",
       headers: { "Authorization": "Bearer " + token(), "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
       body: opt.body ? JSON.stringify(opt.body) : undefined });
-    if(r.status === 401 || r.status === 403 || r.status === 404) throw new Error("auth");
+    if(r.status === 401 || r.status === 403 || r.status === 404){ var er = new Error("auth"); er.code = r.status; er.step = (opt.method || "GET") + " " + path.split("?")[0]; try{ er.detail = (await r.json()).message || ""; }catch(x){} lastErr = er; throw er; }
     if(!r.ok) throw new Error("http " + r.status);
     return r.status === 204 ? null : r.json();
   }
@@ -42,7 +42,7 @@ window.ANM_SHARE = (function(){
     if(!document.body) return;
     if(!pill){ pill = document.createElement("div"); pill.style.cssText = "position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9999;font:700 12px/1.4 'BIZ UDPGothic',sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:opacity .3s;pointer-events:none"; document.body.appendChild(pill); }
     pill.textContent = t; pill.style.background = ok ? "#1F7A4D" : "#B4560E"; pill.style.color = "#fff"; pill.style.opacity = "1";
-    clearTimeout(pill._t); pill._t = setTimeout(function(){ pill.style.opacity = "0"; }, ok ? 1800 : 4000);
+    clearTimeout(pill._t); pill._t = setTimeout(function(){ pill.style.opacity = "0"; }, ok ? 1800 : 8000);
   }
 
   async function issueOf(key){
@@ -79,7 +79,7 @@ window.ANM_SHARE = (function(){
       Object.keys(d).forEach(function(p){ if(!s2.pend[p]) s2.base[p] = d[p].v; });
       save(key, s2); apply(key, s2);
       show("共有しました", true);
-    }catch(e){ show(e.message === "auth" ? "トークンが使えないので、この端末だけに保存" : "電波が弱いので、あとで共有します", false); }
+    }catch(e){ show(e.message === "auth" ? "トークンが使えないので、この端末だけに保存（" + (e.code === 401 ? "トークンが無効・期限切れ" : e.code === 403 ? "書き込みの権限がない" : "案件リポジトリが見えない") + "：" + e.code + "）" : "電波が弱いので、あとで共有します", false); }
     busy[key] = 0;
     if(Object.keys(st(key).pend).length) schedule(key, 8000);
   }
@@ -125,7 +125,7 @@ window.ANM_SHARE = (function(){
       if(token()) schedule(key);
     },
     // 案件リポジトリへの読み書き（運行日誌などで使う）
-    gh: gh, hasToken: function(){ return !!token(); },
+    gh: gh, hasToken: function(){ return !!token(); }, lastError: function(){ return lastErr ? {code:lastErr.code, step:lastErr.step, detail:lastErr.detail} : null; },
     // 項目ごとの「誰が・いつ」（表示用）
     who: async function(key){ try{ return (await pull(key)).d; }catch(e){ return {}; } }
   };
