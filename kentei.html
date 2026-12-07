@@ -44,6 +44,21 @@ h1{font-size:1.4rem;margin:8px 0 16px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ms.o .when{color:#F97066}:root:not([data-theme="light"]) .ms.n .when{color:#FDB022}}
 .mt{overflow-x:auto}.mt table{border-collapse:collapse;width:100%;font-size:.85rem}.mt th,.mt td{text-align:left;padding:4px 6px;border-top:1px solid var(--line);white-space:nowrap}.mt th{color:var(--muted);font-weight:400}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts a{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.caps.of{grid-template-columns:repeat(5,minmax(0,1fr))}
+.caps button{min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;cursor:pointer;padding:4px 2px;line-height:1.2}
+.caps button b{display:block;font-size:1.1rem}.caps button span{font-size:.75rem;color:var(--muted)}
+.caps button[aria-pressed=true]{background:#1F4E8C;border-color:#1F4E8C;color:#fff}.caps button[aria-pressed=true] span{color:#fff}
+.cp{display:inline-block;min-width:3.2em;text-align:center;background:#1F4E8C;color:#fff;border-radius:6px;font-size:.85rem;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.kj h2 small{margin-top:2px}.hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.soon{background:#FEF3F2;border:1px solid #B42318;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:.92rem}.soon>b{color:#B42318;display:block;margin-bottom:4px}.soon em{font-style:normal;font-weight:700;margin-left:8px}.soon em.o{color:#B42318}.soon em.n{color:#B54708}.soon small{display:block;color:var(--muted);margin-top:4px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .soon{background:#3A2220}}
+.act2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.act2 .pbtn{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--ink);color:var(--surface);font-weight:700;font-size:.95rem;text-decoration:none}
+.act2 .ghostb{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.ofl{margin:6px 0 0;font-size:.9rem}
+.omap{display:block;width:100%;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.kback.sm{min-height:38px;margin:10px 0 0;font-size:.9rem}
 .note{font-size:.85rem;color:var(--muted);margin:0 0 10px}
 .empty{color:var(--muted);padding:16px 0}
 </style>
@@ -58,7 +73,7 @@ h1{font-size:1.4rem;margin:8px 0 16px}
 (function(){
   // 検定：計量器（7年）・ローリー（5年）
   // 計量器は台帳（sites.json）の「検定期限」から、期限切れ・今月期限・来月期限を出す
-  var K = {meter:{n:"計量器", y:"7年", d:"給油所の計量器（ノズルごと）の検定。期限切れ・今月・来月を一覧で"}, lorry:{n:"ローリー", y:"5年", d:"タンクローリーの検定"}};
+  var K = {meter:{n:"計量器", y:"7年", d:"給油所の計量器（ノズルごと）の検定。期限切れ・今月・来月を一覧で"}, lorry:{n:"ローリー", y:"5年", d:"タンクローリーの検定"}, kijun:{n:"基準器 成績書", y:"5年", d:"基準タンク（5L〜200L）の器差と有効期間。容量ごとに見られる"}, office:{n:"計量検定所", y:"地図", d:"本所（札幌）と旭川・釧路・函館・北見の場所と電話"}};
   var app = document.getElementById("app"), sel = "", cat = "n", q = "", sites = null;
   try{ var sv = JSON.parse(localStorage.getItem("kentei-view")) || {}; if(sv.cat) cat = sv.cat; }catch(e){}
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -128,6 +143,61 @@ h1{font-size:1.4rem;margin:8px 0 16px}
     app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ cat = b.dataset.c; try{ localStorage.setItem("kentei-view", JSON.stringify({cat:cat})); }catch(e){} drawMeter(); }; });
     var qi = document.getElementById("kq"); qi.oninput = function(){ q = qi.value; var p = qi.selectionStart; drawMeter(); var n = document.getElementById("kq"); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} };
   }
+
+  // 基準器（液体メーター用基準タンク）。成績書：kj-番号.webp
+  var KJ = [
+    {cap:5, no:"1369", full:"5L", min:"4.9L", from:"2023-02-01", to:"2028-01-31", by:"北海道", rows:[["4.9","+0.010"],["5.0","+0.010"],["5.1","+0.010"]]},
+    {cap:5, no:"1453", full:"5.0L", min:"4.9L", from:"2023-10-12", to:"2028-10-11", by:"北海道", rows:[["4.9","+0.010"],["5.0","+0.010"],["5.1","+0.010"]]},
+    {cap:10, no:"10-86", full:"10.2L", min:"9.8L", from:"2024-03-30", to:"2029-03-29", by:"北海道", rows:[["9.8","0.00"],["10.0","0.00"],["10.2","0.00"]]},
+    {cap:10, no:"1362", full:"10L", min:"9.8L", from:"2023-02-01", to:"2028-01-31", by:"北海道", rows:[["9.8","+0.02"],["10.0","+0.02"],["10.2","+0.02"]]},
+    {cap:10, no:"1444", full:"10.0L", min:"9.8L", from:"2023-10-12", to:"2028-10-11", by:"北海道", rows:[["9.8","+0.01"],["10.0","+0.01"],["10.2","+0.01"]]},
+    {cap:20, no:"10-88", full:"20.5L", min:"19.5L", from:"2024-03-30", to:"2029-03-29", by:"北海道", rows:[["19.5","+0.02"],["20.0","+0.02"],["20.5","+0.03"]]},
+    {cap:20, no:"1413", full:"20L", min:"19.5L", from:"2023-02-01", to:"2028-01-31", by:"北海道", rows:[["19.5","+0.02"],["20.0","+0.02"],["20.5","0.00"]]},
+    {cap:20, no:"1415", full:"20.0L", min:"19.5L", from:"2023-10-12", to:"2028-10-11", by:"北海道", rows:[["19.5","+0.02"],["20.0","+0.02"],["20.5","+0.02"]]},
+    {cap:50, no:"1456", full:"50L（ゲージグラス付）", min:"49.5L", from:"2022-05-18", to:"2027-05-17", by:"", ab:true, rows:[["49.5","+0.02","+0.02"],["50.0","+0.02","+0.02"],["50.5","+0.02","+0.02"],["51.0","+0.02","+0.02"]]},
+    {cap:100, no:"1455", full:"100L（ゲージグラス付）", min:"99L", from:"2022-08-06", to:"2027-08-05", by:"", ab:true, rows:[["99.0","0.00","0.00"],["99.5","0.00","0.00"],["100.0","0.00","0.00"],["100.5","0.00","0.00"],["101.0","0.00","0.00"]]},
+    {cap:100, no:"2707", full:"100L（ゲージグラス付）", min:"99L", from:"2025-03-27", to:"2030-03-26", by:"", ab:true, rows:[["99.0","−0.05","−0.05"],["99.5","−0.05","−0.05"],["100.0","−0.05","−0.05"],["100.5","−0.05","−0.05"],["101.0","−0.05","−0.05"]]},
+    {cap:200, no:"200-13", label:"MT-200-13", full:"200L（ゲージグラス付）", min:"198L", from:"2023-04-18", to:"2028-04-17", by:"産業技術総合研究所", ab:true, rows:[["198","0.0","0.0"],["199","0.0","0.0"],["200","+0.1","+0.1"],["201","+0.1","+0.1"],["202","+0.1","+0.1"]]}
+  ];
+  var OF = [
+    {k:"sapporo", n:"本所（札幌）", zip:"005-0805", a:"札幌市南区川沿5条1丁目1番1号", tel:"011-572-1771", fax:"011-572-6215", acc:"地下鉄 真駒内駅から じょうてつバス（南96・環96）約10分／札幌駅から じょうてつバス 約40分"},
+    {k:"asahikawa", n:"旭川支所", zip:"079-8416", a:"旭川市永山6条19丁目1番1号（上川合同庁舎）", tel:"0166-46-4937", fax:"0166-46-5252", acc:"JR永山駅から徒歩約10分／旭川駅前から道北バス 約30分"},
+    {k:"kushiro", n:"釧路支所", zip:"085-0814", a:"釧路市緑ヶ岡2丁目38番地1号", tel:"0154-41-4019", fax:"0154-43-2474", acc:"JR東釧路駅から徒歩約10分／釧路駅前からくしろバス 約17分"},
+    {k:"hakodate", n:"函館支所", zip:"041-8553", a:"函館市美原4丁目6番16号（渡島合同庁舎）", tel:"0138-47-9519", fax:"0138-47-9215", acc:"函館駅前から函館バス 約30分"},
+    {k:"kitami", n:"北見支所", zip:"090-0018", a:"北見市青葉町6番9号", tel:"0157-23-5263", fax:"0157-23-5559", acc:"北見バスターミナルから北海道北見バス 約6分"}
+  ];
+  var kjCap = 0;
+  function ymd(s){ var p = s.split("-"); return p[0]+"/"+(+p[1])+"/"+(+p[2]); }
+  function left(to){ var t = new Date(), d = Math.round((new Date(to+"T00:00:00") - new Date(t.getFullYear(),t.getMonth(),t.getDate()))/86400000); return d; }
+  function lv(d){ return d < 0 ? "o" : d <= 90 ? "n" : "x"; }
+  function drawKijun(){
+    var caps = [0,5,10,20,50,100,200], L = KJ.filter(function(x){ return !kjCap || x.cap === kjCap; }).sort(function(a,b){ return a.cap-b.cap || a.to.localeCompare(b.to); });
+    var soon = KJ.filter(function(x){ return left(x.to) <= 365; }).sort(function(a,b){ return a.to.localeCompare(b.to); });
+    app.innerHTML = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="khead"><b>基準器 成績書</b><span>液体メーター用基準タンク '+KJ.length+'台</span></div>'+
+      (soon.length ? '<div class="soon"><b>1年以内に有効期間が切れる基準器</b>'+soon.map(function(x){ var d = left(x.to); return '<div><span class="cp">'+x.cap+'L</span>'+esc(x.label||x.no)+'：'+ymd(x.to)+'まで<em class="'+lv(d)+'">'+(d < 0 ? '切れています' : 'あと'+d+'日')+'</em></div>'; }).join("")+'<small>再検査に出す段取りをしてください。</small></div>' : '')+
+      '<div class="caps">'+caps.map(function(c){ var n = c ? KJ.filter(function(x){ return x.cap === c; }).length : KJ.length; return '<button type="button" data-cap="'+c+'" aria-pressed="'+(kjCap===c)+'"><b>'+(c ? c+'L' : 'すべて')+'</b><span>'+n+'台</span></button>'; }).join("")+'</div>'+
+      L.map(function(x){ var d = left(x.to), c = lv(d);
+        return '<div class="ms kj '+c+'"><h2><span class="cp">'+x.cap+'L</span>器物番号 '+esc(x.label||x.no)+'<small>全量 '+esc(x.full)+'・最少測定量 '+esc(x.min)+'</small></h2>'+
+          '<p class="when">有効期間 '+ymd(x.from)+' 〜 '+ymd(x.to)+'　'+(d < 0 ? '切れています' : 'あと'+d+'日')+'</p>'+
+          '<div class="mt"><table><tr><th>表す体積</th>'+(x.ab ? '<th>器差 A</th><th>器差 B</th>' : '<th>器差</th>')+'</tr>'+x.rows.map(function(r){ return '<tr><td>'+r[0]+' L</td><td>'+r[1]+' L</td>'+(x.ab ? '<td>'+r[2]+' L</td>' : '')+'</tr>'; }).join("")+'</table></div>'+
+          '<p class="hint">真実の体積は、表す体積から器差を減じて求める'+(x.ab ? '（A・Bはゲージグラスの番号）' : '')+'</p>'+
+          '<div class="acts"><a href="./kj-'+x.no+'.webp" target="_blank" rel="noopener">成績書を見る</a></div></div>'; }).join("");
+    app.querySelectorAll("[data-cap]").forEach(function(b){ b.onclick = function(){ kjCap = +b.dataset.cap; try{ localStorage.setItem("kentei-kjcap", String(kjCap)); }catch(e){} drawKijun(); }; });
+    document.getElementById("kback").onclick = function(){ sel = ""; draw(); };
+  }
+  var ofSel = "";
+  function drawOffice(){
+    app.innerHTML = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="khead"><b>計量検定所</b><span>北海道 計量検定所</span></div>'+
+      '<div class="caps of">'+OF.map(function(o){ return '<button type="button" data-of="'+o.k+'" aria-pressed="'+(ofSel===o.k)+'"><b>'+(o.k==="sapporo" ? "札幌" : o.n.replace("支所",""))+'</b><span>'+(o.k==="sapporo" ? "本所" : "支所")+'</span></button>'; }).join("")+'</div>'+
+      OF.filter(function(o){ return !ofSel || o.k === ofSel; }).map(function(o){
+        return '<div class="ms of2"><h2>'+o.n+'<small>〒'+o.zip+'　'+esc(o.a)+'</small></h2><p class="ofl">電話 '+o.tel+'　FAX '+o.fax+'</p>'+
+          '<div class="act2"><a class="pbtn" href="tel:'+o.tel.replace(/-/g,"")+'">電話する</a><a class="pbtn ghostb" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent("北海道"+o.a.replace(/（.*）/,""))+'" target="_blank" rel="noopener">ナビ</a></div>'+
+          '<p class="hint">'+esc(o.acc)+'</p>'+
+          (ofSel ? '<img class="omap" src="./ko-'+o.k+'.webp" alt="'+o.n+'の案内図" loading="lazy">' : '<button type="button" class="kback sm" data-of="'+o.k+'">案内図を見る</button>')+'</div>'; }).join("");
+    app.querySelectorAll("[data-of]").forEach(function(b){ b.onclick = function(){ ofSel = ofSel === b.dataset.of ? "" : b.dataset.of; drawOffice(); window.scrollTo(0,0); }; });
+    document.getElementById("kback").onclick = function(){ sel = ""; ofSel = ""; draw(); };
+  }
+  try{ kjCap = +localStorage.getItem("kentei-kjcap") || 0; }catch(e){}
   function draw(){
     if(!sel){
       app.innerHTML = '<p class="lead">検定の種類を選んでください。</p>'+Object.keys(K).map(function(k){ var x = K[k];
@@ -138,6 +208,8 @@ h1{font-size:1.4rem;margin:8px 0 16px}
       app.innerHTML = '<p class="lead">台帳を読み込んでいます…</p>';
       fetch("sites.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(list){ sites = list; rows = build(list); if(sel === "meter") drawMeter(); })
         .catch(function(){ app.innerHTML = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="card"><p>台帳を読み込めませんでした。</p><p>電波のよい所で開き直してください。</p></div>'; document.getElementById("kback").onclick = function(){ sel = ""; draw(); }; });
+    } else if(sel === "kijun"){ drawKijun();
+    } else if(sel === "office"){ drawOffice();
     } else {
       var x = K[sel];
       app.innerHTML = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="khead"><b>'+x.n+'の検定</b><span>有効期間 '+x.y+'</span></div>'+
