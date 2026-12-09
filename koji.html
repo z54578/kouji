@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<meta name="theme-color" content="#1C2326">
+<link rel="icon" href="icon-192.png" type="image/png">
+<title>工事管理</title>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--soft:#DDE1DF;--acc:#1F4E8C;--ok:#1F7A4D;--okbg:#E3F2EA;--warn:#B4560E;--warnbg:#FFF1DE;--ng:#B42318;
+--s0:#F3E3E1;--f0:#9A2A1F;--s1:#FFF1DE;--f1:#8A4600;--s2:#E3ECF8;--f2:#1F4E8C;--s3:#E3F1E6;--f3:#1F6B3A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--soft:#2A3236;--acc:#8DB4EA;--okbg:#17352A;--warnbg:#3A2A14;--warn:#F2B66D;--ng:#F59A90;
+--s0:#3D1F1C;--f0:#F59A90;--s1:#3A2A14;--f1:#F2B66D;--s2:#1E2A3D;--f2:#9CC0F0;--s3:#1E3326;--f3:#8BD3A0;color-scheme:dark}}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:17px;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding:12px 16px 90px}
+a{color:var(--acc)}
+a.back{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none;font-size:1rem}
+h1{font-size:1.4rem;margin:8px 0 4px}
+h2{font-size:1.05rem;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+h2 small{font-weight:400;color:var(--muted);font-size:.85rem}
+.lead{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+button,.btn{font:inherit;font-size:.95rem;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+@media (prefers-color-scheme: dark){.main{color:#10161C}}
+.tabs{display:flex;gap:6px;margin:8px 0 12px}
+.tabs button{flex:1;font-weight:700}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border-radius:999px;min-height:40px;font-size:.9rem}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;color:var(--ink);font-size:1rem;min-height:0}
+.card b{font-size:1.05rem}
+.sub{display:block;font-size:.85rem;color:var(--muted)}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:1px 10px;border-radius:999px;margin-right:4px;vertical-align:2px}
+.t0{background:var(--s0);color:var(--f0)}.t1{background:var(--s1);color:var(--f1)}.t2{background:var(--s2);color:var(--f2)}.t3{background:var(--s3);color:var(--f3)}.tx{background:var(--soft);color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field>span{font-size:.85rem;font-weight:700;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--surface);color:var(--ink);width:100%}
+input,select{min-height:46px}
+textarea{min-height:90px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.step{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--soft)}
+.step:first-child{border-top:0}
+.step input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--ok)}
+.step input[type=text]{border:0;background:transparent;padding:6px 0;min-height:40px}
+.step.done input[type=text]{color:var(--muted);text-decoration:line-through}
+.x{min-height:36px;min-width:36px;padding:0;border:0;background:transparent;color:var(--muted);font-size:1.2rem}
+.part{border-left:6px solid var(--line)}
+.part.p0{border-left-color:var(--f0)}.part.p1{border-left-color:var(--f1)}.part.p2{border-left-color:var(--f2)}.part.p3{border-left-color:var(--f3)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
+.flow button{min-height:46px;padding:0 4px;font-size:.85rem;font-weight:700;flex-direction:column;gap:0;line-height:1.2}
+.flow button small{font-weight:400;font-size:.72rem;color:inherit;opacity:.85}
+.flow button[aria-pressed="true"].f0{background:var(--s0);color:var(--f0);border-color:var(--f0)}
+.flow button[aria-pressed="true"].f1{background:var(--s1);color:var(--f1);border-color:var(--f1)}
+.flow button[aria-pressed="true"].f2{background:var(--s2);color:var(--f2);border-color:var(--f2)}
+.flow button[aria-pressed="true"].f3{background:var(--s3);color:var(--f3);border-color:var(--f3)}
+.late{color:var(--ng);font-weight:700}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pic{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.pic .im{aspect-ratio:4/3;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem;cursor:zoom-in}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic input{border:0;border-top:1px solid var(--soft);border-radius:0;min-height:40px;font-size:.85rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.right{margin-left:auto}
+.empty{color:var(--muted);padding:18px 0;text-align:center}
+.note{font-size:.85rem;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:8px 12px;margin:6px 0 12px}
+.grp{margin:16px 0 6px;font-weight:700;color:var(--muted);font-size:.95rem}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:none;flex-direction:column}
+.viewer.on{display:flex}
+.viewer .vi{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom}
+.viewer img{max-width:100%;max-height:100%}
+.viewer .bar{display:flex;gap:8px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));color:#fff;align-items:center}
+.viewer .bar button{background:#333;color:#fff;border-color:#555}
+.pbar{display:flex;gap:3px;margin:8px 0 2px}
+.pbar i{flex:1;height:8px;border-radius:4px;background:var(--soft)}
+.pbar i.d{background:var(--ok)}.pbar i.n{background:var(--warn)}
+.now{font-size:.88rem;font-weight:700}
+.tl{position:relative;padding-left:4px}
+.tli{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--soft)}
+.tli:first-child{border-top:0}
+.tli .dot{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--muted);background:var(--surface);cursor:pointer;padding:0;min-height:0}
+.tli.d .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.tli.n .dot{border-color:var(--warn);color:var(--warn);border-width:3px}
+.tli.s{opacity:.45}
+.tli .bd{flex:1;min-width:0}
+.tli .nm{font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.tli .nm .sk{margin-left:auto}
+.tli.s .nm{text-decoration:line-through}
+.tli .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.tli input[type=date]{width:122px;min-height:36px;padding:4px 5px;font-size:13.5px}
+.tli .meta{gap:6px}
+.tlh{font-weight:700;font-size:.85rem;color:var(--muted);padding:10px 0 2px;border-top:2px solid var(--line);margin-top:4px}
+.tli.w{padding-left:10px}
+.tel{margin-top:4px;font-size:.85rem;display:flex;flex-direction:column;gap:2px}
+.tel label{display:flex;align-items:center;gap:6px;font-weight:700;min-height:0;margin:0;padding:2px 0}
+.tel input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok)}
+.tel input:not([type]){min-height:38px;padding:5px 9px;font-size:14px}
+.cold{margin-top:6px;background:var(--s2);color:var(--f2);border-radius:8px;padding:6px 10px;font-size:.82rem}
+.cold ul{margin:2px 0 0;padding-left:1.2em}
+.auto{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 10px;margin:4px 0 6px;font-size:.85rem}
+.auto input{width:132px;min-height:38px;padding:4px 6px;font-size:14px}
+.auto button{min-height:38px;font-size:.85rem;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.nip{padding:8px 14px}
+
+.nip .h{font-size:.82rem;color:var(--muted);display:flex;gap:8px;align-items:center}
+.nip .t{white-space:pre-wrap}
+.tli .sk{min-height:32px;padding:0 10px;font-size:.8rem}
+.gw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);-webkit-overflow-scrolling:touch}
+.gt{border-collapse:collapse;font-size:.75rem}
+.gt th,.gt td{border-left:1px solid var(--soft);border-top:1px solid var(--soft);min-width:26px;height:34px;text-align:center;padding:0 1px;vertical-align:middle}
+.gt th{font-weight:700;line-height:1.1;height:38px}
+.gt th small{font-weight:400;color:var(--muted)}
+.gt .gn{position:sticky;left:0;z-index:1;background:var(--surface);min-width:110px;max-width:130px;text-align:left;padding:2px 6px;font-weight:700;font-size:.78rem;line-height:1.25;border-left:0}
+.gt .gn small{display:block;font-weight:400;color:var(--muted)}
+.gt .we{background:var(--soft)}
+.gt .td{box-shadow:inset 0 0 0 2px var(--acc)}
+.gt .cf{background:var(--s0)}
+.gt tr[data-open]{cursor:pointer}
+.gt tr.hi .gn{background:var(--warnbg)}
+.gk{display:inline-block;min-width:20px;font-style:normal;font-weight:700;border-radius:4px;padding:1px 2px;color:#fff;background:#68737A;font-size:.72rem;line-height:1.4}
+.g-dan{background:#8A4600}.g-w{background:#1F4E8C}.g-q{background:#B42318}.g-todo{background:#6B3FA0}.g-pre,.g-post{background:#68737A}
+.gk.dn{opacity:.4}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.78rem;color:var(--muted);margin:8px 0}
+.leg span{display:inline-flex;align-items:center;gap:4px}
+#print{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;color:#000;font-size:10.5pt;line-height:1.45}
+  #app,.viewer,.fab,.anm-back,body>*:not(#print){display:none!important}
+  #print{display:block!important}
+  #print h1{font-size:16pt;margin:0 0 2mm}
+  #print h2{break-after:avoid;font-size:11.5pt;margin:4mm 0 1.5mm;border-bottom:1.5px solid #000;padding-bottom:.5mm}
+  #print table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  #print th,#print td{border:1px solid #777;padding:.5mm 1.5mm;text-align:left;vertical-align:top;line-height:1.3}
+  #print th{background:#eee;white-space:nowrap}
+  #print .pm{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:0;border:1px solid #777}
+  #print .pm>*{border-bottom:1px solid #ccc;padding:1mm 2mm}
+  #print .pm b{background:#eee;white-space:nowrap}
+  #print .memo{white-space:pre-wrap;border:1px solid #777;padding:2mm;min-height:18mm}
+  #print .ck{display:flex;gap:2mm;padding:.8mm 0;border-bottom:1px dotted #aaa}
+  #print .ck i{font-style:normal}
+  #print .ph{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+  #print .ph figure{margin:0;break-inside:avoid}
+  #print .ph img{width:100%;max-height:80mm;object-fit:contain;border:1px solid #999}
+  #print .ph figcaption{font-size:9pt}
+  #print .map img{width:100%;max-height:120mm;object-fit:contain;border:1px solid #999}
+  #print .nb{break-inside:avoid}
+}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:999px;min-height:54px;padding:0 22px;font-size:1.05rem}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="viewer" id="viewer"><div class="vi"><img id="vimg" alt=""></div><div class="bar"><span id="vcap" style="flex:1"></span><button type="button" id="vdel">消す</button><button type="button" id="vclose">閉じる</button></div></div>
+<div id="print"></div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<input type="file" id="file2" accept="image/*" multiple hidden>
+<script src="./share.js"></script>
+<script src="./back.js"></script>
+<script>
+(function(){
+  var PRE = "koji-", CREWS = ["渡", "齊", "英", "小", "大", "深", "上", "奈"];   // 工事課
+  var JST = ["準備中", "工事中", "完了"];
+  var PST = ["未発注", "発注済", "入荷", "設置済"];
+  var KINDS = ["計量器", "プロテクター", "配管材", "その他"];
+  // 工程。nyuka は部材の状態から自動（部材がないときは手で）。cal は工程表・担当の予定に出る日
+  // g：pre＝工事の前、w＝工事（現場の作業）、q＝検査、post＝あと。cal は工程表・担当の予定に出る
+  var STG = [
+    {k:"chosa", n:"現地調査", a:"調", g:"pre"},
+    {k:"uchi", n:"打合せ・見積り・図面", a:"合", g:"pre"},
+    {k:"juchu", n:"受注・部材の発注", a:"受", g:"pre"},
+    {k:"todoke", n:"消防の届出", a:"届", g:"todo"},
+    {k:"nyuka", n:"部材の入荷", a:"入", g:"pre"},
+    {k:"dan", n:"段取り・積込み", a:"積", g:"dan", cal:1},
+    {k:"hatsuri", n:"ハツリ", a:"ハ", g:"w", cal:1},
+    {k:"kussaku", n:"掘削", a:"掘", g:"w", cal:1},
+    {k:"sutecon", n:"プロテクター用捨てコン", a:"捨", g:"w", cal:1},
+    {k:"proset", n:"プロセット", a:"プ", g:"w", cal:1},
+    {k:"haikan", n:"配管工事", a:"管", g:"w", cal:1},
+    {k:"chukan", n:"中間検査", a:"中検", g:"q", cal:1},
+    {k:"umemodo", n:"埋戻し", a:"埋", g:"w", cal:1},
+    {k:"haikin", n:"配筋", a:"筋", g:"w", cal:1},
+    {k:"haikinq", n:"配筋検査", a:"筋検", g:"q", cal:1},
+    {k:"dasetsu", n:"コンクリート打設", a:"打", g:"w", cal:1},
+    {k:"chijo", n:"地上部工事", a:"地", g:"w", cal:1},
+    {k:"kansei", n:"完成検査", a:"完検", g:"q", cal:1},
+    {k:"hou", n:"完了報告", a:"報", g:"post"}];
+  var TODO_DAYS = 14;   // 消防の届出は工事の最低2週間前
+  function stg(j){
+    var ps = live(j.parts), g = j.stg || {};
+    return STG.map(function(t, i){
+      var x = g[t.k] || {}, auto = t.k === "nyuka" && ps.length, done;
+      if(auto) done = ps.every(function(p){ return pstate(p) >= 2; });
+      else done = x.done === "1";
+      return {i:i, k:t.k, n:t.n, a:t.a, g:t.g, cal:t.cal, done:done, auto:auto, skip:x.skip === "1", plan:x.plan || "", to:x.to || "", d:x.d || "", by:x.by || ""};
+    });
+  }
+  // 工事の期間：工事・検査の工程に入れた日から。なければ上の手入力
+  function period(j){
+    var a = "", b = "";
+    stg(j).forEach(function(x){ if(x.skip || (x.g !== "w" && x.g !== "q")) return; var s0 = x.plan || (x.done ? x.d : ""); if(!s0) return; var e0 = x.to && x.to > s0 ? x.to : s0; if(!a || s0 < a) a = s0; if(!b || e0 > b) b = e0; });
+    return a ? {from:a, to:b, auto:true} : {from:j.from || "", to:j.to || j.from || "", auto:false};
+  }
+  function addDays(s0, n){ var d = new Date(s0 + "T00:00:00"); d.setDate(d.getDate() + n); return ymd(d); }
+  // 届出の期限と、間に合っているか
+  // ---- 日にちの自動割り振り ----
+  // 標準の日数（作業日）。打設のあとは養生で何日かあける
+  var DUR = {hatsuri:1, kussaku:1, sutecon:1, proset:1, haikan:2, chukan:1, umemodo:1, haikin:1, haikinq:1, dasetsu:1, chijo:3, kansei:1};
+  var CURE = 3, CURE_COLD = 5;   // 打設の後、地上部工事までにあける日（冬は長め）
+  var HOL = ["2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23","2027-12-29","2027-12-30","2027-12-31","2028-01-01","2028-01-02","2028-01-03"];
+  function workday(k){ var w = new Date(k + "T00:00:00").getDay(); return w !== 0 && w !== 6 && HOL.indexOf(k) < 0; }
+  function nextWork(k){ while(!workday(k)) k = addDays(k, 1); return k; }
+  function prevWork(k){ k = addDays(k, -1); while(!workday(k)) k = addDays(k, -1); return k; }
+  function autoPlan(j, start){
+    j.stg = j.stg || {};
+    var d = nextWork(start), first = d, list = stg(j).filter(function(x){ return (x.g === "w" || x.g === "q") && !x.skip && !x.done; });
+    list.forEach(function(x){
+      var g = j.stg[x.k] = j.stg[x.k] || {}, n = DUR[x.k] || 1;
+      if(x.k === "chijo"){ var dz = (j.stg.dasetsu || {}); if(dz.plan && dz.skip !== "1"){ var c = addDays(dz.to || dz.plan, isCold(dz.plan) ? CURE_COLD : CURE); if(c > d) d = nextWork(c); } }
+      g.plan = d; var e = d; for(var k = 1; k < n; k++) e = nextWork(addDays(e, 1)); g.to = n > 1 ? e : "";
+      d = nextWork(addDays(e, 1));
+    });
+    var dan = j.stg.dan = j.stg.dan || {}; if(dan.skip !== "1" && dan.done !== "1") dan.plan = prevWork(first);
+    var td = j.stg.todoke = j.stg.todoke || {}; if(td.skip !== "1" && td.done !== "1" && !td.plan) td.plan = prevWork(addDays(first, -TODO_DAYS + 1));
+  }
+
+  // 冬のコンクリート（捨てコン・打設が11〜4月）
+  var COLD = ["sutecon", "dasetsu"];
+  var COLD_TIPS = ["養生シート・ブルーシート", "ジェットヒーター（燃料も）", "生コンは寒中用の配合で注文（早強など）", "打設後の保温・凍結させない（夜間の気温を確認）", "型枠・鉄筋の雪や氷を取ってから打つ"];
+  function isCold(dt){ if(!dt) return false; var m = +dt.slice(5, 7); return m >= 11 || m <= 4; }
+  function coldOf(j){ return stg(j).filter(function(x){ return !x.skip && !x.done && COLD.indexOf(x.k) >= 0 && isCold(x.plan); }); }
+  // 検査の立会いの連絡（1週間前になってもまだなら注意）
+  function telNg(j){ return stg(j).filter(function(x){ var g = (j.stg || {})[x.k] || {}; return x.g === "q" && !x.skip && !x.done && x.plan && g.tel !== "1" && addDays(x.plan, -7) <= today(); }); }
+  function todoChk(j){
+    var x = (j.stg || {}).todoke || {}, p = period(j);
+    if(x.skip === "1" || !p.from) return null;
+    var lim = addDays(p.from, -TODO_DAYS), done = x.done === "1", when = done ? x.d : x.plan;
+    var ng = when ? when > lim : today() > lim;
+    return {lim:lim, ng:ng && !(done && x.d && x.d <= lim), done:done};
+  }
+  function prog(j){
+    var a = stg(j).filter(function(x){ return !x.skip; }), d = a.filter(function(x){ return x.done; }).length;
+    var nx = a.filter(function(x){ return !x.done; })[0];
+    return {all:a.length, done:d, next:nx};
+  }
+  // その工事の「日にち → 工程」（工程表と担当の予定用）
+  function days(j){
+    var out = {};
+    stg(j).forEach(function(x){
+      if(x.skip) return;
+      var a = x.plan || (x.done && !x.auto ? x.d : ""); if(!a) return;
+      var b = x.to && x.to >= a ? x.to : a, d = new Date(a + "T00:00:00"), e = new Date(b + "T00:00:00"), n = 0;
+      while(d <= e && n++ < 60){ var k = ymd(d); (out[k] = out[k] || []).push(x); d.setDate(d.getDate() + 1); }
+    });
+    return out;
+  }
+  function ymd(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  // 工事1件＝共有データ1つ（キー koji-<id>）。この端末で見たことのある工事の一覧は koji-ids に持つ
+  var lget = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
+  var lput = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} };
+  var st = {jobs:{}}, ids = [];
+  try{ ids = JSON.parse(lget("koji-ids")) || []; }catch(e){ ids = []; }
+  ids.forEach(function(id){ try{ var o = JSON.parse(lget(PRE + id)); if(o) st.jobs[id] = o; }catch(e){} });
+  var app = document.getElementById("app");
+  var me = function(){ try{ return localStorage.getItem("anm-name") || ""; }catch(e){ return ""; } };
+  var hasTok = function(){ return !!(window.ANM_SHARE && ANM_SHARE.hasToken && ANM_SHARE.hasToken()); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var uid = function(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+  var today = function(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+  var md = function(s){ if(!s) return ""; var a = s.split("-"); return +a[1] + "/" + +a[2]; };
+  var live = function(o){ return Object.keys(o || {}).filter(function(k){ return o[k] && o[k].del !== "1"; }).map(function(k){ o[k].id = k; return o[k]; }); };
+  var tab = "jobs", jf = "open", cur = null, gStart = null, gMode = "job", gHi = "";
+  (function(){ var q = new URLSearchParams(location.search); var t = q.get("tab"); if(t === "gantt" || t === "parts") tab = t; if(q.get("v") === "crew") gMode = "crew"; })();
+
+  function clean(id){
+    var o = JSON.parse(JSON.stringify(st.jobs[id] || {}));   // id は保存しない（キーで持つ）
+    delete o.id; ["steps","parts","pics","nippo"].forEach(function(n){ Object.keys(o[n] || {}).forEach(function(k){ delete o[n][k].id; }); });
+    return o;
+  }
+  function keep(id){ lput(PRE + id, JSON.stringify(clean(id))); if(ids.indexOf(id) < 0){ ids.push(id); lput("koji-ids", JSON.stringify(ids)); } }
+  function save(){ if(!cur) return; keep(cur); if(window.ANM_SHARE) ANM_SHARE.changed(PRE + cur); }
+  // 開いた工事だけ共有の読み書きをつなぐ
+  var hooked = {};
+  function hook(id){
+    if(hooked[id] || !window.ANM_SHARE) return; hooked[id] = 1;
+    ANM_SHARE.use(PRE + id, {name:"工事：" + (st.jobs[id].name || id), get:function(){ return clean(id); }, set:function(v){
+      st.jobs[id] = v; keep(id);
+      var a = document.activeElement; if(a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT") && a.type !== "checkbox") return;
+      if(cur === id) drawJob();
+    }});
+  }
+  // 一覧：共有データの Issue をまとめて読み、まだ送っていない手元の変更を上にのせる
+  async function pullAll(){
+    if(!hasTok()) return;
+    try{
+      var all = [];
+      for(var pg = 1; pg < 6; pg++){ var is = await ANM_SHARE.gh("/issues?state=open&labels=" + encodeURIComponent("共有データ") + "&per_page=100&page=" + pg); all = all.concat(is); if(is.length < 100) break; }
+      all.forEach(function(i){
+        var m = (i.title || "").match(/^共有データ：koji-(\w+)$/); if(!m) return;
+        var b = (i.body || "").match(/```json\n([\s\S]*?)\n```/); if(!b) return;
+        var d = {}; try{ d = JSON.parse(b[1]).d || {}; }catch(e){ return; }
+        var f = {}; Object.keys(d).forEach(function(p){ f[p] = d[p].v; });
+        try{ var sh = JSON.parse(lget("sh-" + PRE + m[1])); Object.keys(sh.pend || {}).forEach(function(p){ f[p] = sh.pend[p].v; }); }catch(e){}
+        var o = {}; Object.keys(f).forEach(function(p){ var a = p.split("\t"), c = o; for(var k = 0; k < a.length - 1; k++){ if(typeof c[a[k]] !== "object") c[a[k]] = {}; c = c[a[k]]; } c[a[a.length-1]] = f[p]; });
+        if(cur === m[1] && hooked[m[1]]) return;
+        st.jobs[m[1]] = o; keep(m[1]);
+      });
+      if(!cur) drawList();
+    }catch(e){}
+  }
+  function job(id){ return st.jobs[id]; }
+  function crewOf(j){ return (j.crew || "").split("・").filter(function(x){ return CREWS.indexOf(x) >= 0; }); }
+  function pstate(p){ return +(p.state || 0); }
+
+  // ---- 現場の名前（台帳から候補を出す） ----
+  var siteNames = [], SITE = {};
+  var nm = function(s){ return ((s.site || "") + (s.fac ? " " + s.fac : "")).replace(/\s+/g, " ").trim(); };
+  var nk = function(t){ return String(t || "").replace(/[\s　]+/g, "").replace(/株式会社|㈱|\(株\)|（株）/g, ""); };
+  fetch("./sites.json").then(function(r){ return r.json(); }).then(function(d){
+    var seen = {}; d.forEach(function(s){ var n = nm(s); if(n && !seen[n]){ seen[n] = 1; siteNames.push(n); SITE[nk(n)] = s; } });
+    if(cur) drawJob();
+    var dl = document.getElementById("sitelist"); if(dl) fillDl(dl);
+  }).catch(function(){});
+  function fillDl(dl){ dl.innerHTML = siteNames.map(function(n){ return '<option value="' + esc(n) + '">'; }).join(""); }
+
+  // ---- 一覧 ----
+  function drawList(){
+    var jobs = live(st.jobs).sort(function(a, b){ return (period(a).from || "9") < (period(b).from || "9") ? -1 : 1; });
+    var h = '<a class="back" href="./index.html">← メニューに戻る</a><h1>工事管理</h1>' +
+      '<p class="lead">工事ごとに、作業指示・手順・図面や写真・計量器やプロテクターなどの部材（寸法と発注〜設置の状況）をみんなで共有します。</p>' +
+      (hasTok() ? "" : '<div class="note">トークンが入っていないので、この端末の中だけに保存します。写真は共有できません。</div>') +
+      '<div class="tabs"><button type="button" data-tab="jobs" aria-pressed="' + (tab === "jobs") + '">工事</button><button type="button" data-tab="gantt" aria-pressed="' + (tab === "gantt") + '">工程表</button><button type="button" data-tab="parts" aria-pressed="' + (tab === "parts") + '">部材</button></div>';
+    if(tab === "jobs"){
+      h += '<div class="chips" style="margin-bottom:10px"><button type="button" data-jf="open" aria-pressed="' + (jf === "open") + '">これから・工事中</button><button type="button" data-jf="done" aria-pressed="' + (jf === "done") + '">完了</button></div>';
+      var list = jobs.filter(function(j){ return (j.state === "2") === (jf === "done"); });
+      h += list.map(function(j){
+        var ps = live(j.parts), set = ps.filter(function(p){ return pstate(p) >= 2; }).length, s = +(j.state || 0);
+        var ss = live(j.steps), sd = ss.filter(function(x){ return x.done === "1"; }).length, np = live(j.pics).length;
+        var pg = prog(j), sg = stg(j).filter(function(x){ return !x.skip; });
+        var bar = '<span class="pbar">' + sg.map(function(x){ return '<i class="' + (x.done ? "d" : pg.next && pg.next.i === x.i ? "n" : "") + '"></i>'; }).join("") + '</span>' +
+          '<span class="now">' + (pg.next ? "いま：" + pg.next.n + (pg.next.plan ? "（予定 " + md(pg.next.plan) + "）" : "") : "全部の工程が済みました") + "　" + pg.done + "/" + pg.all + '</span>';
+        return '<button type="button" class="card" data-open="' + j.id + '"><span class="tag ' + (s === 2 ? "t3" : s === 1 ? "t2" : "t1") + '">' + JST[s] + '</span><b>' + esc(j.name || "（名前なし）") + '</b>' + bar +
+          '<span class="sub">' + esc(j.site || "") + '</span>' +
+          '<span class="sub">' + (j.stg && j.stg.dan && j.stg.dan.plan && j.stg.dan.done !== "1" ? "積込 " + md(j.stg.dan.plan) + "　" : "") + (function(){ var pp = period(j); return pp.from ? "工事 " + md(pp.from) + (pp.to && pp.to !== pp.from ? "〜" + md(pp.to) : "") : "日程未定"; })() + (function(){ var tc = todoChk(j); return tc && tc.ng && !tc.done ? '　<span class="late">届出 ' + md(tc.lim) + 'まで</span>' : ""; })() + "　" + esc(crewOf(j).join("・") || "担当未定") +
+          (ps.length ? "　部材 入荷 " + set + "/" + ps.length : "") + (ss.length ? "　手順 " + sd + "/" + ss.length : "") + (np ? "　図・写真 " + np : "") + '</span>' +
+          (telNg(j).length ? '<span class="sub late">検査の連絡がまだ：' + telNg(j).map(function(x){ return x.n + " " + md(x.plan); }).join("、") + '</span>' : "") +
+          (coldOf(j).length ? '<span class="sub" style="color:var(--f2);font-weight:700">❄ 冬の打設：' + coldOf(j).map(function(x){ return x.n + " " + md(x.plan); }).join("、") + '</span>' : "") + '</button>';
+      }).join("") || '<div class="empty">' + (jf === "done" ? "完了した工事はまだありません" : "工事はまだありません。右下の「＋ 工事を作る」から") + '</div>';
+      h += '<button type="button" class="main fab" id="add">＋ 工事を作る</button>';
+    } else if(tab === "gantt"){
+      h += gantt(jobs);
+    } else {
+      var all = [];
+      jobs.forEach(function(j){ if(j.state === "2") return; live(j.parts).forEach(function(p){ if(pstate(p) < 3) all.push({j:j, p:p}); }); });
+      h += '<p class="lead">完了していない工事の部材で、まだ設置していないものです。納期を過ぎたものは赤字。</p>';
+      [0, 1, 2].forEach(function(n){
+        var g = all.filter(function(x){ return pstate(x.p) === n; }).sort(function(a, b){ return (a.p.due || period(a.j).from || "9") < (b.p.due || period(b.j).from || "9") ? -1 : 1; });
+        h += '<div class="grp"><span class="tag t' + n + '">' + PST[n] + '</span>' + g.length + '件</div>';
+        h += g.map(function(x){
+          var p = x.p, late = n === 1 && p.due && p.due < today();
+          return '<button type="button" class="card part p' + n + '" data-open="' + x.j.id + '"><b>' + esc(p.kind || "") + "　" + esc(p.name || "（品名なし）") + (p.qty ? " ×" + esc(p.qty) : "") + '</b>' +
+            (p.size ? '<span class="sub">寸法：' + esc(p.size) + '</span>' : "") +
+            '<span class="sub">' + esc(x.j.name || "") + (period(x.j).from ? "（工事 " + md(period(x.j).from) + "）" : "") + '</span>' +
+            '<span class="sub">' + (p.vendor ? "発注先：" + esc(p.vendor) + "　" : "") + (p.due ? '<span class="' + (late ? "late" : "") + '">納期 ' + md(p.due) + (late ? " 過ぎています" : "") + '</span>' : (n === 1 ? "納期未定" : "")) + '</span></button>';
+        }).join("") || '<div class="sub" style="padding:4px 2px 8px">なし</div>';
+      });
+    }
+    app.innerHTML = h;
+  }
+
+  // ---- 工程表：工事ごと／担当ごと。4週間ずつ ----
+  function monday(d){ d = new Date(d); var w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return d; }
+  function gantt(jobs){
+    if(!gStart) gStart = ymd(monday(new Date()));
+    var s0 = new Date(gStart + "T00:00:00"), N = 28, ds = [], W = "日月火水木金土", td = today();
+    for(var i = 0; i < N; i++){ var d = new Date(s0); d.setDate(d.getDate() + i); ds.push(d); }
+    var act = jobs.filter(function(j){ return j.state !== "2" || Object.keys(days(j)).some(function(k){ return k >= ymd(ds[0]) && k <= ymd(ds[N-1]); }); });
+    var e = new Date(ds[N-1]);
+    var h = '<div class="row" style="margin-bottom:8px"><button type="button" data-gm="-14" aria-label="前へ">◀</button><b style="flex:1;text-align:center">' + (ds[0].getMonth()+1) + "/" + ds[0].getDate() + "〜" + (e.getMonth()+1) + "/" + e.getDate() + '</b><button type="button" data-gm="0">今週</button><button type="button" data-gm="14" aria-label="次へ">▶</button></div>' +
+      '<div class="chips" style="margin-bottom:8px"><button type="button" data-gv="job" aria-pressed="' + (gMode === "job") + '">工事ごと</button><button type="button" data-gv="crew" aria-pressed="' + (gMode === "crew") + '">担当ごと</button></div>';
+    var head = '<tr><th class="gn"></th>' + ds.map(function(d){ var k = ymd(d), w = d.getDay(); return '<th class="' + (w === 0 || w === 6 ? "we " : "") + (k === td ? "td" : "") + '">' + (d.getDate() === 1 || d === ds[0] ? (d.getMonth()+1) + "/" : "") + d.getDate() + '<br><small>' + W[w] + '</small></th>'; }).join("") + '</tr>';
+    var rows = "", warn = [];
+    if(gMode === "job"){
+      rows = act.map(function(j){
+        var dd = days(j);
+        return '<tr data-open="' + j.id + '"' + (gHi === j.id ? ' class="hi"' : "") + '><td class="gn">' + esc(j.name || "（名前なし）") + '<small>' + esc(crewOf(j).join("・")) + '</small></td>' + ds.map(function(d){
+          var k = ymd(d), w = d.getDay(), xs = dd[k] || [];
+          return '<td class="' + (w === 0 || w === 6 ? "we " : "") + (k === td ? "td" : "") + '">' + xs.map(function(x){ return '<i class="gk g-' + x.g + (x.done ? " dn" : "") + '" title="' + x.n + '">' + x.a + '</i>'; }).join("") + '</td>';
+        }).join("") + '</tr>';
+      }).join("");
+      if(!act.length) rows = '<tr><td class="gn" colspan="' + (N+1) + '">この4週間の工事はありません</td></tr>';
+    } else {
+      rows = CREWS.map(function(c){
+        return '<tr><td class="gn">' + c + '</td>' + ds.map(function(d){
+          var k = ymd(d), w = d.getDay(), on = [];
+          act.forEach(function(j){ if(crewOf(j).indexOf(c) < 0) return; (days(j)[k] || []).forEach(function(x){ if(x.cal) on.push({j:j, x:x}); }); });
+          var js = {}; on.forEach(function(o){ js[o.j.id] = o.j; }); var nj = Object.keys(js).length;
+          if(nj > 1) warn.push(md(k) + " " + c + "：" + Object.keys(js).map(function(id){ return js[id].name || "（名前なし）"; }).join("、"));
+          return '<td class="' + (w === 0 || w === 6 ? "we " : "") + (k === td ? "td " : "") + (nj > 1 ? "cf" : "") + '">' + on.map(function(o){ return '<i class="gk g-' + o.x.g + '" title="' + esc(o.j.name) + "：" + o.x.n + '" data-open="' + o.j.id + '">' + o.x.a + '</i>'; }).join("") + '</td>';
+        }).join("") + '</tr>';
+      }).join("");
+    }
+    h += '<div class="gw"><table class="gt">' + head + rows + '</table></div>';
+    h += '<div class="leg">' + STG.filter(function(t){ return t.k !== "nyuka"; }).map(function(t){ return '<span><i class="gk g-' + t.g + '">' + t.a + '</i>' + t.n + '</span>'; }).join("") + '<span><i class="gk dn" style="background:var(--soft)">済</i>薄い色は済み</span></div>';
+    if(gMode === "crew") h += warn.length ? '<div class="note" style="color:var(--ng)">同じ日に2つの工事に入っている人がいます<br>' + warn.map(esc).join("<br>") + '</div>' : '<p class="sub">担当の重なりはありません。積込み・工事・検査の日を出しています。</p>';
+    else {
+      var tw = act.filter(function(j){ var tc = todoChk(j); return tc && tc.ng && !tc.done; });
+      if(tw.length) h += '<div class="note" style="color:var(--ng)">消防の届出が間に合っていない工事（工事の2週間前まで）<br>' + tw.map(function(j){ return esc(j.name || "（名前なし）") + "：" + md(todoChk(j).lim) + "まで"; }).join("<br>") + '</div>';
+      var tq = []; act.forEach(function(j){ telNg(j).forEach(function(x){ tq.push((j.name || "（名前なし）") + "：" + x.n + " " + md(x.plan)); }); });
+      if(tq.length) h += '<div class="note" style="color:var(--ng)">検査の立会いをまだ連絡していない（1週間を切った）<br>' + tq.map(esc).join("<br>") + '</div>';
+      var cq = []; act.forEach(function(j){ coldOf(j).forEach(function(x){ cq.push((j.name || "（名前なし）") + "：" + x.n + " " + md(x.plan)); }); });
+      if(cq.length) h += '<div class="note" style="color:var(--f2);background:var(--s2)">❄ 冬の打設（寒中コンクリートの準備）<br>' + cq.map(esc).join("<br>") + '</div>';
+      h += '<p class="sub">行を押すとその工事を開きます。予定日は工事の画面の「工程」で入れます。</p>';
+    }
+    return h;
+  }
+
+  // ---- 台帳の情報（現場名が台帳と同じとき） ----
+  function siteOf(j){ return SITE[nk(j.site)] || null; }
+  function siteBox(j){
+    var x = siteOf(j); if(!x) return j.site ? '<p class="sub" style="margin:-4px 0 10px">台帳にない現場名です（候補から選ぶと台帳の情報が出ます）</p>' : "";
+    var pipe = [["注入", x.d_in], ["計量", x.d_meas], ["吸引", x.d_suc], ["戻り", x.d_ret], ["送油", x.d_feed], ["通気", x.d_vent]].filter(function(a){ return a[1]; }).map(function(a){ return a[0] + " " + a[1] + "A"; }).join("　");
+    return '<div class="box" style="margin:-2px 0 12px;font-size:.9rem"><div class="row"><b style="font-size:.95rem">台帳</b>' + (x.map ? '<button type="button" class="right" id="siteMap">現場図を見る</button>' : '<span class="sub right">現場図なし</span>') + '</div>' +
+      (x.addr ? '<div>' + esc(x.addr) + '</div>' : "") +
+      ((x.tanks || []).length ? '<div>タンク：' + x.tanks.map(function(t){ return "No." + esc(t.no) + " " + esc(t.oil) + " " + esc(t.kl) + "KL"; }).join("、") + '</div>' : "") +
+      (pipe ? '<div>配管：' + esc(pipe) + '</div>' : "") +
+      (x.wells ? '<div>検知管：' + esc(x.wells) + '本</div>' : "") +
+      (x.last ? '<div class="sub">前回の検査 ' + esc(x.last) + (x.cycle ? "（" + esc(x.cycle) + "ごと）" : "") + '</div>' : "") + '</div>';
+  }
+
+  // ---- 工事の中身 ----
+  function drawJob(){
+    var j = job(cur); if(!j || j.del === "1"){ cur = null; location.hash = ""; return drawList(); }
+    j.id = cur;
+    var s = +(j.state || 0);
+    var h = '<div class="row"><a class="back" href="#" id="toList">← 工事の一覧</a><button type="button" class="right" id="toGantt">工程表で見る</button><button type="button" id="doPrint">印刷</button></div>' +
+      '<div class="field"><span>工事名</span><input data-f="name" value="' + esc(j.name) + '" placeholder="例：計量器入替・プロテクター設置"></div>' +
+      '<div class="field"><span>現場</span><input data-f="site" list="sitelist" value="' + esc(j.site) + '" placeholder="台帳の現場名から選べます"><datalist id="sitelist"></datalist></div>' + siteBox(j) +
+      (function(){ var pp = period(j); return pp.auto ? '<div class="field"><span>工事の期間</span><div style="font-weight:700">' + md(pp.from) + (pp.to !== pp.from ? "〜" + md(pp.to) : "") + ' <span class="sub" style="display:inline">（下の工程の日にちから）</span></div></div>' :
+        '<div class="g2"><div class="field"><span>工事の期間（から）</span><input type="date" data-f="from" value="' + esc(j.from) + '"></div><div class="field"><span>（まで）</span><input type="date" data-f="to" value="' + esc(j.to) + '"></div></div><p class="sub" style="margin:-6px 0 10px">下の工程に日にちを入れると、そこから自動で出します</p>'; })() +
+      '<div class="field"><span>担当 <small style="font-weight:400">（何人でも選べます）</small></span><div class="chips">' + CREWS.map(function(c){ return '<button type="button" data-crew="' + c + '" aria-pressed="' + (crewOf(j).indexOf(c) >= 0) + '" style="min-width:48px">' + c + '</button>'; }).join("") + '</div></div>' +
+      '<div class="field"><span>状態</span><div class="chips">' + JST.map(function(t, i){ return '<button type="button" data-js="' + i + '" aria-pressed="' + (s === i) + '">' + t + '</button>'; }).join("") + '</div></div>' +
+
+      '<h2>工程 <small>丸を押すと済み／戻す</small></h2><div class="box tl">' + (function(){ var pg = prog(j), i0 = 0; return stg(j).map(function(x){
+        var cls = x.skip ? "s" : x.done ? "d" : pg.next && pg.next.i === x.i ? "n" : "";
+        var hd = (x.g === "w" || x.g === "q") && (i0++ === 0) ? '<div class="tlh">工事</div><div class="auto"><span>始める日</span><input type="date" id="autoStart" value="' + esc(((j.stg || {}).hatsuri || {}).plan || period(j).from || "") + '"><button type="button" id="autoGo">日にちを自動で並べる</button><div class="sub" style="font-size:.78rem;width:100%">標準の日数で土日・祝日・年末年始を飛ばして入れます。打設の後は養生で' + CURE + '日（冬は' + CURE_COLD + '日）あけます。入れた後に手で直せます。</div></div>' : "";
+        var tc = x.k === "todoke" ? todoChk(j) : null;
+        var meta = (x.done && !x.auto && x.d ? '<span>済 ' + md(x.d) + " " + esc(x.by) + '</span>' : "");
+        if(!x.done && !x.auto){
+          meta += (x.cal && x.g === "w" ? "" : '<span>' + (x.k === "todoke" ? "出す日" : "予定") + '</span>') + '<input type="date" data-sp="' + x.k + '" value="' + esc(x.plan) + '">';
+          if(x.cal && x.g === "w") meta += '<span>〜</span><input type="date" data-sto="' + x.k + '" value="' + esc(x.to) + '" aria-label="まで（何日かかかるとき）">';
+        }
+        var skb = '<button type="button" class="sk" data-sk="' + x.k + '">' + (x.skip ? "やる" : "なし") + '</button>';
+        var gx = (j.stg || {})[x.k] || {}, extra = "";
+        if(x.g === "q" && !x.skip){
+          var tn = gx.tel !== "1" && !x.done && x.plan && addDays(x.plan, -7) <= today();
+          extra += '<div class="tel"><label><input type="checkbox" data-tel="' + x.k + '"' + (gx.tel === "1" ? " checked" : "") + '> 立会いの日にちを連絡した' + (gx.tel === "1" && gx.telD ? '<span class="sub" style="display:inline;font-weight:400"> ' + md(gx.telD) + " " + esc(gx.telBy || "") + '</span>' : "") + '</label>' +
+            '<input data-telw="' + x.k + '" value="' + esc(gx.who) + '" placeholder="相手（例：室蘭消防 予防課 ○○さん）">' + (tn ? '<div class="late" style="font-size:.82rem">検査まで1週間を切りました。まだ連絡していません</div>' : "") + '</div>';
+        }
+        if(COLD.indexOf(x.k) >= 0 && !x.skip && !x.done && isCold(x.plan)) extra += '<div class="cold"><b>❄ 寒中コンクリート</b><ul>' + COLD_TIPS.map(function(t){ return '<li>' + t + '</li>'; }).join("") + '</ul></div>';
+        var tline = tc ? '<div class="' + (tc.ng && !tc.done ? "late" : "sub") + '" style="font-size:.82rem">工事の最低2週間前：' + md(tc.lim) + 'までに出す' + (tc.ng && !tc.done ? "　間に合っていません" : "") + '</div>' : (x.k === "todoke" && !x.skip && !x.done ? '<div class="sub" style="font-size:.82rem">工事の最低2週間前までに出す（工事の日にちを入れると期限が出ます）</div>' : "");
+        return hd + '<div class="tli ' + cls + (x.g === "w" || x.g === "q" ? " w" : "") + '"><button type="button" class="dot" data-sg="' + x.k + '"' + (x.auto ? " disabled" : "") + ' aria-label="' + x.n + 'を済みにする">' + (x.done ? "✓" : x.i + 1) + '</button><div class="bd"><div class="nm">' + x.n + (x.g === "q" ? ' <span class="tag t0">検査</span>' : "") + (x.auto ? ' <span class="sub" style="display:inline">（部材の状態から自動）</span>' : "") + (x.k === "juchu" && live(j.parts).length ? ' <span class="sub" style="display:inline">部材 発注済 ' + live(j.parts).filter(function(p){ return pstate(p) >= 1; }).length + "/" + live(j.parts).length + '</span>' : "") + skb + '</div>' + tline +
+          (meta ? '<div class="meta">' + meta + '</div>' : "") + extra + '</div></div>';
+      }).join(""); })() + '</div>' +
+
+      '<h2>作業指示</h2><textarea data-f="memo" placeholder="何をどうするか、注意すること、持っていく物、お客さんとの約束 など">' + esc(j.memo) + '</textarea>' +
+      '<h2>日報 <small>その日に誰が何をしたか</small></h2><div class="box"><div class="g2" style="grid-template-columns:auto 1fr;align-items:center"><input type="date" id="nipD" value="' + today() + '" style="width:140px"><span class="sub">' + esc(me() || "（名前はメニューの設定で）") + '</span></div><textarea id="nipT" placeholder="例：ハツリ完了。ガラ2t搬出。明日掘削、ユンボ8時着" style="margin-top:6px;min-height:70px"></textarea><div class="row" style="margin-top:6px"><button type="button" class="main right" id="nipAdd">日報を残す</button></div></div>' +
+      live(j.nippo).sort(function(a, b){ return (b.d + b.at) < (a.d + a.at) ? -1 : 1; }).map(function(n){ return '<div class="nip box" style="margin-bottom:6px"><div class="h"><b style="color:var(--ink)">' + md(n.d) + '</b>' + esc(n.by) + '<button type="button" class="x right" data-nx="' + n.id + '" aria-label="消す">×</button></div><div class="t">' + esc(n.t) + '</div></div>'; }).join("") +
+
+      '<h2>手順 <small>終わったらチェック</small></h2><div class="box" id="steps">' +
+      live(j.steps).sort(function(a, b){ return (+a.o || 0) - (+b.o || 0); }).map(function(x){
+        return '<div class="step' + (x.done === "1" ? " done" : "") + '"><input type="checkbox" data-sd="' + x.id + '"' + (x.done === "1" ? " checked" : "") + ' aria-label="済み"><input type="text" data-st="' + x.id + '" value="' + esc(x.t) + '"><button type="button" class="x" data-sx="' + x.id + '" aria-label="消す">×</button></div>';
+      }).join("") + '<div class="step"><input type="text" id="newStep" placeholder="＋ 手順を足す（入力して Enter）"></div></div>' +
+
+      '<h2>図面・写真 <small>押すと大きく見られます</small></h2>' +
+      '<div class="row" style="margin-bottom:8px"><button type="button" id="shot">📷 撮る</button><button type="button" id="pick">🖼 選ぶ</button></div>' +
+      '<div class="pics" id="pics">' + live(j.pics).sort(function(a, b){ return (a.at || "") < (b.at || "") ? -1 : 1; }).map(function(p){
+        return '<div class="pic"><div class="im" data-view="' + p.id + '" id="im-' + p.id + '">読みこみ中…</div><input data-pc="' + p.id + '" value="' + esc(p.cap) + '" placeholder="説明（例：配管図）"></div>';
+      }).join("") + '</div>' +
+
+      '<h2>部材 <small>計量器・プロテクターなど</small></h2><div id="parts">' +
+      live(j.parts).sort(function(a, b){ return (a.at0 || "") < (b.at0 || "") ? -1 : 1; }).map(partHtml).join("") + '</div>' +
+      '<button type="button" id="addPart">＋ 部材を足す</button>' +
+
+      '<div class="row" style="margin-top:28px"><span class="sub">' + (j.by0 ? "作った人：" + esc(j.by0) : "") + '</span><button type="button" class="right" id="delJob" style="color:var(--ng)">この工事を消す</button></div>';
+    app.innerHTML = h;
+    fillDl(document.getElementById("sitelist"));
+    live(j.pics).forEach(function(p){ loadPic(p); });
+  }
+  function partHtml(p){
+    var n = pstate(p);
+    return '<div class="box part p' + n + '" data-part="' + p.id + '">' +
+      '<div class="row" style="margin-bottom:6px"><select data-pf="kind" style="width:auto;flex:none">' + KINDS.map(function(k){ return '<option' + (p.kind === k ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select><button type="button" class="x right" data-px="' + p.id + '" aria-label="この部材を消す">×</button></div>' +
+      '<div class="field"><span>品名・型式</span><input data-pf="name" value="' + esc(p.name) + '" placeholder="例：タツノ サニー 1基2油種"></div><div class="g3"><div class="field"><span>発注先</span><input data-pf="vendor" value="' + esc(p.vendor) + '"></div><div class="field"><span>数</span><input data-pf="qty" inputmode="numeric" value="' + esc(p.qty) + '"></div></div>' +
+      '<div class="field"><span>寸法</span><input data-pf="size" value="' + esc(p.size) + '" placeholder="例：幅600×奥行450×高さ1500　口径25A　アンカー間隔400"></div>' +
+      '<div class="flow">' + PST.map(function(t, i){ var d = p["d" + i]; return '<button type="button" class="f' + i + '" data-ps="' + i + '" aria-pressed="' + (n === i) + '">' + t + (d ? '<small>' + md(d) + (p["b" + i] ? " " + esc(p["b" + i]) : "") + '</small>' : "") + '</button>'; }).join("") + '</div>' +
+      '<div class="g2"><div class="field"><span>納期</span><input type="date" data-pf="due" value="' + esc(p.due) + '"></div><div class="field"><span>メモ</span><input data-pf="memo" value="' + esc(p.memo) + '" placeholder="置き場所・注意など"></div></div></div>';
+  }
+
+  // ---- 写真：縮めて非公開リポジトリへ。見るときは読みこんで端末にも残す ----
+  var urls = {};
+  async function shrink(file){
+    var img = await createImageBitmap(file).catch(function(){ return null; });
+    if(!img){ img = await new Promise(function(res, rej){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = rej; i.src = URL.createObjectURL(file); }); }
+    var W = img.width, H = img.height, m = 1600, k = Math.min(1, m / Math.max(W, H));
+    var c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(function(res){ c.toBlob(res, "image/jpeg", 0.8); });
+  }
+  function b64(blob){ return new Promise(function(res){ var r = new FileReader(); r.onload = function(){ res(String(r.result).split(",")[1]); }; r.readAsDataURL(blob); }); }
+  async function cacheGet(path){ try{ var c = await caches.open("koji-pics"); var r = await c.match("/koji-pics/" + path); return r ? await r.blob() : null; }catch(e){ return null; } }
+  async function cachePut(path, blob){ try{ var c = await caches.open("koji-pics"); await c.put("/koji-pics/" + path, new Response(blob)); }catch(e){} }
+  async function loadPic(p){
+    var el = document.getElementById("im-" + p.id); if(!el) return;
+    if(urls[p.path]){ el.innerHTML = '<img src="' + urls[p.path] + '" alt="">'; return; }
+    var b = await cacheGet(p.path);
+    if(!b && hasTok()){
+      try{ var r = await ANM_SHARE.gh("/contents/" + p.path.split("/").map(encodeURIComponent).join("/"));
+        var bin = atob((r.content || "").replace(/\n/g, "")), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        b = new Blob([u], {type:"image/jpeg"}); cachePut(p.path, b);
+      }catch(e){ el.textContent = "読みこめません"; return; }
+    }
+    if(!b){ el.textContent = hasTok() ? "読みこめません" : "トークンがないので見られません"; return; }
+    urls[p.path] = URL.createObjectURL(b);
+    el = document.getElementById("im-" + p.id); if(el) el.innerHTML = '<img src="' + urls[p.path] + '" alt="">';
+  }
+  async function addPics(files){
+    if(!hasTok()){ alert("写真の共有にはトークンが要ります。"); return; }
+    var j = job(cur); j.pics = j.pics || {};
+    for(var f of files){
+      var id = uid(), path = "koji/" + cur + "/" + id + ".jpg";
+      var tmp = document.createElement("div"); tmp.className = "pic"; tmp.innerHTML = '<div class="im">送っています…</div>'; document.getElementById("pics").appendChild(tmp);
+      try{
+        var blob = await shrink(f);
+        await ANM_SHARE.gh("/contents/" + path, {method:"PUT", body:{message:"工事の写真：" + (j.name || cur), content: await b64(blob)}});
+        await cachePut(path, blob); urls[path] = URL.createObjectURL(blob);
+        j.pics[id] = {path:path, cap:"", at:new Date().toISOString(), by:me()};
+        save();
+      }catch(e){
+        tmp.querySelector(".im").textContent = "送れませんでした" + (e.code === 403 || e.code === 404 ? "（トークンにファイルを書く権限がない）" : "（電波）");
+        await new Promise(function(r){ setTimeout(r, 2500); });
+      }
+    }
+    drawJob();
+  }
+
+  // ---- A4 の作業指示書（印刷・PDF） ----
+  function printJob(j){
+    var x = siteOf(j), sg = stg(j).filter(function(t){ return !t.skip; });
+    var d = function(a, b){ return a ? md(a) + (b && b !== a ? "〜" + md(b) : "") : "未定"; };
+    var dan = (j.stg && j.stg.dan) || {};
+    var pipe = x ? [["注入", x.d_in], ["計量", x.d_meas], ["吸引", x.d_suc], ["戻り", x.d_ret], ["送油", x.d_feed], ["通気", x.d_vent]].filter(function(a){ return a[1]; }).map(function(a){ return a[0] + " " + a[1] + "A"; }).join("　") : "";
+    var h = '<h1>作業指示書　' + esc(j.name || "") + '</h1>' +
+      '<div class="pm"><b>現場</b><span>' + esc(j.site || "") + '</span><b>担当</b><span>' + esc(crewOf(j).join("・") || "未定") + '</span>' +
+      '<b>住所</b><span>' + esc(x ? x.addr : "") + '</span><b>印刷</b><span>' + md(today()) + (me() ? " " + esc(me()) : "") + '</span>' +
+      '<b>積込み</b><span>' + d(dan.plan) + (todoChk(j) ? '　<small>消防の届出 ' + md(todoChk(j).lim) + 'まで</small>' : '') + '</span><b>工事日</b><span>' + d(period(j).from, period(j).to) + '</span></div>' +
+      (x && ((x.tanks || []).length || pipe) ? '<div style="margin-top:1.5mm;font-size:9.5pt">' + ((x.tanks || []).length ? "タンク：" + x.tanks.map(function(t){ return "No." + esc(t.no) + " " + esc(t.oil) + " " + esc(t.kl) + "KL"; }).join("、") + "　" : "") + (pipe ? "配管：" + esc(pipe) : "") + '</div>' : "") +
+      '<h2>工程</h2><table><tr><th>工程</th><th>予定</th><th>済</th><th>検査の連絡</th></tr>' + sg.map(function(t){ var gx = (j.stg || {})[t.k] || {}; return '<tr><td>' + t.n + '</td><td>' + (t.plan ? d(t.plan, t.to) : "") + '</td><td>' + (t.done ? "✓ " + (t.d ? md(t.d) : "") : "□") + '</td><td>' + (t.g === "q" ? (gx.tel === "1" ? "連絡済 " + (gx.telD ? md(gx.telD) : "") : "□ まだ") + (gx.who ? "　" + esc(gx.who) : "") : "") + '</td></tr>'; }).join("") + '</table>' +
+      (coldOf(j).length ? '<h2>❄ 寒中コンクリート（' + coldOf(j).map(function(x){ return x.n + " " + md(x.plan); }).join("、") + '）</h2>' + COLD_TIPS.map(function(t){ return '<div class="ck"><i>☐</i><span>' + t + '</span></div>'; }).join("") : "") +
+      '<h2>作業指示</h2><div class="memo">' + esc(j.memo || "") + '</div>';
+    var ss = live(j.steps).sort(function(a, b){ return (+a.o || 0) - (+b.o || 0); });
+    if(ss.length) h += '<h2>手順</h2>' + ss.map(function(t, i){ return '<div class="ck"><i>' + (t.done === "1" ? "☑" : "☐") + '</i><span>' + (i + 1) + ". " + esc(t.t) + '</span></div>'; }).join("");
+    var nps = live(j.nippo).sort(function(a, b){ return (a.d + a.at) < (b.d + b.at) ? -1 : 1; });
+    if(nps.length) h += '<h2>日報</h2><table><tr><th>日</th><th>人</th><th>内容</th></tr>' + nps.map(function(n){ return '<tr><td>' + md(n.d) + '</td><td>' + esc(n.by) + '</td><td style="white-space:pre-wrap">' + esc(n.t) + '</td></tr>'; }).join("") + '</table>';
+    var ps = live(j.parts);
+    if(ps.length) h += '<h2 class="nb">部材</h2><table class="nb"><tr><th>種類</th><th>品名・型式</th><th>数</th><th>寸法</th><th>状態</th><th>メモ</th></tr>' + ps.map(function(p){ return '<tr><td>' + esc(p.kind) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.qty) + '</td><td>' + esc(p.size) + '</td><td>' + PST[pstate(p)] + (pstate(p) === 1 && p.due ? "<br>納期 " + md(p.due) : "") + '</td><td>' + esc(p.memo) + '</td></tr>'; }).join("") + '</table>';
+    if(x && x.map) h += '<div class="nb"><h2>現場図</h2><div class="map"><img src="./' + esc(x.map) + '" alt=""></div></div>';
+    var pics = live(j.pics).filter(function(p){ return urls[p.path]; });
+    if(pics.length) h += '<h2>図面・写真</h2><div class="ph">' + pics.map(function(p){ return '<figure><img src="' + urls[p.path] + '" alt=""><figcaption>' + esc(p.cap) + '</figcaption></figure>'; }).join("") + '</div>';
+    var miss = live(j.pics).length - pics.length;
+    if(miss) h += '<p style="font-size:9pt">※ 読みこめていない写真が' + miss + '枚あります</p>';
+    var el = document.getElementById("print"); el.innerHTML = h;
+    var ims = Array.from(el.querySelectorAll("img"));
+    Promise.all(ims.map(function(im){ return im.complete ? 0 : new Promise(function(r){ im.onload = im.onerror = r; }); })).then(function(){ setTimeout(function(){ window.print(); }, 100); });
+  }
+
+  // ---- 操作 ----
+  app.addEventListener("click", function(e){
+    var b = e.target.closest("button,a,[data-open]"); if(!b) return;
+    if(b.dataset.tab){ tab = b.dataset.tab; gHi = ""; return drawList(); }
+    if(b.dataset.gm){ var n = +b.dataset.gm; if(!n) gStart = null; else { var d0 = new Date(gStart + "T00:00:00"); d0.setDate(d0.getDate() + n); gStart = ymd(d0); } return drawList(); }
+    if(b.dataset.gv){ gMode = b.dataset.gv; return drawList(); }
+    if(b.dataset.jf){ jf = b.dataset.jf; return drawList(); }
+    if(b.dataset.open){ location.hash = "j=" + b.dataset.open; return; }
+    if(b.id === "add"){
+      var id = uid(); st.jobs[id] = {name:"", state:"0", crew:"", by0:me(), at0:new Date().toISOString(), steps:{}, parts:{}, pics:{}}; keep(id);
+      location.hash = "j=" + id; return;
+    }
+    if(b.id === "toList"){ e.preventDefault(); location.hash = ""; return; }
+    var j = cur && job(cur); if(!j) return;
+    if(b.dataset.crew){ var cs = crewOf(j), c = b.dataset.crew, k = cs.indexOf(c); if(k >= 0) cs.splice(k, 1); else cs.push(c);
+      j.crew = CREWS.filter(function(x){ return cs.indexOf(x) >= 0; }).join("・"); save(); return drawJob(); }
+    if(b.dataset.js){ j.state = b.dataset.js; save(); return drawJob(); }
+    if(b.id === "siteMap"){ var sx = siteOf(j); if(sx && sx.map){ document.getElementById("vimg").src = "./" + sx.map; document.getElementById("vcap").textContent = nm(sx); var vw0 = document.getElementById("viewer"); vw0.dataset.id = ""; document.getElementById("vdel").hidden = true; vw0.classList.add("on"); } return; }
+    if(b.id === "toGantt"){ var dj = days(j), dk = Object.keys(dj).filter(function(k){ return dj[k].some(function(x){ return !x.done; }); }).sort(); if(!dk.length) dk = Object.keys(dj).sort(); tab = "gantt"; gMode = "job"; gHi = cur; gStart = ymd(monday(dk.length ? new Date(dk[0] + "T00:00:00") : new Date())); location.hash = ""; return; }
+    if(b.id === "autoGo"){
+      var sd = document.getElementById("autoStart").value; if(!sd){ alert("始める日を入れてください"); return; }
+      var has = stg(j).some(function(x){ return (x.g === "w" || x.g === "q") && !x.skip && !x.done && x.plan; });
+      if(has && !confirm("入っている工事の日にちを並べ直します。いいですか？（済みの工程はそのまま）")) return;
+      autoPlan(j, sd); save(); return drawJob();
+    }
+    if(b.id === "nipAdd"){
+      var nt = document.getElementById("nipT"), nd = document.getElementById("nipD");
+      if(!nt.value.trim()) return; j.nippo = j.nippo || {};
+      j.nippo[uid()] = {d:nd.value || today(), by:me(), t:nt.value.trim(), at:new Date().toISOString()}; save(); return drawJob();
+    }
+    if(b.dataset.nx){ if(confirm("この日報を消しますか？")){ j.nippo[b.dataset.nx].del = "1"; save(); drawJob(); } return; }
+    if(b.id === "doPrint"){ return printJob(j); }
+    if(b.dataset.sg){ j.stg = j.stg || {}; var g = j.stg[b.dataset.sg] = j.stg[b.dataset.sg] || {}; var on = g.done !== "1"; g.done = on ? "1" : ""; g.d = on ? today() : ""; g.by = on ? me() : "";
+      var pg2 = prog(j), ki = STG.map(function(t){ return t.k; }).indexOf(b.dataset.sg); if(!pg2.next) j.state = "2"; else if(on && j.state === "0" && (STG[ki].g === "w" || STG[ki].g === "q")) j.state = "1"; save(); return drawJob(); }
+    if(b.dataset.sk){ j.stg = j.stg || {}; var g2 = j.stg[b.dataset.sk] = j.stg[b.dataset.sk] || {}; g2.skip = g2.skip === "1" ? "" : "1"; save(); return drawJob(); }
+    if(b.dataset.sx){ j.steps[b.dataset.sx].del = "1"; save(); return drawJob(); }
+    if(b.id === "addPart"){ var pid = uid(); (j.parts = j.parts || {})[pid] = {kind:"計量器", state:"0", at0:new Date().toISOString()}; save(); drawJob();
+      var el = document.querySelector('[data-part="' + pid + '"] [data-pf="name"]'); if(el){ el.focus(); el.scrollIntoView({block:"center"}); } return; }
+    if(b.dataset.px){ if(confirm("この部材を消しますか？")){ j.parts[b.dataset.px].del = "1"; save(); drawJob(); } return; }
+    if(b.dataset.ps){ var pp = j.parts[b.closest("[data-part]").dataset.part], n = +b.dataset.ps; pp.state = String(n);
+      for(var i = 1; i <= n; i++){ if(!pp["d" + i]){ pp["d" + i] = today(); pp["b" + i] = me(); } }
+      save(); return drawJob(); }
+    if(b.dataset.view){ return; }
+    if(b.id === "shot") return document.getElementById("file").click();
+    if(b.id === "pick") return document.getElementById("file2").click();
+    if(b.id === "delJob"){ if(confirm("「" + (j.name || "この工事") + "」を消しますか？（みんなの画面から消えます）")){ j.del = "1"; save(); location.hash = ""; } return; }
+  });
+  app.addEventListener("click", function(e){
+    var v = e.target.closest("[data-view]"); if(!v) return;
+    var p = job(cur).pics[v.dataset.view]; if(!urls[p.path]) return; document.getElementById("vdel").hidden = false;
+    document.getElementById("vimg").src = urls[p.path]; document.getElementById("vcap").textContent = p.cap || "";
+    var vw = document.getElementById("viewer"); vw.dataset.id = v.dataset.view; vw.classList.add("on");
+  });
+  document.getElementById("vclose").onclick = function(){ document.getElementById("viewer").classList.remove("on"); };
+  document.getElementById("vdel").onclick = function(){
+    var vw = document.getElementById("viewer"); if(!confirm("この写真を消しますか？")) return;
+    job(cur).pics[vw.dataset.id].del = "1"; save(); vw.classList.remove("on"); drawJob();
+  };
+  app.addEventListener("input", function(e){
+    var t = e.target, j = cur && job(cur); if(!j) return;
+    if(t.dataset.f){ j[t.dataset.f] = t.value; save(); return; }
+    if(t.dataset.telw){ j.stg = j.stg || {}; (j.stg[t.dataset.telw] = j.stg[t.dataset.telw] || {}).who = t.value; save(); return; }
+    if(t.dataset.sto){ j.stg = j.stg || {}; (j.stg[t.dataset.sto] = j.stg[t.dataset.sto] || {}).to = t.value; save(); return; }
+    if(t.dataset.sp){ j.stg = j.stg || {}; (j.stg[t.dataset.sp] = j.stg[t.dataset.sp] || {}).plan = t.value; save(); return; }
+    if(t.dataset.st){ j.steps[t.dataset.st].t = t.value; save(); return; }
+    if(t.dataset.pc){ j.pics[t.dataset.pc].cap = t.value; save(); return; }
+    if(t.dataset.pf && t.tagName !== "SELECT"){ j.parts[t.closest("[data-part]").dataset.part][t.dataset.pf] = t.value; save(); return; }
+  });
+  app.addEventListener("change", function(e){
+    var t = e.target, j = cur && job(cur); if(!j) return;
+    if(t.dataset.tel){ j.stg = j.stg || {}; var gt = j.stg[t.dataset.tel] = j.stg[t.dataset.tel] || {}; gt.tel = t.checked ? "1" : ""; gt.telD = t.checked ? today() : ""; gt.telBy = t.checked ? me() : ""; save(); return drawJob(); }
+    if(t.dataset.sd){ j.steps[t.dataset.sd].done = t.checked ? "1" : ""; j.steps[t.dataset.sd].by = t.checked ? me() : ""; save(); t.closest(".step").classList.toggle("done", t.checked); return; }
+    if(t.dataset.pf && t.tagName === "SELECT"){ j.parts[t.closest("[data-part]").dataset.part].kind = t.value; save(); return; }
+  });
+  app.addEventListener("keydown", function(e){
+    if(e.target.id !== "newStep" || e.key !== "Enter" || e.isComposing) return;
+    var v = e.target.value.trim(); if(!v) return;
+    var j = job(cur); j.steps = j.steps || {}; var n = live(j.steps).length;
+    j.steps[uid()] = {t:v, done:"", o:String(n + 1)}; save(); drawJob();
+    var ns = document.getElementById("newStep"); if(ns) ns.focus();
+  });
+  ["file", "file2"].forEach(function(id){ document.getElementById(id).onchange = function(){ var fs = Array.from(this.files || []); this.value = ""; if(fs.length) addPics(fs); }; });
+
+  function route(){
+    var m = location.hash.match(/j=([\w]+)/);
+    cur = m && st.jobs[m[1]] ? m[1] : null;
+    if(cur){ hook(cur); drawJob(); } else drawList();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+  pullAll();
+})();
+</script>
+</body>
+</html>
