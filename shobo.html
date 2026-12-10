@@ -4,31 +4,399 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Noto+Serif+JP:wght@400&family=Noto+Sans+JP:wght@400;700&display=swap">
 <meta name="theme-color" content="#1C2326">
 <link rel="icon" href="icon-192.png" type="image/png">
 <title>消防申請</title>
 <style>
-:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;color-scheme:dark}}
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--soft:#DDE1DF;--acc:#1F4E8C;--ok:#1F7A4D;--warn:#B4560E;--warnbg:#FFF1DE;--ng:#B42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--soft:#2A3236;--acc:#8DB4EA;--warn:#F2B66D;--warnbg:#3A2A14;--ng:#F59A90;color-scheme:dark}}
 *{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:18px;line-height:1.6}
-.wrap{max-width:640px;margin:0 auto;padding:12px 16px 40px}
-a.back{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none;font-size:1rem}
-h1{font-size:1.4rem;margin:8px 0 16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
-.card p{margin:0}
-.card p + p{margin-top:8px;color:var(--muted);font-size:.9rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:17px;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding:12px 16px 110px}
+a.back{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none}
+h1{font-size:1.4rem;margin:8px 0 4px}
+h2{font-size:1.1rem;margin:4px 0 10px}
+.lead{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+button{font:inherit;font-size:.95rem;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+@media (prefers-color-scheme: dark){.main{color:#10161C}}
+.steps{display:flex;gap:4px;margin:10px 0 14px}
+.steps i{flex:1;height:8px;border-radius:4px;background:var(--soft)}
+.steps i.d{background:var(--ok)}.steps i.n{background:var(--acc)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field>span{font-size:.85rem;font-weight:700;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--surface);color:var(--ink);width:100%;min-height:46px}
+textarea{min-height:70px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border-radius:999px;min-height:40px;font-size:.9rem}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hz{display:grid;grid-template-columns:1.3fr .9fr 1fr 32px;gap:5px;margin-bottom:6px;align-items:center}
+.hz input,.hz select{min-height:42px;padding:6px 6px;font-size:15px}
+.x{min-height:36px;padding:0;border:0;background:transparent;color:var(--muted);font-size:1.2rem}
+.sub{font-size:.85rem;color:var(--muted)}
+.note{font-size:.88rem;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:8px 12px;margin:6px 0 10px}
+.ng{color:var(--ng);font-weight:700}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;z-index:10}
+.nav button{flex:1;max-width:320px;min-height:52px;font-size:1.05rem}
+.day{display:grid;grid-template-columns:92px 1fr;gap:6px;align-items:start;border-top:1px solid var(--soft);padding:6px 0}
+.day:first-child{border-top:0}
+.day b{font-size:.9rem;padding-top:8px}
+.day input{min-height:38px;padding:5px 8px;font-size:15px;margin-bottom:3px}
+.att{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.att img{max-width:100%;max-height:160px;border:1px solid var(--line);border-radius:6px}
+.sum{font-size:.92rem}
+.sum div{padding:3px 0;border-bottom:1px dotted var(--soft)}
+#out{display:none}
+/* ---- 印刷：A4 ---- */
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;background:#fff;color:#000;page-break-after:always;break-after:page}
+.pg:last-child{page-break-after:auto;break-after:auto}
+.min{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+.got{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+.pg .a{position:absolute;white-space:nowrap;line-height:1}
+.pg img.full{position:absolute;left:8mm;top:8mm;width:194mm;height:281mm;object-fit:contain}
+.pg img.rot{position:absolute;left:8mm;top:8mm;width:281mm;height:194mm;object-fit:contain;transform-origin:0 0;transform:translateX(194mm) rotate(90deg)}
+.land{position:absolute;left:0;top:0;width:297mm;height:210mm;transform-origin:0 0;transform:translateX(210mm) rotate(90deg)}
+.kt{position:absolute;left:40.7mm;top:21.2mm;width:217mm;border-collapse:collapse;font-size:7.4pt;table-layout:fixed}
+.kt td{border:.6px solid #777;height:5.15mm;text-align:center;padding:0;line-height:1}
+.kt .wd td{border-bottom:1px solid #000}.kt .sat{background:#DCE3F2}.kt .sun{background:#F4B183}
+.kt .sp td{border-left:0;border-right:0}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .wrap,.nav,.anm-back,body>*:not(#out){display:none!important}
+  #out{display:block!important}
+  .pg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <a class="back" href="./index.html">← メニューに戻る</a>
-  <h1>消防申請</h1>
-  <div class="card"><p>準備中です。</p><p>危険物の変更許可・軽微な変更の届出などの書類づくりと、出した日・許可が下りた日の記録を入れる予定です。工事の期限（2週間前）は「工事の一覧」の工程で見られます。</p></div>
-</div>
+<div class="wrap" id="app"></div>
+<div class="nav" id="nav"><button type="button" id="prev">← 戻る</button><button type="button" class="main" id="next">次へ →</button></div>
+<div id="out"></div>
+<script src="./share.js"></script>
 <script src="./back.js"></script>
+<script>
+(function(){
+  // ===== 設定 =====
+  var CO = {name:"全日計株式会社", addr:"北広島市希望ヶ丘2丁目2番地3", president:"代表取締役　渡邊 隆臣", ext:"10型×2本"};
+  var OIL = {   // 台帳の油種 → 届出の書き方と指定数量
+    H:["第一石油類","ガソリン",200], R:["第一石油類","ガソリン",200], "ハイオク":["第一石油類","ガソリン",200], "レギュラー":["第一石油類","ガソリン",200], "ﾊｲｵｸ":["第一石油類","ガソリン",200], "ﾚｷﾞｭﾗｰ":["第一石油類","ガソリン",200],
+    D:["第二石油類","軽油",1000], "軽油":["第二石油類","軽油",1000], K:["第二石油類","灯油",1000], "灯油":["第二石油類","灯油",1000],
+    AFO:["第三石油類","重油",2000], "A重油":["第三石油類","重油",2000], "Ａ重油":["第三石油類","重油",2000], "重油":["第三石油類","重油",2000],
+    W:["第三石油類","廃油",2000], "廃油":["第三石油類","廃油",2000]};
+  var RUI = {"第一石油類":200, "第二石油類":1000, "第三石油類":2000, "第四石油類":6000};
+  var KEIT = ["ハイオク", "レギュラー", "軽油", "灯油"], KAN = ["吸引管", "注油管", "送油管"];
+  var STEPS = ["現場", "お客さん・許可", "危険物", "工事と日程", "人と連絡先", "添付", "確認・完成"];
+
+  // ===== 共有（お客さんごとの覚え・人の名簿）は非公開の保管場所へ =====
+  var KEY = "shobo";
+  var st = {}; try{ st = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){}
+  st.sites = st.sites || {}; st.conf = st.conf || {};
+  function saveSt(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} if(window.ANM_SHARE) ANM_SHARE.changed(KEY); }
+  if(window.ANM_SHARE) ANM_SHARE.use(KEY, {name:"消防申請の覚え", get:function(){ return st; }, set:function(v){ st = v; st.sites = st.sites || {}; st.conf = st.conf || {}; try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }});
+
+  // ===== 今の申請（この端末の下書き） =====
+  var f; try{ f = JSON.parse(localStorage.getItem("shobo-draft")); }catch(e){}
+  if(!f) f = blank();
+  function blank(){ var t = today(); return {step:0, todoke:t, atesaki:"", site:{name:"", addr:"", use:"給油取扱所", betsu:"取扱所", kubun:"給油取扱所"}, owner:{addr:"", company:"", rep:"", tel:""},
+    permit:{date:"", no:""}, hz:[], bai:"", keit:"ハイオク", kan:"吸引管", nkei:1, work:"", reason:"老朽化のため", start:"", ndase:2, days:{}, fuku:[], tantou:{name:"", tel:"", mobile:""}, hosp:{name:"", tel:""}, att:{annai:[], haichi:[]}}; }
+  function keep(){ try{ localStorage.setItem("shobo-draft", JSON.stringify(f)); }catch(e){} }
+
+  var app = document.getElementById("app");
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  function today(){ var d = new Date(); return ymd(d); }
+  function ymd(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  function addD(s, n){ var d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return ymd(d); }
+  function wa(s, sp){ if(!s) return "　　年　　月　　日"; var d = new Date(s + "T00:00:00"), y = d.getFullYear(), m = d.getMonth()+1, dd = d.getDate();
+    var g = (s >= "2019-05-01") ? ["令和", y - 2018] : ["平成", y - 1988]; return g[0] + " " + g[1] + " 年 " + m + " 月 " + dd + " 日"; }
+  var WD = "日月火水木金土";
+  function md(s){ var d = new Date(s + "T00:00:00"); return (d.getMonth()+1) + "/" + d.getDate() + "（" + WD[d.getDay()] + "）"; }
+  function nk(t){ return String(t || "").replace(/[\s　]+/g, "").replace(/株式会社|㈱|\(株\)|（株）/g, ""); }
+
+  // ===== 台帳 =====
+  var SITES = [], BYNAME = {};
+  fetch("./sites.json").then(function(r){ return r.json(); }).then(function(d){
+    SITES = d; d.forEach(function(s){ var n = ((s.site || "") + " " + (s.fac || "")).replace(/\s+/g, " ").trim(); if(n && !BYNAME[n]) BYNAME[n] = s; });
+    var dl = document.getElementById("dl"); if(dl) fillDl(dl);
+  }).catch(function(){});
+  function fillDl(dl){ dl.innerHTML = Object.keys(BYNAME).map(function(n){ return '<option value="' + esc(n) + '">'; }).join(""); }
+
+  function pickSite(name){
+    var s = BYNAME[name]; f.siteRaw = name;
+    var mem = st.sites[nk(name)];
+    if(mem){ // 前に出したことがある現場：覚えを入れる
+      ["atesaki","owner","permit","hz","bai","hosp","site"].forEach(function(k){ if(mem[k]) f[k] = JSON.parse(JSON.stringify(mem[k])); });
+      f.memo = "前に出した内容を入れました（" + (mem.last || "") + "）。変わっていないか確かめてください。";
+    } else if(s){
+      f.site.name = (s.site || "") + (s.fac ? "　" + s.fac : ""); f.site.addr = s.addr || f.site.addr;
+      var city = (s.addr || "").match(/^(?:北海道)?(.+?市)/); if(city && !f.atesaki) f.atesaki = city[1] + "長";
+      f.hz = hzFromTanks(s.tanks || []); f.bai = calcBai(f.hz);
+      f.memo = "台帳から入れました。危険物の数量は許可書と合わせてください。";
+    } else { f.site.name = name; f.memo = ""; }
+  }
+  function hzFromTanks(ts){
+    var sum = {}, order = [];
+    ts.forEach(function(t){ var o = OIL[String(t.oil || "").trim()]; if(!o) return; var k = o[0] + "|" + o[1]; if(!sum[k]){ sum[k] = 0; order.push(k); } sum[k] += Math.round((parseFloat(t.kl) || 0) * 1000); });
+    var rank = {"第一石油類":1,"第二石油類":2,"第三石油類":3,"第四石油類":4};
+    return order.sort(function(a, b){ return rank[a.split("|")[0]] - rank[b.split("|")[0]]; }).map(function(k){ var p = k.split("|"); return {rui:p[0], hin:p[1], l:sum[k]}; });
+  }
+  function calcBai(hz){ var b = 0; hz.forEach(function(h){ b += (+h.l || 0) / (RUI[h.rui] || 1000); }); return b ? (Math.floor(b * 10) / 10).toFixed(1) : ""; }
+
+  function autoDays(){
+    if(!f.start) return; var d = {}, s = f.start, n = Math.max(1, +f.ndase || 1), k = f.kan || "吸引管";
+    d[s] = ["移動", "準備", k + "洗浄", "コンプレッサー搬入"];
+    for(var i = 1; i <= n; i++) d[addD(s, i)] = [k + "打設"];
+    var e = addD(s, n + 1); d[e] = [k + "復旧", "移動", "", "コンプレッサー搬入"]; d[addD(e, 1)] = ["予備日"];
+    f.days = d; f.end = e;
+  }
+  function workText(){ return "地下埋設配管" + (["","１","２","３","４","５"][+f.nkei] || f.nkei) + "系統(" + f.keit + f.kan + ")のパイプコーティング"; }
+
+  // ===== 画面 =====
+  function draw(){
+    var s = f.step, h = '<a class="back" href="./index.html">← メニューに戻る</a><h1>消防申請</h1><p class="lead">パイプコーティングの軽微な変更届出。順番に入れると、提出用の一式（届出書・委任状・案内図・配置図・工程表・遵守事項・緊急時連絡系統図・工法説明・Tコート資料）ができます。</p>' +
+      '<div class="steps">' + STEPS.map(function(t, i){ return '<i class="' + (i < s ? "d" : i === s ? "n" : "") + '" title="' + t + '"></i>'; }).join("") + '</div><h2>' + (s + 1) + "．" + STEPS[s] + '</h2>';
+    if(s === 0){
+      h += '<div class="box"><div class="field"><span>現場（台帳から選ぶか、名前を入れる）</span><input id="siteIn" list="dl" value="' + esc(f.siteRaw || "") + '" placeholder="例：釧路アポロ石油 副港給油所"><datalist id="dl"></datalist></div>' +
+        '<div class="g2"><div class="field"><span>届出日</span><input type="date" data-k="todoke" value="' + esc(f.todoke) + '"></div><div class="field"><span>届出先</span><input data-k="atesaki" value="' + esc(f.atesaki) + '" placeholder="例：釧路市長"></div></div>' +
+        (f.memo ? '<div class="note">' + esc(f.memo) + '</div>' : "") +
+        '<div class="field"><span>施設の名前（届出書・委任状に出る）</span><input data-k="site.name" value="' + esc(f.site.name) + '" placeholder="例：釧路アポロ石油株式会社　副港給油所"></div>' +
+        '<div class="field"><span>設置場所の住所</span><input data-k="site.addr" value="' + esc(f.site.addr) + '" placeholder="例：釧路市宝町2番33号"></div>' +
+        '<div class="g2"><div class="field"><span>製造所等の別</span><input data-k="site.betsu" value="' + esc(f.site.betsu) + '"></div><div class="field"><span>区分</span><input data-k="site.kubun" value="' + esc(f.site.kubun) + '"></div></div>' +
+        '<p class="sub">別と区分は両方書きます（「取扱所」が抜けると消防に直されます）。</p>' +
+        '<button type="button" id="reset" style="margin-top:4px">はじめからやり直す</button></div>';
+    } else if(s === 1){
+      h += '<div class="box"><b>届出者（お客さん）</b>' +
+        '<div class="field" style="margin-top:8px"><span>会社名</span><input data-k="owner.company" value="' + esc(f.owner.company) + '"></div>' +
+        '<div class="field"><span>代表者（役職から）</span><input data-k="owner.rep" value="' + esc(f.owner.rep) + '" placeholder="例：代表取締役　○○ ○○"></div>' +
+        '<div class="field"><span>会社の住所</span><input data-k="owner.addr" value="' + esc(f.owner.addr) + '"></div>' +
+        '<div class="field"><span>電話（緊急時連絡系統図に出る）</span><input data-k="owner.tel" inputmode="tel" value="' + esc(f.owner.tel) + '"></div></div>' +
+        '<div class="box"><b>許可（許可書のとおり）</b><div class="g2" style="margin-top:8px"><div class="field"><span>許可年月日</span><input data-k="permit.date" value="' + esc(f.permit.date) + '" placeholder="昭和 45 年 10 月 14 日"></div><div class="field"><span>番号</span><input data-k="permit.no" inputmode="numeric" value="' + esc(f.permit.no) + '" placeholder="130"></div></div></div>';
+    } else if(s === 2){
+      var cb = calcBai(f.hz);
+      h += '<div class="box"><div class="sub" style="margin-bottom:6px">第四類。許可書の数量と同じにしてください。</div>' +
+        f.hz.map(function(x, i){ return '<div class="hz"><select data-hz="' + i + '" data-f="rui">' + Object.keys(RUI).map(function(r){ return '<option' + (x.rui === r ? " selected" : "") + '>' + r + '</option>'; }).join("") + '</select><input data-hz="' + i + '" data-f="hin" value="' + esc(x.hin) + '" placeholder="品名"><input data-hz="' + i + '" data-f="l" inputmode="numeric" value="' + esc(x.l) + '" placeholder="L"><button type="button" class="x" data-hzx="' + i + '" aria-label="消す">×</button></div>'; }).join("") +
+        '<button type="button" id="hzAdd">＋ 行を足す</button>' +
+        '<div class="field" style="margin-top:12px"><span>指定数量の倍数（許可書の数字）</span><input data-k="bai" inputmode="decimal" value="' + esc(f.bai) + '"></div>' +
+        '<div class="sub">計算すると <b>' + (cb || "―") + '倍</b>' + (f.bai && cb && Math.abs(+f.bai - +cb) >= 0.15 ? ' <span class="ng">　許可書の倍数と合いません。数量の写し間違いがないか見てください</span>' : (f.bai && cb ? "　合っています" : "")) + '</div></div>';
+    } else if(s === 3){
+      h += '<div class="box"><div class="field"><span>コーティングする配管</span><div class="chips">' + KEIT.map(function(k){ return '<button type="button" data-keit="' + k + '" aria-pressed="' + (f.keit === k) + '">' + k + '</button>'; }).join("") + '</div></div>' +
+        '<div class="field"><div class="chips">' + KAN.map(function(k){ return '<button type="button" data-kan="' + k + '" aria-pressed="' + (f.kan === k) + '">' + k + '</button>'; }).join("") + '</div></div>' +
+        '<div class="g2"><div class="field"><span>系統の数</span><input data-k="nkei" type="number" min="1" max="9" value="' + esc(f.nkei) + '"></div><div class="field"><span>変更の理由</span><input data-k="reason" value="' + esc(f.reason) + '"></div></div>' +
+        '<div class="field"><span>工事内容（自動。直せます）</span><input data-k="work" value="' + esc(f.work || workText()) + '"></div></div>' +
+        '<div class="box"><div class="g2"><div class="field"><span>着工日</span><input type="date" data-k="start" value="' + esc(f.start) + '"></div><div class="field"><span>打設の日数</span><input data-k="ndase" type="number" min="1" max="9" value="' + esc(f.ndase) + '"></div></div>' +
+        '<button type="button" id="autoDays">工程を自動で入れる</button><p class="sub">1日目：移動・準備・洗浄・コンプレッサー搬入 → 打設 → 復旧・移動 → 予備日。下で直せます。</p>' +
+        (f.start ? Object.keys(f.days).sort().map(function(k){ var v = f.days[k]; return '<div class="day"><b>' + md(k) + '</b><div>' + [0,1,2,3].map(function(i){ return '<input data-day="' + k + '" data-i="' + i + '" value="' + esc(v[i] || "") + '">'; }).join("") + '</div></div>'; }).join("") : "") +
+        (f.end ? '<div class="field" style="margin-top:8px"><span>完成日（工事完了予定年月日）</span><input type="date" data-k="end" value="' + esc(f.end) + '"></div>' : "") + '</div>';
+    } else if(s === 4){
+      var fl = st.conf.fuku || [];
+      h += '<div class="box"><b>復代理人（委任状）</b><div class="chips" style="margin-top:8px">' + fl.map(function(n){ return '<button type="button" data-fuku="' + esc(n) + '" aria-pressed="' + (f.fuku.indexOf(n) >= 0) + '">' + esc(n) + '</button>'; }).join("") + '</div>' +
+        '<div class="g2" style="margin-top:8px;grid-template-columns:1fr auto"><input id="fukuNew" placeholder="名前を足す（フルネーム）"><button type="button" id="fukuAdd">足す</button></div><p class="sub">足した名前は次から選ぶだけで済みます。</p></div>' +
+        '<div class="box"><b>現場の担当（緊急時連絡系統図）</b><div class="field" style="margin-top:8px"><span>名前</span><input data-k="tantou.name" list="tl" value="' + esc(f.tantou.name) + '"><datalist id="tl">' + (st.conf.staff || []).map(function(x){ return '<option value="' + esc(x.name) + '">'; }).join("") + '</datalist></div>' +
+        '<div class="g2"><div class="field"><span>会社の電話</span><input data-k="tantou.tel" inputmode="tel" value="' + esc(f.tantou.tel) + '"></div><div class="field"><span>携帯</span><input data-k="tantou.mobile" inputmode="tel" value="' + esc(f.tantou.mobile) + '"></div></div></div>' +
+        '<div class="box"><b>近くの救急病院</b><div class="g2" style="margin-top:8px"><div class="field"><span>病院名</span><input data-k="hosp.name" value="' + esc(f.hosp.name) + '"></div><div class="field"><span>電話</span><input data-k="hosp.tel" inputmode="tel" value="' + esc(f.hosp.tel) + '"></div></div></div>';
+    } else if(s === 5){
+      h += attBox("annai", "案内図", "Googleマップを印刷したPDFか、地図の画面の写真") + attBox("haichi", "配置図・施工図", "工事する配管を赤で書いたもの。社内の手書きメモは消してから") +
+        '<p class="sub">工法の説明（11ページ）とTコート資料（5ページ）は自動で付きます。</p>';
+    } else {
+      var miss = check();
+      h += '<div class="box sum">' + [["届出日", wa(f.todoke)], ["届出先", f.atesaki], ["施設", f.site.name], ["設置場所", f.site.addr], ["区分", f.site.betsu + "　" + f.site.kubun], ["届出者", f.owner.company + "　" + f.owner.rep], ["許可", f.permit.date + "　第" + f.permit.no + "号"],
+        ["危険物", f.hz.map(function(x){ return x.hin + " " + (+x.l).toLocaleString() + "L"; }).join("、") + "　倍数 " + f.bai], ["工事内容", f.work || workText()], ["日程", f.start ? md(f.start) + "〜" + md(f.end) : ""],
+        ["復代理人", f.fuku.join("、")], ["担当", f.tantou.name + "　" + f.tantou.tel + "　" + f.tantou.mobile], ["病院", f.hosp.name + "　" + f.hosp.tel], ["添付", "案内図 " + f.att.annai.length + "枚・配置図 " + f.att.haichi.length + "枚"]]
+        .map(function(r){ return '<div><span class="sub">' + r[0] + '</span>　' + esc(r[1]) + '</div>'; }).join("") + '</div>' +
+        (miss.length ? '<div class="note">まだ入っていないもの：' + miss.join("、") + '</div>' : "") +
+        '<button type="button" class="main" id="make" style="width:100%;min-height:56px;font-size:1.1rem">一式を作る（印刷・PDF）</button>' +
+        '<p class="sub">押すと印刷の画面が出ます。「PDFに保存」（iPhoneは共有→「プリント」→ 2本指で広げる → 共有）でPDFになります。</p>';
+    }
+    app.innerHTML = h;
+    var dl = document.getElementById("dl"); if(dl) fillDl(dl);
+    document.getElementById("prev").style.visibility = s ? "visible" : "hidden";
+    document.getElementById("next").style.display = s === STEPS.length - 1 ? "none" : "";
+    keep();
+  }
+  function attBox(k, t, sub){
+    return '<div class="box"><b>' + t + '</b><div class="sub">' + sub + '</div><div class="att" style="margin-top:8px">' +
+      f.att[k].map(function(src, i){ return '<span style="position:relative"><img src="' + src + '" alt=""><button type="button" class="x" data-attx="' + k + ":" + i + '" style="position:absolute;right:2px;top:2px;background:#fff;border-radius:50%;width:30px;min-height:30px">×</button></span>'; }).join("") +
+      '</div><label class="main" style="display:inline-flex;align-items:center;margin-top:8px;padding:0 14px;min-height:44px;border-radius:10px;cursor:pointer">＋ 写真かPDFを選ぶ<input type="file" accept="image/*,application/pdf" multiple data-att="' + k + '" hidden></label></div>';
+  }
+  function check(){
+    var m = [];
+    if(!f.site.name) m.push("施設"); if(!f.atesaki) m.push("届出先"); if(!f.owner.company) m.push("届出者"); if(!f.permit.no) m.push("許可番号");
+    if(!f.hz.length) m.push("危険物"); if(!f.start) m.push("日程"); if(!f.fuku.length) m.push("復代理人"); if(!f.tantou.name) m.push("担当");
+    if(!f.att.annai.length) m.push("案内図"); if(!f.att.haichi.length) m.push("配置図");
+    return m;
+  }
+
+  function setK(path, v){ var a = path.split("."), o = f; for(var i = 0; i < a.length - 1; i++) o = o[a[i]]; o[a[a.length-1]] = v; }
+  app.addEventListener("input", function(e){
+    var t = e.target;
+    if(t.dataset.k){ setK(t.dataset.k, t.value); if(t.dataset.k === "work") f.workEdited = 1; keep(); return; }
+    if(t.dataset.hz){ f.hz[+t.dataset.hz][t.dataset.f] = t.dataset.f === "l" ? (+String(t.value).replace(/[^\d]/g, "") || 0) : t.value; keep(); return; }
+    if(t.dataset.day){ var d = f.days[t.dataset.day]; while(d.length < 4) d.push(""); d[+t.dataset.i] = t.value; keep(); return; }
+  });
+  app.addEventListener("change", function(e){
+    var t = e.target;
+    if(t.id === "siteIn"){ pickSite(t.value.trim()); draw(); return; }
+    if(t.dataset.hz && t.dataset.f === "rui"){ f.hz[+t.dataset.hz].rui = t.value; draw(); return; }
+    if(t.dataset.hz || t.dataset.k === "bai"){ draw(); return; }
+    if(t.dataset.k === "nkei" || t.dataset.k === "start" || t.dataset.k === "ndase"){ if(!f.workEdited) f.work = workText(); if(t.dataset.k !== "nkei"){ autoDays(); } draw(); return; }
+    if(t.dataset.att){ addAtt(t.dataset.att, Array.from(t.files || [])); t.value = ""; return; }
+  });
+  app.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    if(b.id === "reset"){ if(confirm("入れた内容を消して、はじめからにしますか？")){ f = blank(); draw(); } return; }
+    if(b.id === "hzAdd"){ f.hz.push({rui:"第一石油類", hin:"", l:0}); draw(); return; }
+    if(b.dataset.hzx){ f.hz.splice(+b.dataset.hzx, 1); draw(); return; }
+    if(b.dataset.keit){ f.keit = b.dataset.keit; if(!f.workEdited) f.work = workText(); draw(); return; }
+    if(b.dataset.kan){ f.kan = b.dataset.kan; if(!f.workEdited) f.work = workText(); if(f.start) autoDays(); draw(); return; }
+    if(b.id === "autoDays"){ autoDays(); draw(); return; }
+    if(b.dataset.fuku){ var n = b.dataset.fuku, i = f.fuku.indexOf(n); if(i >= 0) f.fuku.splice(i, 1); else f.fuku.push(n); draw(); return; }
+    if(b.id === "fukuAdd"){ var v = document.getElementById("fukuNew").value.trim(); if(!v) return; st.conf.fuku = st.conf.fuku || []; if(st.conf.fuku.indexOf(v) < 0) st.conf.fuku.push(v); saveSt(); f.fuku.push(v); draw(); return; }
+    if(b.dataset.attx){ var p = b.dataset.attx.split(":"); f.att[p[0]].splice(+p[1], 1); draw(); return; }
+    if(b.id === "make"){ make(); return; }
+  });
+  document.getElementById("prev").onclick = function(){ if(f.step > 0){ f.step--; draw(); scrollTo(0, 0); } };
+  document.getElementById("next").onclick = function(){
+    if(f.step === 3 && !f.start){ alert("着工日を入れてください"); return; }
+    if(f.step === 3 && !Object.keys(f.days).length) autoDays();
+    if(!f.work) f.work = workText();
+    if(f.step < STEPS.length - 1){ f.step++; draw(); scrollTo(0, 0); }
+  };
+
+  // ===== 添付：写真はそのまま、PDFは1ページずつ画像にする =====
+  var pdfjs = null;
+  function loadPdfjs(){
+    if(pdfjs) return Promise.resolve(pdfjs);
+    return import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs").then(function(m){ m.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"; pdfjs = m; return m; });
+  }
+  function shrinkImg(src, max){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", .82)); }; im.src = src; }); }
+  async function addAtt(k, files){
+    for(var fl of files){
+      try{
+        if(fl.type === "application/pdf" || /\.pdf$/i.test(fl.name)){
+          var m = await loadPdfjs(), doc = await m.getDocument({data: new Uint8Array(await fl.arrayBuffer())}).promise;
+          for(var i = 1; i <= doc.numPages; i++){
+            var pg = await doc.getPage(i), vp = pg.getViewport({scale: 2.2}), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+            await pg.render({canvasContext: c.getContext("2d"), viewport: vp}).promise; f.att[k].push(c.toDataURL("image/jpeg", .82));
+          }
+        } else {
+          var url = URL.createObjectURL(fl); f.att[k].push(await shrinkImg(url, 2400));
+        }
+      }catch(err){ alert("読みこめませんでした：" + fl.name); }
+    }
+    try{ keep(); }catch(e){}
+    draw();
+  }
+
+  // ===== 書類を作る =====
+  function A(x, y, t, ex){ return '<div class="a" style="left:' + x + 'mm;top:' + y + 'mm;' + (ex || "") + '">' + t + '</div>'; }
+  function pKeibi(){
+    var L = [39.2, 80.3, 91.9, 103.4, 114.9, 147.8, 170.4, 188.4, 200.0, 211.5, 252.8];
+    var h = L.map(function(y){ return '<div style="position:absolute;left:19.7mm;top:' + y + 'mm;width:170.7mm;border-top:1px solid #000"></div>'; }).join("");
+    var V = function(x, a, b){ return '<div style="position:absolute;left:' + x + 'mm;top:' + a + 'mm;height:' + (b - a) + 'mm;border-left:1px solid #000"></div>'; };
+    h += V(19.7, 39.2, 252.8) + V(190.4, 39.2, 252.8) + V(63.5, 80.3, 200.0) + V(91.5, 200.0, 252.8);
+    var H = function(a, b, t){ return A(21.5, (a + b) / 2 - 2.2, t, "width:40mm;text-align:justify;text-align-last:justify"); };
+    h += A(17.9, 13.3, "様式１６") + A(0, 17.9, "軽　微　な　変　更　届　出　書", "width:210mm;text-align:center");
+    h += A(120, 41.1, wa(f.todoke), "width:56mm;text-align:right") + A(22.8, 45.6, esc(f.atesaki)) + A(68, 45.6, "あて");
+    h += A(108.7, 54.9, "住　所　" + esc(f.owner.addr)) + A(88.8, 64.1, "届 出 者") + A(123, 64.1, esc(f.owner.company)) + A(108.7, 73.4, "氏　名　" + esc(f.owner.rep));
+    h += H(80.3, 91.9, "設置場所") + A(66.5, 82.7, esc(f.site.addr));
+    h += H(91.9, 103.4, "製造所等の別・区分") + A(66.5, 93.8, esc(f.site.betsu) + "　　" + esc(f.site.kubun));
+    h += H(103.4, 114.9, "許可年月日・番号") + A(66.5, 105.3, esc(f.permit.date) + "　　　　第 " + esc(f.permit.no) + " 号");
+    h += A(21.5, 122.8, "危険物の種類・品名", "width:40mm;text-align:justify;text-align-last:justify") + A(21.5, 132.3, "最大数量・倍数", "width:40mm;text-align:justify;text-align-last:justify");
+    f.hz.forEach(function(x, i){ var y = 115.4 + i * 4.8; h += A(66.5, y, (i ? '<span style="visibility:hidden">第四類　</span>' : "第四類　") + esc(x.rui) + "（" + esc(x.hin) + "）") + A(115.6, y, (+x.l).toLocaleString() + "L", "width:25mm;text-align:right"); });
+    h += A(66.5, Math.max(139.4, 115.4 + f.hz.length * 4.8 + 4), "指定数量の倍数：" + esc(f.bai) + "倍");
+    h += H(147.8, 170.4, "工事内容") + A(64.6, 155.3, esc(f.work || workText()));
+    h += H(170.4, 188.4, "変更の理由") + A(66.5, 175.6, esc(f.reason));
+    h += H(188.4, 200.0, "工事完了予定年月日") + A(66.5, 190.4, wa(f.end));
+    h += A(19.7, 201.9, "※　　受　　付　　欄", "width:71.8mm;text-align:center") + A(91.5, 201.9, "※　　経　　過　　欄", "width:98.9mm;text-align:center");
+    h += '<div class="a" style="left:17.9mm;top:255.3mm;line-height:1.36">備考　１　この用紙の大きさは、日本産業規格Ａ４とすること。<br>　　　２　法人にあっては、その名称、代表者氏名及び主たる事務所の所在地を記入すること。<br>　　　３　案内図、配置図、平面図、構造図その他関係書類を添付すること。<br>　　　４　※印の欄は、記入しないこと。</div>';
+    return '<div class="pg min" style="font-size:10.6pt">' + h + '</div>';
+  }
+  function pInin(){
+    var B = function(y, t2, l1, l2, name){ var r = A(36.4, y, t2 ? "受" : "委") + A(47.9, y, "任") + A(59.3, y, "者"); if(t2) r += A(36.4, y + 4.5, t2);
+      return r + A(68.9, y + 4.5, "住所") + A(82.4, y + 4.5, esc(l1)) + A(82.4, y + 9.0, esc(l2)) + A(68.9, y + 13.6, "氏名") + A(82.4, y + 13.6, esc(name)); };
+    var h = A(0, 23.7, "委　　　任　　　状", "width:210mm;text-align:center;font-size:20pt");
+    h += '<div class="got" style="font-weight:700;font-size:14pt">' + A(36.0, 41.5, "私儀、" + CO.name + "　" + CO.president + "を代理人と定め") + A(43.5, 50.1, esc(f.site.use || "給油取扱所") + "の変更に関する下記の権限を委任致します。") + '</div>';
+    h += A(0, 65.8, "記", "width:210mm;text-align:center");
+    [[81.2, "１．　施設名称", "・" + esc(f.site.name)], [90.2, "２．　敷地の地名番地", "・" + esc(f.site.addr)], [99.3, "３．　主要用途", "・" + esc(f.site.use || "給油取扱所")], [108.4, "４．　委任事項", "・危険物の規制に関する法令の規定による各種届出及び"]]
+      .forEach(function(r){ h += A(36.4, r[0] - 1.8, r[1]) + A(82.4, r[0] - 1.8, r[2]); });
+    h += A(85.2, 111.1, "申請の手続きに関すること。");
+    [[121.9, "・計画の変更に伴う申請書類の訂正に関すること。"], [131.0, "・許可書等の受理に関すること。"], [140.1, "・書類の閲覧・複製に関すること。"], [149.1, "・復代理人の選定に関すること。"]].forEach(function(r){ h += A(82.4, r[0] - 1.8, r[1]); });
+    h += A(120.3, 160.9, wa(f.todoke));
+    h += B(170, null, f.owner.addr, f.owner.company, f.owner.rep + "　様") + B(192.6, "（代理人）", CO.addr, CO.name, CO.president);
+    f.fuku.slice(0, 4).forEach(function(n, i){ h += B(215.3 + i * 22.6, "（復代理人）", CO.addr, CO.name, n); });
+    return '<div class="pg min" style="font-size:12pt">' + h + '</div>';
+  }
+  function pKoutei(){
+    var s = new Date(f.start + "T00:00:00"), e = new Date((f.end || f.start) + "T00:00:00");
+    var mon = new Date(s); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    var keys = Object.keys(f.days).sort(), last = keys.length ? new Date(keys[keys.length - 1] + "T00:00:00") : e;
+    var nw = Math.max(1, Math.min(4, Math.floor((last - mon) / 864e5 / 7) + 1)), W7 = "月火水木金土日";
+    var wk = function(w){
+      var ds = []; for(var i = 0; i < 7; i++){ var d = new Date(mon); d.setDate(d.getDate() + w * 7 + i); ds.push(d); }
+      var fill = w < nw, r = '<tr>' + ds.map(function(d){ return '<td>' + (fill ? (d.getMonth()+1) + "月" + d.getDate() + "日" : "") + '</td>'; }).join("") + '</tr>';
+      r += '<tr class="wd">' + [0,1,2,3,4,5,6].map(function(i){ return '<td class="' + (i === 5 ? "sat" : i === 6 ? "sun" : "") + '">' + W7[i] + '</td>'; }).join("") + '</tr>';
+      for(var k = 0; k < 4; k++) r += '<tr>' + ds.map(function(d){ var v = fill && f.days[ymd(d)]; return '<td>' + esc(v && v[k] || "") + '</td>'; }).join("") + '</tr>';
+      return r;
+    };
+    var title = "ﾊﾟｲﾌﾟｺｰﾃｨﾝｸﾞ　" + f.kan + (["","１","２","３","４","５"][+f.nkei] || f.nkei) + "系統";
+    var t = '<table class="kt got"><tr><td colspan="2" style="height:9.4mm;border-right:1px solid #000"></td><td colspan="3" style="font-size:13.9pt;font-weight:700">ﾊﾟｲﾌﾟｺｰﾃｨﾝｸﾞ工 程 表</td><td colspan="2" style="text-align:left;padding-left:1mm"><img src="./shobo-anm_logo.png" style="height:6.2mm;vertical-align:middle"> <span class="min" style="font-size:12pt;vertical-align:middle">' + CO.name + '</span></td></tr>' +
+      '<tr><td colspan="2"></td><td colspan="3"></td><td style="font-size:7pt">着工</td><td style="font-size:7pt;font-weight:700">' + s.getFullYear() + "/" + (s.getMonth()+1) + "/" + s.getDate() + '</td></tr>' +
+      '<tr><td colspan="2"></td><td colspan="3" style="font-size:10.4pt;font-weight:700">' + esc(title) + '</td><td style="font-size:7pt">完成</td><td style="font-size:7pt;font-weight:700">' + e.getFullYear() + "/" + (e.getMonth()+1) + "/" + e.getDate() + '</td></tr><tr class="sp"><td colspan="7"></td></tr>' +
+      [0,1,2,3].map(wk).join('<tr class="sp"><td colspan="7"></td></tr>') + '<tr><td colspan="7" style="font-size:7.6pt">※工程表は天候、現場状況により変更になる場合があります。</td></tr></table>';
+    return '<div class="pg"><div class="land">' + t + '</div></div>';
+  }
+  function pJunshu(){
+    var it = [[82, 1, "設置者、管理責任者及び危険物保安監督者は、工事施工者と連絡を図り"], [94, 0, "常に工事の予定進行及び状況を監視する。"], [106, 2, "工事期間中は工事用消火器を設置する。（" + CO.ext + "）"], [118.5, 3, "作業時、外部からの進入を防ぐ為の防護処置を行う。"],
+      [130.5, 4, "工事場所の範囲は整理整頓し不必要な可燃物等を置かない。"], [142.3, 5, "既存設備（諸配管・機器等）を損傷・破損及び危険物を漏洩させない。"], [154.3, 6, "作業は乙種第4類危険物取扱者が行うものとする。"], [166.2, 7, "災害及び事故等が発生した場合、所轄消防署等関係機関に"], [178.2, 0, "緊急連絡を入れる。"]];
+    var h = A(0, 32.5, "危険作業による遵守事項について", "width:210mm;text-align:center;font-size:21pt") + A(26, 56, "主題の件につきましては、次の事項を遵守し保安の万全を基します");
+    it.forEach(function(r){ if(r[1]) h += A(25.6, r[0] - 2.5, r[1]); h += A(37.7, r[0] - 2.5, r[2]); });
+    return '<div class="pg min" style="font-size:13.4pt">' + h + '</div>';
+  }
+  function pKinkyu(){
+    var bx = function(x0, y0, x1, y1, t){ return '<div style="position:absolute;left:' + x0 + 'mm;top:' + y0 + 'mm;width:' + (x1 - x0) + 'mm;height:' + (y1 - y0) + 'mm;border:2.2px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.18;font-size:11pt">' + t + '</div>'; };
+    var tel = [f.tantou.tel, f.tantou.mobile].filter(Boolean).map(esc).join("<br>");
+    var h = A(0, 22.4, "緊急時連絡系統図", "width:210mm;text-align:center;color:#E00;font-size:20pt");
+    h += '<div class="a" style="left:38mm;top:40mm;font-size:18pt;line-height:1.37">工事場所：' + esc(f.site.addr) + '<br>名　　称：' + esc(f.site.name) + '</div>';
+    h += bx(53, 63, 141, 85, esc(f.owner.company) + "<br>" + esc(f.owner.rep) + "<br>" + esc(f.owner.tel)) + bx(53, 98, 141, 116, CO.name + "<br>" + esc(f.tantou.name) + "<br>" + tel);
+    h += bx(18, 129, 71, 146.5, "消防署<br>119") + bx(123.5, 129, 176.5, 146.5, '<span style="font-size:10pt">' + esc(f.hosp.name) + '</span>' + esc(f.hosp.tel)) + bx(71, 151, 123.5, 168.5, "警察署<br>110");
+    h += '<svg style="position:absolute;left:0;top:0" width="210mm" height="297mm" viewBox="0 0 210 297"><g stroke="#2E64B8" stroke-width=".25" fill="none">' +
+      [[96, 98, 96, 85.6], [68, 116, 43, 128.4], [126, 116, 146, 128.4], [96, 116, 96, 150.4]].map(function(l){ var a = Math.atan2(l[3] - l[1], l[2] - l[0]), x = l[2], y = l[3], s = 2.2;
+        return '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + x + '" y2="' + y + '"/><polyline points="' + (x - s * Math.cos(a - .45)) + ',' + (y - s * Math.sin(a - .45)) + ' ' + x + ',' + y + ' ' + (x - s * Math.cos(a + .45)) + ',' + (y - s * Math.sin(a + .45)) + '"/>'; }).join("") + '</g></svg>';
+    h += A(30.1, 176.2, "※万一事故が発生した場合は系統図に従い速やかに通報する。", "color:#E00;font-size:14pt");
+    return '<div class="pg got">' + h + '</div>';
+  }
+  function pImg(src){ return '<div class="pg"><img class="full" src="' + src + '" alt=""></div>'; }
+  function pImgAuto(src){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im.width > im.height ? '<div class="pg"><img class="rot" src="' + src + '" alt=""></div>' : pImg(src)); }; im.onerror = function(){ res(pImg(src)); }; im.src = src; }); }
+  async function make(){
+    if(!f.work) f.work = workText();
+    var pages = [pKeibi(), pInin()];
+    for(var s of f.att.annai) pages.push(await pImgAuto(s));
+    for(var s2 of f.att.haichi) pages.push(await pImgAuto(s2));
+    pages.push(pKoutei(), pJunshu(), pKinkyu());
+    for(var i = 1; i <= 11; i++) pages.push(await pImgAuto("./shobo-setsumei-" + String(i).padStart(2, "0") + ".jpg"));
+    for(var k = 1; k <= 5; k++) pages.push(pImg("./shobo-tcoat-" + String(k).padStart(2, "0") + ".jpg"));
+    var out = document.getElementById("out"); out.innerHTML = pages.join("");
+    // 覚えておく（お客さんごと）
+    var key = nk(f.siteRaw || f.site.name);
+    st.sites[key] = {atesaki:f.atesaki, owner:f.owner, permit:f.permit, hz:f.hz, bai:f.bai, hosp:f.hosp, site:f.site, last:f.todoke + " " + (f.work || "")};
+    st.conf.staff = st.conf.staff || []; if(f.tantou.name && !st.conf.staff.some(function(x){ return x.name === f.tantou.name; })) st.conf.staff.push({name:f.tantou.name, tel:f.tantou.tel, mobile:f.tantou.mobile});
+    saveSt();
+    var ims = Array.from(out.querySelectorAll("img"));
+    await Promise.all(ims.map(function(im){ return im.complete ? 0 : new Promise(function(r){ im.onload = im.onerror = r; }); }));
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    setTimeout(function(){ window.print(); }, 200);
+  }
+  // 担当の名前を選んだら電話を入れる
+  app.addEventListener("change", function(e){ if(e.target.dataset.k === "tantou.name"){ var x = (st.conf.staff || []).filter(function(s){ return s.name === e.target.value; })[0]; if(x){ f.tantou.tel = x.tel; f.tantou.mobile = x.mobile; draw(); } } });
+  draw();
+  window.__shobo = {f:function(){ return f; }, make:make, set:function(v){ f = v; draw(); }};
+})();
+</script>
 </body>
 </html>
