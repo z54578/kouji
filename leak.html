@@ -374,13 +374,18 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
     var o = done[site.id];
     if(o && (!site.last || o.last > site.last)){ site.last = o.last; site.prevDate = o.prevDate; site.prevNo = o.prevNo; }
     // 全員で共有している「検査済み」（ほかの人が送った分も）
-    var applyShared = function(m){ var s = m && m[site.id]; if(s && (!site.last || s.last > site.last)){ site.last = s.last; site.prevDate = s.prevDate; site.prevNo = s.prevNo; if(s.wells && s.wells.length) site.prevWells = s.wells; return true; } return false; };
+    // 台帳と同じ日の検査でも、検知管（本数と前回の値）はもらう。本数は台帳に無いことが多いので、ほかの人の記録から増やす
+    var applyShared = function(m){ var s = m && m[site.id], ch = false; if(!s) return false;
+      if(!site.last || s.last > site.last){ site.last = s.last; site.prevDate = s.prevDate; site.prevNo = s.prevNo; ch = true; }
+      if(s.last >= (site.last || "") && s.wells && s.wells.length && (site.prevWells || []).join("｜") !== s.wells.join("｜")){ site.prevWells = s.wells; ch = true; }
+      if(ch && r && r.wells && site.prevWells && r.wells.length < site.prevWells.length){ while(r.wells.length < site.prevWells.length) r.wells.push({st:"", depth:"", water:""}); try{ localStorage.setItem(WK, r.wells.length); }catch(e){} }
+      return ch; };
     if(window.ANM_GENBA){ applyShared(ANM_GENBA.inspections()); ANM_GENBA.syncInspections().then(function(m){ if(applyShared(m)){ try{ drawNow(); }catch(e){} } }).catch(function(){}); }
     var RK = "leak-rec-v1|"+site.id, r;
     try{ r = JSON.parse(localStorage.getItem(RK)); }catch(e){}
     var resumed = !!(r && r.saved && (r.nowNo || r.pump || r.lorry || (r.wells||[]).some(function(w){ return w.water; }) || (r.tanks||[]).some(function(t){ return t.level || t.rest; })));
     var WK = "leak-wells|"+site.id, nw = 0; try{ nw = parseInt(localStorage.getItem(WK),10) || 0; }catch(e){}
-    nw = Math.max(nw, parseInt(site.wells,10) || 0);
+    nw = Math.max(nw, parseInt(site.wells,10) || 0, (site.prevWells || []).length);
     if(!r){ var d = new Date(); r = {date:d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2), weather:"", writer:"", kind:"", nowNo:"", gw:"", pump:"", pumpNA:false, lorry:"", lorryNA:false, wells:[], tanks:[], mob:[], note:"", noteNone:false, photo:false}; }
     (function(){ var d = new Date(); r.date = d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); })();
     while(r.wells.length < nw) r.wells.push({st:"", depth:"", water:""}); r.wells.length = nw;
@@ -512,7 +517,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
           return '<button type="button" class="wbtn'+(ok?' ok':'')+(ng?' ng':'')+'" data-wopen="'+i+'"'+(style ? ' style="'+style+'"' : '')+'><b>'+(i+1)+'</b>'+(val ? '<span>'+esc(val)+'</span>' : '')+'</button>';
         };
         if(auto){
-          h = h.replace('@@MAP@@', '<div class="mapbox autobox">'+pipesHtml+'<div class="atanks">@@TANKS@@</div><div class="awells">'+r.wells.map(function(w,i){ return wBtn(w,i,""); }).join("")+
+          h = h.replace('@@MAP@@', '<div class="mapbox autobox">'+pipesHtml+'<div class="atanks">@@TANKS@@</div>'+(!r.wells.length && site.shell ? '<p class="sub" style="margin:10px 0 0">'+esc(site.shell === "二重殻" ? "二重殻タンク" : site.shell)+'（検知管なし）　<button type="button" class="act sm ghost2" data-wadd="1">検知管がある</button></p>' : '')+(!r.wells.length && site.tanks.length && !site.shell ? '<div class="warnbox" style="margin-top:10px">検知管の本数が台帳にありません。一重殻タンクなら必ずあります。本数を選んでください（二重殻なら要りません）。<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+[2,4,6,8].map(function(n){ return '<button type="button" class="act sm" data-wn="'+n+'">'+n+'本</button>'; }).join("")+'</div></div>' : '')+'<div class="awells">'+r.wells.map(function(w,i){ return wBtn(w,i,""); }).join("")+
             (r.wells.length < 20 ? '<button type="button" class="wadd" data-wadd="1" aria-label="検知管を足す">＋<small>検知管</small></button>' : '')+'</div>'+(site.map ? (/(^|\/)map-x[0-9a-f]+\.svg$/i.test(site.map) ? '<figure class="refmap"><a href="'+esc(site.map)+'" target="_blank" rel="noopener"><img src="'+esc(site.map)+'" alt="'+esc(site.site)+'の現場図"></a><figcaption>現場図（台帳の Excel から・見るだけ）　押すと大きく見られます</figcaption></figure>' : '<div style="text-align:center"><a class="mapl" href="'+esc(site.map)+'" target="_blank" rel="noopener">現場図を見る</a></div>') : '')+'@@METERS@@</div>');
         }
         if((r.wells.length || ov) && !auto){
@@ -665,6 +670,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       app.querySelectorAll("[data-oopen]").forEach(function(b){ b.onclick = function(){ openW = -1; openT = -1; openM = -1; openO = b.dataset.oopen; var y = window.scrollY; draw(); window.scrollTo(0,y); var f = app.querySelector(".sheet .wfocus"); if(f) f.focus(); }; });
       var mz = app.querySelector("[data-mapzoom]"); if(mz) mz.onclick = function(){ zoomMap = !zoomMap; try{ localStorage.setItem("leak-mapzoom", zoomMap ? "1" : ""); }catch(e){} var y = window.scrollY; draw(); window.scrollTo(0,y); };
       var wa = app.querySelector("[data-wadd]"); if(wa) wa.onclick = function(){ r.wells.push({st:"測定", depth:"", water:""}); try{ localStorage.setItem(WK, r.wells.length); }catch(e){} save(); openT = -1; openO = ""; openW = r.wells.length-1; var y = window.scrollY; draw(); window.scrollTo(0,y); var f = app.querySelector(".sheet .wfocus"); if(f) f.focus(); };
+      app.querySelectorAll("[data-wn]").forEach(function(b){ b.onclick = function(){ var n = +b.dataset.wn; while(r.wells.length < n) r.wells.push({st:"測定", depth:"", water:""}); try{ localStorage.setItem(WK, r.wells.length); }catch(e){} save(); var y = window.scrollY; draw(); window.scrollTo(0,y); }; });
       var wd = app.querySelector("[data-wdel]"); if(wd) wd.onclick = function(){ if(!confirm("検知管"+r.wells.length+"を消しますか？")) return; r.wells.pop(); try{ localStorage.setItem(WK, r.wells.length); }catch(e){} save(); openW = -1; var y = window.scrollY; draw(); window.scrollTo(0,y); };
       app.querySelectorAll("[data-dry]").forEach(function(b){ b.onclick = function(){ var w = r.wells[+b.dataset.dry]; w.water = "0"; save();
         if(w.depth === ""){ var y = window.scrollY; draw(); window.scrollTo(0,y); var f = app.querySelector('.sheet [data-ik$=".depth"]'); if(f) f.focus(); return; } // 深さがまだなら深さへ

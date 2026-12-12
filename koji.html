@@ -163,6 +163,7 @@ textarea{min-height:90px;resize:vertical}
 <div id="print"></div>
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
 <input type="file" id="file2" accept="image/*" multiple hidden>
+<input type="file" id="file3" accept="application/pdf,.pdf" hidden>
 <script src="./share.js"></script>
 <script src="./back.js"></script>
 <script>
@@ -196,13 +197,22 @@ textarea{min-height:90px;resize:vertical}
   var TODO_DAYS = 14;   // 消防の届出は工事の最低2週間前
   function stg(j){
     var ps = live(j.parts), g = j.stg || {};
-    return STG.map(function(t, i){
+    var base = STG.map(function(t){
       var x = g[t.k] || {}, auto = t.k === "nyuka" && ps.length, done;
       if(auto) done = ps.every(function(p){ return pstate(p) >= 2; });
       else done = x.done === "1";
-      return {i:i, k:t.k, n:t.n, a:t.a, g:t.g, cal:t.cal, done:done, auto:auto, skip:x.skip === "1", plan:x.plan || "", to:x.to || "", d:x.d || "", by:x.by || ""};
+      return {k:t.k, n:t.n, a:t.a, g:t.g, cal:t.cal, done:done, auto:auto, skip:x.skip === "1", plan:x.plan || "", to:x.to || "", d:x.d || "", by:x.by || ""};
     });
+    // その現場だけの作業（工程表PDFから取り込んだものや、手で足したもの）。日にちの順に間へ入れる
+    exOf(j).sort(function(a, b){ return (a.plan || "9") < (b.plan || "9") ? -1 : 1; }).forEach(function(x){
+      var at = -1; base.forEach(function(y, i){ if(at < 0 && (y.g === "w" || y.g === "q") && !y.ex && y.plan && x.plan && y.plan > x.plan) at = i; });
+      if(at < 0) at = base.length - 1; base.splice(at, 0, x);
+    });
+    base.forEach(function(x, i){ x.i = i; });
+    return base;
   }
+  function exOf(j){ var g = j.stg || {}; return Object.keys(g).filter(function(k){ return /^x_/.test(k) && g[k] && g[k].del !== "1"; }).map(function(k){ var x = g[k];
+    return {k:k, n:String(x.n || "（作業）").replace(/[<>&"]/g, ""), a:String(x.n || "作").normalize("NFKC").replace(/[\s・]/g, "").slice(0, 2), g:x.q === "1" ? "q" : "w", cal:1, ex:true, done:x.done === "1", auto:false, skip:x.skip === "1", plan:x.plan || "", to:x.to || "", d:x.d || "", by:x.by || ""}; }); }
   // 工事の期間：工事・検査の工程に入れた日から。なければ上の手入力
   function period(j){
     var a = "", b = "";
@@ -221,7 +231,7 @@ textarea{min-height:90px;resize:vertical}
   function prevWork(k){ k = addDays(k, -1); while(!workday(k)) k = addDays(k, -1); return k; }
   function autoPlan(j, start){
     j.stg = j.stg || {};
-    var d = nextWork(start), first = d, list = stg(j).filter(function(x){ return (x.g === "w" || x.g === "q") && !x.skip && !x.done; });
+    var d = nextWork(start), first = d, list = stg(j).filter(function(x){ return (x.g === "w" || x.g === "q") && !x.skip && !x.done && !x.ex; });
     list.forEach(function(x){
       var g = j.stg[x.k] = j.stg[x.k] || {}, n = DUR[x.k] || 1;
       if(x.k === "chijo"){ var dz = (j.stg.dasetsu || {}); if(dz.plan && dz.skip !== "1"){ var c = addDays(dz.to || dz.plan, isCold(dz.plan) ? CURE_COLD : CURE); if(c > d) d = nextWork(c); } }
@@ -333,6 +343,7 @@ textarea{min-height:90px;resize:vertical}
 
   // ---- 一覧 ----
   function drawList(){
+    if(imp) return drawImp();
     var jobs = live(st.jobs).sort(function(a, b){ return (period(a).from || "9") < (period(b).from || "9") ? -1 : 1; });
     var h = '<a class="back" href="./index.html">← メニューに戻る</a><h1>工事管理</h1>' +
       '<p class="lead">工事ごとに、作業指示・手順・図面や写真・計量器やプロテクターなどの部材（寸法と発注〜設置の状況）をみんなで共有します。</p>' +
@@ -354,6 +365,7 @@ textarea{min-height:90px;resize:vertical}
           (telNg(j).length ? '<span class="sub late">検査の連絡がまだ：' + telNg(j).map(function(x){ return x.n + " " + md(x.plan); }).join("、") + '</span>' : "") +
           (coldOf(j).length ? '<span class="sub" style="color:var(--f2);font-weight:700">❄ 冬の打設：' + coldOf(j).map(function(x){ return x.n + " " + md(x.plan); }).join("、") + '</span>' : "") + '</button>';
       }).join("") || '<div class="empty">' + (jf === "done" ? "完了した工事はまだありません" : "工事はまだありません。右下の「＋ 工事を作る」から") + '</div>';
+      h += '<div class="row" style="margin-top:12px"><button type="button" id="impPdf">📄 工程表のPDFから工事を作る</button></div>';
       h += '<button type="button" class="main fab" id="add">＋ 工事を作る</button>';
     } else if(tab === "gantt"){
       h += gantt(jobs);
@@ -374,6 +386,93 @@ textarea{min-height:90px;resize:vertical}
       });
     }
     app.innerHTML = h;
+  }
+
+  // ---- 工程表のPDF（Excelで作った横の工程表）を読んで工事を作る ----
+  var imp = null;
+  // PDFの作業名 → 工事管理の工程。当てはまらないものは「この現場だけの作業」
+  var MAP = [[/中間検査/, ["chukan"]], [/配筋検査/, ["haikinq"]], [/完成検査/, ["kansei"]], [/埋戻し?[・、]?配筋/, ["umemodo", "haikin"]], [/捨て?コン/, ["sutecon"]], [/養生/, null],
+    [/土間切断|ハツリ|はつり|斫|舗装.*(撤去|切断)|コンクリート.*(切断|撤去)/, ["hatsuri"]], [/掘削|配管路解体/, ["kussaku"]], [/プロテクタ|プロセット/, ["proset"]],
+    [/配管.*(敷設|工事|布設)|新設配管/, ["haikan"]], [/埋戻/, ["umemodo"]], [/配筋/, ["haikin"]], [/打設|生コン/, ["dasetsu"]], [/地上部|地上配管/, ["chijo"]]];
+  function guess(n){ for(var i = 0; i < MAP.length; i++) if(MAP[i][0].test(n)) return MAP[i][1]; return null; }
+  var pdfjs = null;
+  function loadPdfjs(){ if(pdfjs) return Promise.resolve(pdfjs); return import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs").then(function(m){ m.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"; pdfjs = m; return m; }); }
+  async function readPlanPdf(file){
+    var m = await loadPdfjs(), doc = await m.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, pg = await doc.getPage(1);
+    var tc = await pg.getTextContent(), T = tc.items.filter(function(t){ return t.str && t.str.trim(); }).map(function(t){ return {s:t.str.normalize("NFKC").trim(), x:t.transform[4], y:t.transform[5], w:t.width}; });
+    // 線：丸の付いた太い棒（四角＋曲線の塗り）を拾う
+    var ol = await pg.getOperatorList(), O = m.OPS, ctm = [1,0,0,1,0,0], stack = [], bars = [];
+    var mul = function(a, b){ return [a[0]*b[0]+a[2]*b[1], a[1]*b[0]+a[3]*b[1], a[0]*b[2]+a[2]*b[3], a[1]*b[2]+a[3]*b[3], a[0]*b[4]+a[2]*b[5]+a[4], a[1]*b[4]+a[3]*b[5]+a[5]]; };
+    var pt = function(x, y){ return [ctm[0]*x+ctm[2]*y+ctm[4], ctm[1]*x+ctm[3]*y+ctm[5]]; };
+    for(var i = 0; i < ol.fnArray.length; i++){
+      var fn = ol.fnArray[i], a = ol.argsArray[i];
+      if(fn === O.save) stack.push(ctm.slice()); else if(fn === O.restore) ctm = stack.pop() || [1,0,0,1,0,0]; else if(fn === O.transform) ctm = mul(ctm, a);
+      else if(fn === O.constructPath){
+        var ops = a[0], hasC = ops.some(function(o){ return o === O.curveTo || o === O.curveTo2 || o === O.curveTo3; }), hasR = ops.indexOf(O.rectangle) >= 0 || ops.filter(function(o){ return o === O.lineTo; }).length >= 3, mm = a[2];
+        if(!hasC || !hasR || !mm) continue;
+        var p1 = pt(mm[0], mm[1]), p2 = pt(mm[2], mm[3]), x0 = Math.min(p1[0], p2[0]), x1 = Math.max(p1[0], p2[0]), y0 = Math.min(p1[1], p2[1]), y1 = Math.max(p1[1], p2[1]);
+        if(y1 - y0 > 2 && y1 - y0 < 14 && x1 - x0 > 12) bars.push({x0:x0, x1:x1, y0:y0, y1:y1});
+      }
+    }
+    // 日の列：数字だけの文字が一番多く並ぶ行
+    var rows = {}; T.forEach(function(t){ if(/^\d{1,2}$/.test(t.s)){ var k = Math.round(t.y); (rows[k] = rows[k] || []).push(t); } });
+    var hr = Object.keys(rows).sort(function(a, b){ return rows[b].length - rows[a].length; })[0]; if(!hr || rows[hr].length < 7) throw new Error("日にちの列が見つかりません");
+    var cols = rows[hr].sort(function(a, b){ return a.x - b.x; });
+    var yr = (T.map(function(t){ return (t.s.match(/(20\d\d)\s*年/) || [])[1]; }).filter(Boolean)[0]) || String(new Date().getFullYear());
+    var hy = +hr, mo = (T.filter(function(t){ return /^\d{1,2}月$/.test(t.s) && t.y > hy && t.y - hy < 40; }).sort(function(a, b){ return a.x - b.x; })[0] || T.filter(function(t){ return /^\d{1,2}月$/.test(t.s); }).sort(function(a, b){ return a.x - b.x; })[0] || {}).s;
+    var Y = +yr, M = mo ? parseInt(mo) : (new Date().getMonth() + 1), prev = 0;
+    cols.forEach(function(c){ var d = +c.s; if(d < prev){ M++; if(M > 12){ M = 1; Y++; } } prev = d; c.ymd = Y + "-" + String(M).padStart(2, "0") + "-" + String(d).padStart(2, "0"); c.cx = c.x + c.w / 2; });
+    var tasks = [];
+    bars.forEach(function(b){
+      var on = cols.filter(function(c){ return c.cx > b.x0 + 2 && c.cx < b.x1 - 2; }); if(!on.length) return;
+      var lb = T.filter(function(t){ return !/^\d{1,2}$/.test(t.s) && t.y < b.y0 + 1 && b.y0 - t.y < 16 && Math.abs(t.x - (b.x0 + 4)) < 10; }).sort(function(p, q){ return (b.y0 - p.y) - (b.y0 - q.y); })[0];
+      if(!lb) return;
+      tasks.push({n:lb.s.replace(/\s+/g, ""), from:on[0].ymd, to:on[on.length - 1].ymd});
+    });
+    tasks.sort(function(a, b){ return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
+    var t0 = T.filter(function(t){ return /工事名/.test(t.s); })[0], tt = t0 ? T.filter(function(t){ return Math.abs(t.y - t0.y) < 2 && t.x >= t0.x && t.s !== "工程表"; }).sort(function(a, b){ return a.x - b.x; }).map(function(t){ return t.s; }).join(" ") : "", body = tt.replace(/^.*?工事名[\s:：]*/, "").replace(/工程表$/, "").trim();
+    var tok = body.split(/[\s　]+/).filter(Boolean), last = tok.length > 1 ? tok.pop() : body, name = (tok.length > 1 && /営業所|支店|SS|給油所|工場/.test(tok[tok.length - 1]) ? tok[tok.length - 1] + " " : "") + last, site = tok.join(" ");
+    var sm = siteNames.filter(function(n){ return nk(n) === nk(site); })[0] || siteNames.filter(function(n){ return site && nk(n).indexOf(nk(site)) >= 0; })[0] || site;
+    tasks.forEach(function(t){ var gs = guess(t.n); t.to2 = gs ? gs.join(",") : "x"; });
+    return {name:name, site:sm, tasks:tasks, file:file.name};
+  }
+  function impResult(){
+    var o = {}, ex = [], memo = [];
+    imp.tasks.forEach(function(t){
+      if(t.to2 === "x"){ ex.push(t); return; } if(t.to2 === "m"){ memo.push(t); return; } if(t.to2 === "-") return;
+      t.to2.split(",").forEach(function(k){ var g = o[k] = o[k] || {from:t.from, to:t.to, src:[]}; if(t.from < g.from) g.from = t.from; if(t.to > g.to) g.to = t.to; g.src.push(t.n); });
+    });
+    return {o:o, ex:ex, memo:memo};
+  }
+  function drawImp(){
+    var r = impResult(), opt = STG.filter(function(t){ return t.g === "w" || t.g === "q"; });
+    var h = '<div class="row"><a class="back" href="#" id="impBack">← やめる</a></div><h1>工程表から工事を作る</h1><p class="lead">' + esc(imp.file) + ' を読みました。入れ先を確かめて、よければ下の「この内容で作る」。</p>' +
+      '<div class="field"><span>工事名</span><input id="impName" value="' + esc(imp.name) + '"></div><div class="field"><span>現場</span><input id="impSite" list="sitelist" value="' + esc(imp.site) + '"><datalist id="sitelist"></datalist></div>' +
+      '<h2>読んだ作業 <small>' + imp.tasks.length + '件</small></h2><div class="box">' + imp.tasks.map(function(t, i){
+        return '<div class="g2" style="grid-template-columns:1fr auto;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><div><b>' + esc(t.n) + '</b><div class="sub">' + md(t.from) + (t.to !== t.from ? "〜" + md(t.to) : "") + '</div></div>' +
+          '<select data-imp="' + i + '" style="width:auto;max-width:12em">' + opt.map(function(o){ return '<option value="' + o.k + '"' + (t.to2 === o.k ? " selected" : "") + '>→ ' + o.n + '</option>'; }).join("") +
+          (t.to2.indexOf(",") > 0 ? '<option value="' + t.to2 + '" selected>→ ' + t.to2.split(",").map(function(k){ return STG.filter(function(s){ return s.k === k; })[0].n; }).join("＋") + '</option>' : "") +
+          '<option value="x"' + (t.to2 === "x" ? " selected" : "") + '>＋ この現場だけの作業</option><option value="m"' + (t.to2 === "m" ? " selected" : "") + '>作業指示に書く</option><option value="-"' + (t.to2 === "-" ? " selected" : "") + '>入れない</option></select></div>'; }).join("") + '</div>' +
+      '<h2>できあがり</h2><div class="box">' + stgPreview(r) + '</div>' +
+      '<button type="button" class="main" id="impGo" style="width:100%;min-height:52px;margin-top:10px">この内容で作る</button><p class="sub">担当は作った後に選んでください。工事管理にない工程（PDFにないもの）は「なし」にします。段取り・積込みは工事の前の日に入れます。</p>';
+    app.innerHTML = h; fillDl(document.getElementById("sitelist"));
+  }
+  function stgPreview(r){
+    var list = [];
+    STG.forEach(function(t){ if(t.g !== "w" && t.g !== "q") return; var g = r.o[t.k]; list.push({n:t.n, f:g && g.from, t:g && g.to, q:t.g === "q", none:!g}); });
+    r.ex.forEach(function(t){ list.push({n:t.n + "（この現場だけ）", f:t.from, t:t.to, ex:1}); });
+    list.sort(function(a, b){ return (a.f || "9") < (b.f || "9") ? -1 : (a.f || "9") > (b.f || "9") ? 1 : 0; });
+    return list.map(function(x){ return '<div style="display:flex;gap:8px;padding:3px 0;' + (x.none ? "color:var(--sub)" : "") + '"><span style="min-width:6.5em">' + (x.none ? "なし" : md(x.f) + (x.t !== x.f ? "〜" + md(x.t) : "")) + '</span><span>' + esc(x.n) + (x.q ? ' <span class="tag t0">検査</span>' : "") + '</span></div>'; }).join("") +
+      (r.memo.length ? '<div class="sub" style="margin-top:6px">作業指示に書く：' + r.memo.map(function(t){ return esc(t.n) + " " + md(t.from) + (t.to !== t.from ? "〜" + md(t.to) : ""); }).join("、") + '</div>' : "");
+  }
+  function impCreate(){
+    var r = impResult(), id = uid(), g = {}, first = "";
+    STG.forEach(function(t){ if(t.g !== "w" && t.g !== "q") return; var x = r.o[t.k]; if(!x){ g[t.k] = {skip:"1"}; return; } g[t.k] = {plan:x.from, to:x.to !== x.from ? x.to : ""}; if(!first || x.from < first) first = x.from; });
+    r.ex.forEach(function(t){ g["x_" + uid()] = {n:t.n, plan:t.from, to:t.to !== t.from ? t.to : ""}; if(!first || t.from < first) first = t.from; });
+    if(first) g.dan = {plan:prevWork(first)};
+    var memo = "工程表（" + imp.file + "）から取り込み" + (r.memo.length ? "\n" + r.memo.map(function(t){ return "・" + t.n + " " + md(t.from) + (t.to !== t.from ? "〜" + md(t.to) : ""); }).join("\n") : "");
+    st.jobs[id] = {name:document.getElementById("impName").value.trim(), site:document.getElementById("impSite").value.trim(), state:"0", crew:"", by0:me(), at0:new Date().toISOString(), steps:{}, parts:{}, pics:{}, stg:g, memo:memo};
+    keep(id); imp = null; cur = id; hook(id); if(window.ANM_SHARE) ANM_SHARE.changed(PRE + id); location.hash = "j=" + id;
   }
 
   // ---- 工程表：工事ごと／担当ごと。4週間ずつ ----
@@ -458,7 +557,7 @@ textarea{min-height:90px;resize:vertical}
           meta += (x.cal && x.g === "w" ? "" : '<span>' + (x.k === "todoke" ? "出す日" : "予定") + '</span>') + '<input type="date" data-sp="' + x.k + '" value="' + esc(x.plan) + '">';
           if(x.cal && x.g === "w") meta += '<span>〜</span><input type="date" data-sto="' + x.k + '" value="' + esc(x.to) + '" aria-label="まで（何日かかかるとき）">';
         }
-        var skb = '<button type="button" class="sk" data-sk="' + x.k + '">' + (x.skip ? "やる" : "なし") + '</button>';
+        var skb = x.ex ? '<button type="button" class="sk" data-exx="' + x.k + '">消す</button>' : '<button type="button" class="sk" data-sk="' + x.k + '">' + (x.skip ? "やる" : "なし") + '</button>';
         var gx = (j.stg || {})[x.k] || {}, extra = "";
         if(x.g === "q" && !x.skip){
           var tn = gx.tel !== "1" && !x.done && x.plan && addDays(x.plan, -7) <= today();
@@ -469,7 +568,7 @@ textarea{min-height:90px;resize:vertical}
         var tline = tc ? '<div class="' + (tc.ng && !tc.done ? "late" : "sub") + '" style="font-size:.82rem">工事の最低2週間前：' + md(tc.lim) + 'までに出す' + (tc.ng && !tc.done ? "　間に合っていません" : "") + '</div>' : (x.k === "todoke" && !x.skip && !x.done ? '<div class="sub" style="font-size:.82rem">工事の最低2週間前までに出す（工事の日にちを入れると期限が出ます）</div>' : "");
         return hd + '<div class="tli ' + cls + (x.g === "w" || x.g === "q" ? " w" : "") + '"><button type="button" class="dot" data-sg="' + x.k + '"' + (x.auto ? " disabled" : "") + ' aria-label="' + x.n + 'を済みにする">' + (x.done ? "✓" : x.i + 1) + '</button><div class="bd"><div class="nm">' + x.n + (x.g === "q" ? ' <span class="tag t0">検査</span>' : "") + (x.auto ? ' <span class="sub" style="display:inline">（部材の状態から自動）</span>' : "") + (x.k === "juchu" && live(j.parts).length ? ' <span class="sub" style="display:inline">部材 発注済 ' + live(j.parts).filter(function(p){ return pstate(p) >= 1; }).length + "/" + live(j.parts).length + '</span>' : "") + skb + '</div>' + tline +
           (meta ? '<div class="meta">' + meta + '</div>' : "") + extra + '</div></div>';
-      }).join(""); })() + '</div>' +
+      }).join(""); })() + '<div class="row" style="margin-top:8px"><button type="button" id="exAdd">＋ この現場だけの作業を足す</button></div></div>' +
 
       '<h2>作業指示</h2><textarea data-f="memo" placeholder="何をどうするか、注意すること、持っていく物、お客さんとの約束 など">' + esc(j.memo) + '</textarea>' +
       '<h2>日報 <small>その日に誰が何をしたか</small></h2><div class="box"><div class="g2" style="grid-template-columns:auto 1fr;align-items:center"><input type="date" id="nipD" value="' + today() + '" style="width:140px"><span class="sub">' + esc(me() || "（名前はメニューの設定で）") + '</span></div><textarea id="nipT" placeholder="例：ハツリ完了。ガラ2t搬出。明日掘削、ユンボ8時着" style="margin-top:6px;min-height:70px"></textarea><div class="row" style="margin-top:6px"><button type="button" class="main right" id="nipAdd">日報を残す</button></div></div>' +
@@ -590,6 +689,9 @@ textarea{min-height:90px;resize:vertical}
     if(b.dataset.gv){ gMode = b.dataset.gv; return drawList(); }
     if(b.dataset.jf){ jf = b.dataset.jf; return drawList(); }
     if(b.dataset.open){ location.hash = "j=" + b.dataset.open; return; }
+    if(b.id === "impPdf") return document.getElementById("file3").click();
+    if(b.id === "impBack"){ e.preventDefault(); imp = null; return drawList(); }
+    if(b.id === "impGo"){ if(!document.getElementById("impName").value.trim()){ alert("工事名を入れてください"); return; } return impCreate(); }
     if(b.id === "add"){
       var id = uid(); st.jobs[id] = {name:"", state:"0", crew:"", by0:me(), at0:new Date().toISOString(), steps:{}, parts:{}, pics:{}}; keep(id);
       location.hash = "j=" + id; return;
@@ -615,7 +717,9 @@ textarea{min-height:90px;resize:vertical}
     if(b.dataset.nx){ if(confirm("この日報を消しますか？")){ j.nippo[b.dataset.nx].del = "1"; save(); drawJob(); } return; }
     if(b.id === "doPrint"){ return printJob(j); }
     if(b.dataset.sg){ j.stg = j.stg || {}; var g = j.stg[b.dataset.sg] = j.stg[b.dataset.sg] || {}; var on = g.done !== "1"; g.done = on ? "1" : ""; g.d = on ? today() : ""; g.by = on ? me() : "";
-      var pg2 = prog(j), ki = STG.map(function(t){ return t.k; }).indexOf(b.dataset.sg); if(!pg2.next) j.state = "2"; else if(on && j.state === "0" && (STG[ki].g === "w" || STG[ki].g === "q")) j.state = "1"; save(); return drawJob(); }
+      var pg2 = prog(j), sx0 = stg(j).filter(function(t){ return t.k === b.dataset.sg; })[0]; if(!pg2.next) j.state = "2"; else if(on && j.state === "0" && sx0 && (sx0.g === "w" || sx0.g === "q")) j.state = "1"; save(); return drawJob(); }
+    if(b.dataset.exx){ if(confirm("「" + ((j.stg[b.dataset.exx] || {}).n || "") + "」を工程から消しますか？")){ j.stg[b.dataset.exx].del = "1"; save(); drawJob(); } return; }
+    if(b.id === "exAdd"){ var en = prompt("作業の名前（例：ノズル製作、アスファルト舗装）"); if(!en || !en.trim()) return; j.stg = j.stg || {}; j.stg["x_" + uid()] = {n:en.trim(), plan:"", to:""}; save(); return drawJob(); }
     if(b.dataset.sk){ j.stg = j.stg || {}; var g2 = j.stg[b.dataset.sk] = j.stg[b.dataset.sk] || {}; g2.skip = g2.skip === "1" ? "" : "1"; save(); return drawJob(); }
     if(b.dataset.sx){ j.steps[b.dataset.sx].del = "1"; save(); return drawJob(); }
     if(b.id === "addPart"){ var pid = uid(); (j.parts = j.parts || {})[pid] = {kind:"計量器", state:"0", at0:new Date().toISOString()}; save(); drawJob();
@@ -651,7 +755,9 @@ textarea{min-height:90px;resize:vertical}
     if(t.dataset.pf && t.tagName !== "SELECT"){ j.parts[t.closest("[data-part]").dataset.part][t.dataset.pf] = t.value; save(); return; }
   });
   app.addEventListener("change", function(e){
-    var t = e.target, j = cur && job(cur); if(!j) return;
+    var t = e.target;
+    if(t.dataset.imp && imp){ imp.tasks[+t.dataset.imp].to2 = t.value; imp.name = document.getElementById("impName").value; imp.site = document.getElementById("impSite").value; return drawImp(); }
+    var j = cur && job(cur); if(!j) return;
     if(t.dataset.tel){ j.stg = j.stg || {}; var gt = j.stg[t.dataset.tel] = j.stg[t.dataset.tel] || {}; gt.tel = t.checked ? "1" : ""; gt.telD = t.checked ? today() : ""; gt.telBy = t.checked ? me() : ""; save(); return drawJob(); }
     if(t.dataset.sd){ j.steps[t.dataset.sd].done = t.checked ? "1" : ""; j.steps[t.dataset.sd].by = t.checked ? me() : ""; save(); t.closest(".step").classList.toggle("done", t.checked); return; }
     if(t.dataset.pf && t.tagName === "SELECT"){ j.parts[t.closest("[data-part]").dataset.part].kind = t.value; save(); return; }
@@ -663,6 +769,11 @@ textarea{min-height:90px;resize:vertical}
     j.steps[uid()] = {t:v, done:"", o:String(n + 1)}; save(); drawJob();
     var ns = document.getElementById("newStep"); if(ns) ns.focus();
   });
+  document.getElementById("file3").onchange = async function(){ var fl = (this.files || [])[0]; this.value = ""; if(!fl) return;
+    app.insertAdjacentHTML("afterbegin", '<div class="note" id="impWait">PDFを読んでいます…</div>');
+    try{ imp = await readPlanPdf(fl); if(!imp.tasks.length) throw new Error("線（作業の日にち）が見つかりません"); cur = null; drawImp(); scrollTo(0, 0); }
+    catch(err){ imp = null; var w = document.getElementById("impWait"); if(w) w.remove(); alert("この工程表は読めませんでした：" + (err.message || err)); }
+  };
   ["file", "file2"].forEach(function(id){ document.getElementById(id).onchange = function(){ var fs = Array.from(this.files || []); this.value = ""; if(fs.length) addPics(fs); }; });
 
   function route(){

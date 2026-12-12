@@ -102,7 +102,19 @@ textarea{min-height:70px}
     other:{n:"そのほか（当別・帯広・江別・小樽・室蘭・千歳など）", ate:"", form:"釧路の様式16の形で作ります。その消防の様式があれば送ってください"}};
   var KEIT = ["ハイオク", "レギュラー", "軽油", "灯油"], KAN = ["吸引管", "注油管", "送油管"];
   var HOAN = "工事用消火器（10型×2本）を設置し、工事範囲を区画して関係者以外の立入りを禁止する。火気厳禁とし、作業は乙種第4類危険物取扱者が行う。";
-  var STEPS = ["現場", "お客さん・許可", "危険物", "工事と日程", "人と連絡先", "添付", "確認・完成"];
+  var STEPDEF = {site:"現場", owner:"お客さん・許可", hz:"危険物", meisai:"構造設備明細書", work:"工事と日程", people:"人と連絡先", att:"添付", done:"確認・完成"};
+  function SK(){ return f.kind === "keibi" ? ["site","owner","hz","work","people","att","done"] : ["site","owner","hz","meisai","work","people","att","done"]; }
+  var KIND = {keibi:"軽微な変更（パイプコーティング）", henko:"変更許可", henkokari:"変更許可＋仮使用"};
+  var HKT = {pipe:"配管の入替え", kin:"計量機の入替え", kzo:"計量機の増設", tank:"地下タンクの入替え", frp:"地下タンクのFRP化"};
+  var HKS = {   // 工程の段取り（1つ1日。直せます）
+    tank:["ハツリ", "掘削", "既設タンク撤去", "タンク据付", "配管工事", "中間検査（気密試験）", "埋戻し", "配筋", "配筋検査", "コンクリート打設", "養生", "養生"],
+    frp:["油抜き・タンク内清掃", "換気・ガス検知", "タンク内面下地処理", "FRPライニング施工", "硬化養生", "ピンホール検査", "マンホール復旧"],
+    pipe:["ハツリ", "掘削", "既設配管撤去", "配管工事", "中間検査（気密試験）", "埋戻し", "配筋", "配筋検査", "コンクリート打設", "養生", "養生"],
+    kin:["既設計量機撤去", "基礎・アイランド工事", "計量機据付", "配管・配線接続", "試運転"],
+    kzo:["基礎・アイランド工事", "計量機据付", "配管・配線接続", "試運転"]};
+  function blankMeisai(){ var r = function(){ return {kata:"", su:"", douro:"", shiki:""}; }; return {gaiyou:"自動車用燃料油の給油販売、これに伴うサービス業務を行う。", shikichi:"", maguchi:"", okuyuki:"", chuyu:"無", chuyuYoki:false, chuyuIdo:false, hosou:"コンクリート", hosouEtc:"",
+    kai:"", kenchiku:"", suihei:"", kabe:"", hashira:"", yuka:"", hari:"", yane:"", mado:"", deiri:"", joukai:"無", joukaiYouto:"", hisashi:"無", hisashiM:"", yoto:[["",""],["",""],["",""],["",""],["",""],["",""]], heiK:"", heiH:"", hame:"無", hameEtc:"",
+    kyu:[r()], chu:[], fuzui:"", denki:"", shoka:"", keihou:"", hinan:"", kaki:"", tairyu:"地盤面", tairyuEtc:"", ryu:"排水溝", ryuEtc:"", sennyou:"", kaishu:"無", haiyu:"", kani:""}; }
 
   // ===== 共有（お客さんごとの覚え・人の名簿）は非公開の保管場所へ =====
   var KEY = "shobo";
@@ -114,9 +126,10 @@ textarea{min-height:70px}
   // ===== 今の申請（この端末の下書き） =====
   var f; try{ f = JSON.parse(localStorage.getItem("shobo-draft")); }catch(e){}
   if(!f) f = blank();
-  (function(){ var b = blank(); ["fire","kansei","chiiki","hoan"].forEach(function(k){ if(f[k] == null) f[k] = b[k]; }); })();
+  (function(){ var b = blank(); ["fire","kansei","chiiki","hoan","kind","hk","meisai","kijun","chakkoSoku","sonota"].forEach(function(k){ if(f[k] == null) f[k] = b[k]; }); if(!f.att.etc) f.att.etc = []; })();
   function blank(){ var t = today(); return {step:0, todoke:t, atesaki:"", site:{name:"", addr:"", use:"給油取扱所", betsu:"取扱所", kubun:"給油取扱所"}, owner:{addr:"", company:"", rep:"", tel:""},
-    permit:{date:"", no:""}, hz:[], bai:"", keit:"ハイオク", kan:"吸引管", nkei:1, work:"", reason:"老朽化のため", start:"", ndase:2, days:{}, fuku:[], tantou:{name:"", tel:"", mobile:""}, hosp:{name:"", tel:""}, att:{annai:[], haichi:[]}, fire:"kushiro", kansei:{date:"", no:"", kigou:""}, chiiki:{bouka:"", youto:""}, hoan:""}; }
+    permit:{date:"", no:""}, hz:[], bai:"", keit:"ハイオク", kan:"吸引管", nkei:1, work:"", reason:"老朽化のため", start:"", ndase:2, days:{}, fuku:[], tantou:{name:"", tel:"", mobile:""}, hosp:{name:"", tel:""}, att:{annai:[], haichi:[], etc:[]}, fire:"kushiro", kansei:{date:"", no:"", kigou:""}, chiiki:{bouka:"", youto:""}, hoan:"",
+    kind:"keibi", hk:{types:[], oils:[], kn:1, model:"", toil:"", tkl:"", tn:1}, meisai:blankMeisai(), kijun:{jo:"17", kou:"1", kjo:"", kkou:""}, chakkoSoku:false, sonota:""}; }
   function keep(){ try{ localStorage.setItem("shobo-draft", JSON.stringify(f)); }catch(e){} }
 
   var app = document.getElementById("app");
@@ -143,7 +156,7 @@ textarea{min-height:70px}
     var mem = st.sites[nk(name)];
     if(mem){ // 前に出したことがある現場：覚えを入れる
       ["atesaki","owner","permit","hz","bai","hosp","site"].forEach(function(k){ if(mem[k]) f[k] = JSON.parse(JSON.stringify(mem[k])); });
-      f.memo = "前に出した内容を入れました（" + (mem.last || "") + "）。変わっていないか確かめてください。"; if(mem.fire) f.fire = mem.fire; if(mem.kansei) f.kansei = JSON.parse(JSON.stringify(mem.kansei)); if(mem.chiiki) f.chiiki = JSON.parse(JSON.stringify(mem.chiiki));
+      f.memo = "前に出した内容を入れました（" + (mem.last || "") + "）。変わっていないか確かめてください。"; if(mem.fire) f.fire = mem.fire; if(mem.kansei) f.kansei = JSON.parse(JSON.stringify(mem.kansei)); if(mem.chiiki) f.chiiki = JSON.parse(JSON.stringify(mem.chiiki)); if(mem.meisai) f.meisai = JSON.parse(JSON.stringify(mem.meisai)); if(mem.kijun) f.kijun = JSON.parse(JSON.stringify(mem.kijun));
     } else if(s){
       f.site.name = (s.site || "") + (s.fac ? "　" + s.fac : ""); f.site.addr = s.addr || f.site.addr;
       var city = (s.addr || "").match(/^(?:北海道)?(.+?[市町村])/); if(city){ var c = city[1], hit = Object.keys(FIRE).filter(function(k){ return FIRE[k].n.indexOf(c) === 0; })[0]; if(c === "北見市") hit = "kitami"; f.fire = hit || "other"; f.atesaki = hit ? FIRE[hit].ate : (/市$/.test(c) ? c + "長" : ""); }
@@ -160,20 +173,88 @@ textarea{min-height:70px}
   function calcBai(hz){ var b = 0; hz.forEach(function(h){ b += (+h.l || 0) / (RUI[h.rui] || 1000); }); return b ? (Math.floor(b * 10) / 10).toFixed(1) : ""; }
 
   function autoDays(){
-    if(!f.start) return; var d = {}, s = f.start, n = Math.max(1, +f.ndase || 1), k = f.kan || "吸引管";
+    if(!f.start) return;
+    if(f.kind !== "keibi"){ // 変更許可：選んだ工事の段取りを日曜を飛ばして並べる
+      var seq = [], seen = {}, nx = function(d){ d = addD(d, 1); while(new Date(d + "T00:00:00").getDay() === 0) d = addD(d, 1); return d; };
+      ["tank","frp","pipe","kin","kzo"].forEach(function(t){ if(f.hk.types.indexOf(t) >= 0) HKS[t].forEach(function(x){ if(x === "養生" || !seen[x]){ seen[x] = 1; seq.push(x); } }); });
+      seq.push("完成検査・片付け");
+      var dd = {}, cur = f.start; dd[cur] = ["移動・準備", seq[0]];
+      for(var j = 1; j < seq.length; j++){ cur = nx(cur); dd[cur] = [seq[j]]; }
+      f.days = dd; f.end = cur; return;
+    } var d = {}, s = f.start, n = Math.max(1, +f.ndase || 1), k = f.kan || "吸引管";
     d[s] = ["移動", "準備", k + "洗浄", "コンプレッサー搬入"];
     for(var i = 1; i <= n; i++) d[addD(s, i)] = [k + "打設"];
     var e = addD(s, n + 1); d[e] = [k + "復旧", "移動", "", "コンプレッサー搬入"]; d[addD(e, 1)] = ["予備日"];
     f.days = d; f.end = e;
   }
-  function workText(){ return "地下埋設配管" + (["","１","２","３","４","５"][+f.nkei] || f.nkei) + "系統(" + f.keit + f.kan + ")のパイプコーティング"; }
+  function workText(){ if(f.kind !== "keibi") return hkText(); return "地下埋設配管" + (["","１","２","３","４","５"][+f.nkei] || f.nkei) + "系統(" + f.keit + f.kan + ")のパイプコーティング"; }
+
+  function hkText(){
+    var h = f.hk, a = [], ty = h.types, n = function(v){ return +v > 1 ? v + "基" : ""; };
+    var tk = "地下専用タンク（" + (h.toil || "") + (h.tkl ? " " + h.tkl + "kL" : "") + "）" + n(h.tn);
+    if(ty.indexOf("tank") >= 0) a.push(tk + "の入替え");
+    if(ty.indexOf("frp") >= 0) a.push(tk + "の内面FRPライニング");
+    if(ty.indexOf("pipe") >= 0) a.push("地下埋設配管（" + (h.oils.join("・") || "") + "）の入替え");
+    if(ty.indexOf("kin") >= 0) a.push("固定給油設備（計量機）" + (h.kn || 1) + "基の入替え" + (h.model ? "（" + h.model + "）" : ""));
+    if(ty.indexOf("kzo") >= 0) a.push("固定給油設備（計量機）" + (h.kn || 1) + "基の増設" + (h.model ? "（" + h.model + "）" : ""));
+    return a.join("、");
+  }
+  function defSonota(){ return f.kind === "henkokari" ? "変更工事に係る部分以外の部分を仮使用する。" : "完成検査済証交付までの間、変更部分を使用しない。"; }
+  // 入力の部品
+  function IN(path, label, ph, ex){ var v = path.split(".").reduce(function(o, k){ return o == null ? "" : o[k]; }, f); return '<div class="field"><span>' + label + '</span><input data-k="' + path + '" value="' + esc(v == null ? "" : v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : "") + (ex || "") + '></div>'; }
+  function CH(path, opts, label){ var v = path.split(".").reduce(function(o, k){ return o == null ? "" : o[k]; }, f); return '<div class="field">' + (label ? '<span>' + label + '</span>' : "") + '<div class="chips">' + opts.map(function(o){ return '<button type="button" data-ch="' + path + '" data-v="' + esc(o) + '" aria-pressed="' + (v === o) + '">' + esc(o) + '</button>'; }).join("") + '</div></div>'; }
+  function TG(path, label){ var v = path.split(".").reduce(function(o, k){ return o == null ? "" : o[k]; }, f); return '<button type="button" data-tg="' + path + '" aria-pressed="' + !!v + '">' + label + '</button>'; }
+
+  function yotoSum(c){ var t = 0; f.meisai.yoto.forEach(function(r){ t += parseFloat(String(r[c]).replace(/,/g, "")) || 0; }); return t ? String(Math.round(t * 100) / 100) : ""; }
+  function meisaiUI(){
+    var m = f.meisai, P = "meisai.";
+    var rows = function(k, t){ return '<div class="box"><b>' + t + '</b>' + m[k].map(function(r, i){ return '<div class="g2" style="margin-top:8px;grid-template-columns:2fr 1fr">' + IN(P + k + "." + i + ".kata", "型式（ホースの長さ）", "例：○○型計量機（ホースの長さ4m）") + IN(P + k + "." + i + ".su", "数", "3", ' inputmode="numeric"') + '</div><div class="g2" style="grid-template-columns:1fr 1fr auto">' + IN(P + k + "." + i + ".douro", "道路境界線から(m)", "5.2", ' inputmode="decimal"') + IN(P + k + "." + i + ".shiki", "敷地境界線から(m)", "7.4", ' inputmode="decimal"') + '<button type="button" class="x" data-delrow="' + k + ":" + i + '" aria-label="消す" style="align-self:end">×</button></div>'; }).join("") + '<button type="button" data-addrow="' + k + '" style="margin-top:6px">＋ 型式を足す</button></div>'; };
+    return '<p class="sub">許可書についている前の明細書を見ながら入れてください。<b>工事が終わった後の姿</b>で書きます。一度入れると、次からこの現場は自動で入ります。</p>' +
+      '<div class="box"><b>敷地・空地（表）</b>' + IN(P + "gaiyou", "事業の概要") +
+      '<div class="g2">' + IN(P + "shikichi", "敷地面積(㎡)", "1141.38", ' inputmode="decimal"') + '<div></div>' + IN(P + "maguchi", "給油空地 間口(m)", "42.22", ' inputmode="decimal"') + IN(P + "okuyuki", "奥行(m)", "17.90", ' inputmode="decimal"') + '</div>' +
+      CH(P + "chuyu", ["無", "有"], "注油空地") + (m.chuyu === "有" ? '<div class="chips">' + TG(P + "chuyuYoki", "容器詰替") + TG(P + "chuyuIdo", "移動貯蔵タンクに注入") + '</div>' : "") +
+      CH(P + "hosou", ["コンクリート", "その他"], "空地の舗装") + (m.hosou === "その他" ? IN(P + "hosouEtc", "その他の舗装") : "") + '</div>' +
+      '<div class="box"><b>建築物（給油取扱所の用に供する部分）</b><div class="g2" style="grid-template-columns:1fr 1fr 1fr">' + IN(P + "kai", "階数", "2", ' inputmode="numeric"') + IN(P + "kenchiku", "建築面積(㎡)", "160.40", ' inputmode="decimal"') + IN(P + "suihei", "水平投影面積(㎡)", "479.704", ' inputmode="decimal"') + '</div>' +
+      '<div class="g2">' + IN(P + "kabe", "壁", "コンクリート造") + IN(P + "hashira", "柱", "鉄筋コンクリート造") + IN(P + "yuka", "床", "コンクリート造") + IN(P + "hari", "はり", "鉄筋コンクリート造") + IN(P + "yane", "屋根", "折板") + IN(P + "mado", "窓", "アルミサッシ網入ガラス") + IN(P + "deiri", "出入口", "網入ガラス入りスチールドア") + '</div>' +
+      CH(P + "joukai", ["無", "有"], "上階の有無（給油取扱所以外）") + (m.joukai === "有" ? IN(P + "joukaiYouto", "上階の用途") + CH(P + "hisashi", ["無", "有"], "屋根又はひさし") + (m.hisashi === "有" ? IN(P + "hisashiM", "ひさしの出(m)", "", ' inputmode="decimal"') : "") : "") + '</div>' +
+      '<div class="box"><b>建築物の用途別面積(㎡)</b><div class="sub">左：床又は壁で区画された部分の1階の床面積　右：係員のみが出入りするものを除く床面積（2階以上を含む。2・3・6号だけ）</div>' +
+      m.yoto.map(function(r, i){ return '<div class="g2" style="grid-template-columns:auto 1fr 1fr;align-items:end"><b style="padding-bottom:12px">第' + (i + 1) + '号</b>' + IN(P + "yoto." + i + ".0", "1階", "", ' inputmode="decimal"') + ([1, 2, 5].indexOf(i) >= 0 ? IN(P + "yoto." + i + ".1", "床面積", "", ' inputmode="decimal"') : "<div></div>") + '</div>'; }).join("") +
+      '<div class="sub">計：' + (yotoSum(0) || "―") + '㎡ ／ ' + (yotoSum(1) || "―") + '㎡（自動）</div></div>' +
+      '<div class="box"><b>周囲の塀又は壁</b><div class="g2">' + IN(P + "heiK", "構造等", "鉄筋コンクリート造") + IN(P + "heiH", "高さ(m)", "2", ' inputmode="decimal"') + '</div>' + CH(P + "hame", ["無", "網入りガラス", "その他"], "はめごろし戸") + (m.hame === "その他" ? IN(P + "hameEtc", "はめごろし戸（その他）") : "") + '</div>' +
+      rows("kyu", "固定給油設備（裏）") + rows("chu", "固定注油設備（灯油など。なければ空のまま）") +
+      '<div class="box"><b>附随設備・電気・消防など</b>' + IN(P + "fuzui", "附随設備の概要", "リフト、オイルチェンジャー、門型洗車機、コンプレッサー") + IN(P + "denki", "電気設備", "金属管配線で施工") + IN(P + "shoka", "消火設備", "第5種粉末消火器 6kg×6本") +
+      IN(P + "keihou", "警報設備", "加入電話（○○○－○○○○）") + IN(P + "hinan", "避難設備", "") + IN(P + "kaki", "事務所等その他火気使用設備", "ポット式灯油ストーブ") + '</div>' +
+      '<div class="box"><b>措置</b>' + CH(P + "tairyu", ["地盤面", "その他"], "滞留防止措置（地盤面を高くし傾斜を設ける）") + (m.tairyu === "その他" ? IN(P + "tairyuEtc", "その他の措置") : "") +
+      CH(P + "ryu", ["排水溝", "その他"], "流出防止措置（排水溝及び油分離装置）") + (m.ryu === "その他" ? IN(P + "ryuEtc", "その他の措置") : "") + '</div>' +
+      '<div class="box"><b>タンク設備</b>' + IN(P + "sennyou", "専用タンク（容量×基数）", "48,000L×1基、30,000L×2基") + CH(P + "kaishu", ["無", "有"], "可燃性蒸気回収設備") +
+      '<div class="g2">' + IN(P + "haiyu", "廃油タンク等", "2,000L×1基") + IN(P + "kani", "簡易タンク", "") + '</div><p class="sub">専用タンク・廃油タンクは、地下タンク貯蔵所構造設備明細書（様式第4のホ）を添付します（添付の画面で）。</p></div>';
+  }
+  function workUI(){
+    var h = f.hk, ty = h.types;
+    return '<div class="box"><div class="field"><span>工事の種類（いくつでも）</span><div class="chips">' + Object.keys(HKT).map(function(k){ return '<button type="button" data-hkt="' + k + '" aria-pressed="' + (ty.indexOf(k) >= 0) + '">' + HKT[k] + '</button>'; }).join("") + '</div></div>' +
+      (ty.indexOf("pipe") >= 0 ? '<div class="field"><span>入れ替える配管の油種</span><div class="chips">' + KEIT.map(function(k){ return '<button type="button" data-hkoil="' + k + '" aria-pressed="' + (h.oils.indexOf(k) >= 0) + '">' + k + '</button>'; }).join("") + '</div></div>' : "") +
+      (ty.indexOf("kin") >= 0 || ty.indexOf("kzo") >= 0 ? '<div class="g2" style="grid-template-columns:1fr 2fr">' + IN("hk.kn", "計量機の基数", "", ' type="number" min="1" max="20"') + IN("hk.model", "新しい計量機の型式", "例：○○型") + '</div>' : "") +
+      (ty.indexOf("tank") >= 0 || ty.indexOf("frp") >= 0 ? '<div class="g2" style="grid-template-columns:1fr 1fr 1fr">' + IN("hk.toil", "タンクの油種", "レギュラー") + IN("hk.tkl", "容量(kL)", "30", ' inputmode="decimal"') + IN("hk.tn", "基数", "", ' type="number" min="1" max="9"') + '</div>' : "") +
+      '<div class="field"><span>変更の内容（自動。直せます）</span><textarea data-k="work" rows="2">' + esc(f.work || workText()) + '</textarea></div>' + (f.workEdited ? '<button type="button" id="workReset">自動の文に戻す</button>' : "") +
+      IN("reason", "変更の理由", "老朽化のため") +
+      '<div class="field"><span>位置、構造及び設備の基準に係る区分</span><div class="g2" style="grid-template-columns:auto 1fr auto 1fr auto;align-items:center">令第<input data-k="kijun.jo" value="' + esc(f.kijun.jo) + '" inputmode="numeric">条第<input data-k="kijun.kou" value="' + esc(f.kijun.kou) + '" inputmode="numeric">項</div>' +
+      '<div class="g2" style="grid-template-columns:auto 1fr auto 1fr auto;align-items:center;margin-top:4px">（規則第<input data-k="kijun.kjo" value="' + esc(f.kijun.kjo) + '">条第<input data-k="kijun.kkou" value="' + esc(f.kijun.kkou) + '">項）</div><span class="sub">屋外の給油取扱所は 令第17条第1項。規則は要るときだけ。</span></div>' +
+      IN("sonota", "その他必要な事項", defSonota()) + '<p class="sub">空なら「' + esc(defSonota()) + '」と書きます。</p></div>' +
+      '<div class="box"><div class="g2"><div class="field"><span>着工日（工程表）</span><input type="date" data-k="start" value="' + esc(f.start) + '"></div><div class="field"><span>申請書の着工予定期日</span><div class="chips">' + TG("chakkoSoku", "「許可後即日」と書く") + '</div></div></div>' +
+      '<button type="button" id="autoDays">工程を自動で入れる</button><p class="sub">選んだ工事の段取りを1日ずつ、日曜を飛ばして並べます。下で直せます。</p>' +
+      (f.start ? Object.keys(f.days).sort().map(function(k){ var v = f.days[k]; return '<div class="day"><b>' + md(k) + '</b><div>' + [0,1,2,3].map(function(i){ return '<input data-day="' + k + '" data-i="' + i + '" value="' + esc(v[i] || "") + '">'; }).join("") + '</div></div>'; }).join("") : "") +
+      (f.end ? '<div class="field" style="margin-top:8px"><span>完成予定期日</span><input type="date" data-k="end" value="' + esc(f.end) + '"></div>' : "") + '</div>';
+  }
 
   // ===== 画面 =====
   function draw(){
-    var s = f.step, h = '<a class="back" href="./index.html">← メニューに戻る</a><h1>消防申請</h1><p class="lead">パイプコーティングの軽微な変更届出。順番に入れると、提出用の一式（届出書・委任状・案内図・配置図・工程表・遵守事項・緊急時連絡系統図・工法説明・Tコート資料）ができます。</p>' +
+    var KS = SK(); if(f.step >= KS.length) f.step = KS.length - 1; var s = f.step, key = KS[s], STEPS = KS.map(function(k){ return STEPDEF[k]; });
+    var h = '<a class="back" href="./index.html">← メニューに戻る</a><h1>消防申請</h1><p class="lead">' + (f.kind === "keibi" ? "パイプコーティングの軽微な変更届出。順番に入れると、提出用の一式（届出書・委任状・案内図・配置図・工程表・遵守事項・緊急時連絡系統図・工法説明・Tコート資料）ができます。" : "変更許可申請" + (f.kind === "henkokari" ? "（仮使用承認と同時）" : "") + "。順番に入れると、申請書・構造設備明細書・委任状・案内図・配置図・図面・工程表・遵守事項・緊急時連絡系統図の一式ができます。") + '</p>' +
       '<div class="steps">' + STEPS.map(function(t, i){ return '<i class="' + (i < s ? "d" : i === s ? "n" : "") + '" title="' + t + '"></i>'; }).join("") + '</div><h2>' + (s + 1) + "．" + STEPS[s] + '</h2>';
-    if(s === 0){
-      h += '<div class="box"><div class="field"><span>現場（台帳から選ぶか、名前を入れる）</span><input id="siteIn" list="dl" value="' + esc(f.siteRaw || "") + '" placeholder="例：釧路アポロ石油 副港給油所"><datalist id="dl"></datalist></div>' +
+    if(key === "site"){
+      h += '<div class="box"><div class="field"><span>申請の種類</span><div class="chips">' + Object.keys(KIND).map(function(k){ return '<button type="button" data-kind="' + k + '" aria-pressed="' + (f.kind === k) + '">' + KIND[k] + '</button>'; }).join("") + '</div>' +
+        (f.kind !== "keibi" ? '<span class="sub">変更許可は全国共通の様式（' + (f.kind === "henkokari" ? "様式第7の2" : "様式第5") + '）＋給油取扱所構造設備明細書（様式第4のリ）で作ります。</span>' : "") + '</div></div>' +
+        '<div class="box"><div class="field"><span>現場（台帳から選ぶか、名前を入れる）</span><input id="siteIn" list="dl" value="' + esc(f.siteRaw || "") + '" placeholder="例：釧路アポロ石油 副港給油所"><datalist id="dl"></datalist></div>' +
         '<div class="field"><span>届出先の消防</span><select id="fireSel">' + Object.keys(FIRE).map(function(k){ return '<option value="' + k + '"' + ((f.fire || "kushiro") === k ? " selected" : "") + '>' + FIRE[k].n + '</option>'; }).join("") + '</select><span class="sub">' + esc(FIRE[f.fire || "kushiro"].form) + (FIRE[f.fire || "kushiro"].note ? "　※" + esc(FIRE[f.fire || "kushiro"].note) : "") + '</span></div>' +
         '<div class="g2"><div class="field"><span>届出日</span><input type="date" data-k="todoke" value="' + esc(f.todoke) + '"></div><div class="field"><span>届出先</span><input data-k="atesaki" value="' + esc(f.atesaki) + '" placeholder="例：釧路市長"></div></div>' +
         (f.memo ? '<div class="note">' + esc(f.memo) + '</div>' : "") +
@@ -182,24 +263,28 @@ textarea{min-height:70px}
         '<div class="g2"><div class="field"><span>製造所等の別</span><input data-k="site.betsu" value="' + esc(f.site.betsu) + '"></div><div class="field"><span>区分</span><input data-k="site.kubun" value="' + esc(f.site.kubun) + '"></div></div>' +
         '<p class="sub">別と区分は両方書きます（「取扱所」が抜けると消防に直されます）。</p>' +
         '<button type="button" id="reset" style="margin-top:4px">はじめからやり直す</button></div>';
-    } else if(s === 1){
+    } else if(key === "owner"){
       h += '<div class="box"><b>届出者（お客さん）</b>' +
         '<div class="field" style="margin-top:8px"><span>会社名</span><input data-k="owner.company" value="' + esc(f.owner.company) + '"></div>' +
         '<div class="field"><span>代表者（役職から）</span><input data-k="owner.rep" value="' + esc(f.owner.rep) + '" placeholder="例：代表取締役　○○ ○○"></div>' +
         '<div class="field"><span>会社の住所</span><input data-k="owner.addr" value="' + esc(f.owner.addr) + '"></div>' +
         '<div class="field"><span>電話（緊急時連絡系統図に出る）</span><input data-k="owner.tel" inputmode="tel" value="' + esc(f.owner.tel) + '"></div></div>' +
         '<div class="box"><b>許可（許可書のとおり）</b><div class="g2" style="margin-top:8px"><div class="field"><span>許可年月日</span><input data-k="permit.date" value="' + esc(f.permit.date) + '" placeholder="昭和 45 年 10 月 14 日"></div><div class="field"><span>番号</span><input data-k="permit.no" inputmode="numeric" value="' + esc(f.permit.no) + '" placeholder="130"></div></div>' +
-        (FIRE[f.fire || "kushiro"].kansei ? '<div class="g2"><div class="field"><span>完成検査年月日</span><input data-k="kansei.date" value="' + esc(f.kansei.date) + '" placeholder="昭和 45 年 11 月 20 日"></div><div class="field"><span>完成検査の番号</span><input data-k="kansei.no" value="' + esc(f.kansei.no) + '"></div></div><p class="sub">' + esc(FIRE[f.fire].n) + 'の様式は完成検査済証の日付と番号も要ります。</p>' : "") +
-        (f.fire === "sapporo" ? '<div class="g2"><div class="field"><span>許可番号の記号（札消の後）</span><input data-k="permit.kigou" value="' + esc(f.permit.kigou || "") + '" placeholder="例：中"></div><div class="field"><span>完成検査の記号</span><input data-k="kansei.kigou" value="' + esc(f.kansei.kigou || "") + '"></div></div>' +
-          '<div class="g2"><div class="field"><span>防火地域別</span><input data-k="chiiki.bouka" value="' + esc(f.chiiki.bouka) + '" placeholder="例：準防火地域"></div><div class="field"><span>用途地域別</span><input data-k="chiiki.youto" value="' + esc(f.chiiki.youto) + '" placeholder="例：商業地域"></div></div>' : "") + '</div>';
-    } else if(s === 2){
+        (FIRE[f.fire || "kushiro"].kansei && f.kind === "keibi" ? '<div class="g2"><div class="field"><span>完成検査年月日</span><input data-k="kansei.date" value="' + esc(f.kansei.date) + '" placeholder="昭和 45 年 11 月 20 日"></div><div class="field"><span>完成検査の番号</span><input data-k="kansei.no" value="' + esc(f.kansei.no) + '"></div></div><p class="sub">' + esc(FIRE[f.fire].n) + 'の様式は完成検査済証の日付と番号も要ります。</p>' : "") +
+        (f.fire === "sapporo" ? '<div class="g2"><div class="field"><span>許可番号の記号（札消の後）</span><input data-k="permit.kigou" value="' + esc(f.permit.kigou || "") + '" placeholder="例：中"></div><div class="field"><span>完成検査の記号</span><input data-k="kansei.kigou" value="' + esc(f.kansei.kigou || "") + '"></div></div>' : "") +
+        (f.fire === "sapporo" || f.kind !== "keibi" ? '<div class="g2"><div class="field"><span>防火地域別</span><input data-k="chiiki.bouka" value="' + esc(f.chiiki.bouka) + '" placeholder="例：準防火地域"></div><div class="field"><span>用途地域別</span><input data-k="chiiki.youto" value="' + esc(f.chiiki.youto) + '" placeholder="例：商業地域"></div></div>' : "") + '</div>';
+    } else if(key === "hz"){
       var cb = calcBai(f.hz);
       h += '<div class="box"><div class="sub" style="margin-bottom:6px">第四類。許可書の数量と同じにしてください。</div>' +
         f.hz.map(function(x, i){ return '<div class="hz"><select data-hz="' + i + '" data-f="rui">' + Object.keys(RUI).map(function(r){ return '<option' + (x.rui === r ? " selected" : "") + '>' + r + '</option>'; }).join("") + '</select><input data-hz="' + i + '" data-f="hin" value="' + esc(x.hin) + '" placeholder="品名"><input data-hz="' + i + '" data-f="l" inputmode="numeric" value="' + esc(x.l) + '" placeholder="L"><button type="button" class="x" data-hzx="' + i + '" aria-label="消す">×</button></div>'; }).join("") +
         '<button type="button" id="hzAdd">＋ 行を足す</button>' +
         '<div class="field" style="margin-top:12px"><span>指定数量の倍数（許可書の数字）</span><input data-k="bai" inputmode="decimal" value="' + esc(f.bai) + '"></div>' +
         '<div class="sub">計算すると <b>' + (cb || "―") + '倍</b>' + (f.bai && cb && Math.abs(+f.bai - +cb) >= 0.15 ? ' <span class="ng">　許可書の倍数と合いません。数量の写し間違いがないか見てください</span>' : (f.bai && cb ? "　合っています" : "")) + '</div></div>';
-    } else if(s === 3){
+    } else if(key === "meisai"){
+      h += meisaiUI();
+    } else if(key === "work" && f.kind !== "keibi"){
+      h += workUI();
+    } else if(key === "work"){
       h += '<div class="box"><div class="field"><span>コーティングする配管</span><div class="chips">' + KEIT.map(function(k){ return '<button type="button" data-keit="' + k + '" aria-pressed="' + (f.keit === k) + '">' + k + '</button>'; }).join("") + '</div></div>' +
         '<div class="field"><div class="chips">' + KAN.map(function(k){ return '<button type="button" data-kan="' + k + '" aria-pressed="' + (f.kan === k) + '">' + k + '</button>'; }).join("") + '</div></div>' +
         '<div class="g2"><div class="field"><span>系統の数</span><input data-k="nkei" type="number" min="1" max="9" value="' + esc(f.nkei) + '"></div><div class="field"><span>変更の理由</span><input data-k="reason" value="' + esc(f.reason) + '"></div></div>' +
@@ -208,22 +293,22 @@ textarea{min-height:70px}
         '<button type="button" id="autoDays">工程を自動で入れる</button><p class="sub">1日目：移動・準備・洗浄・コンプレッサー搬入 → 打設 → 復旧・移動 → 予備日。下で直せます。</p>' +
         (f.start ? Object.keys(f.days).sort().map(function(k){ var v = f.days[k]; return '<div class="day"><b>' + md(k) + '</b><div>' + [0,1,2,3].map(function(i){ return '<input data-day="' + k + '" data-i="' + i + '" value="' + esc(v[i] || "") + '">'; }).join("") + '</div></div>'; }).join("") : "") +
         (f.end ? '<div class="field" style="margin-top:8px"><span>完成日（工事完了予定年月日）</span><input type="date" data-k="end" value="' + esc(f.end) + '"></div>' : "") + '</div>';
-    } else if(s === 4){
+    } else if(key === "people"){
       var fl = st.conf.fuku || [];
       h += '<div class="box"><b>復代理人（委任状）</b><div class="chips" style="margin-top:8px">' + fl.map(function(n){ return '<button type="button" data-fuku="' + esc(n) + '" aria-pressed="' + (f.fuku.indexOf(n) >= 0) + '">' + esc(n) + '</button>'; }).join("") + '</div>' +
         '<div class="g2" style="margin-top:8px;grid-template-columns:1fr auto"><input id="fukuNew" placeholder="名前を足す（フルネーム）"><button type="button" id="fukuAdd">足す</button></div><p class="sub">足した名前は次から選ぶだけで済みます。</p></div>' +
         '<div class="box"><b>現場の担当（緊急時連絡系統図）</b><div class="field" style="margin-top:8px"><span>名前</span><input data-k="tantou.name" list="tl" value="' + esc(f.tantou.name) + '"><datalist id="tl">' + (st.conf.staff || []).map(function(x){ return '<option value="' + esc(x.name) + '">'; }).join("") + '</datalist></div>' +
         '<div class="g2"><div class="field"><span>会社の電話</span><input data-k="tantou.tel" inputmode="tel" value="' + esc(f.tantou.tel) + '"></div><div class="field"><span>携帯</span><input data-k="tantou.mobile" inputmode="tel" value="' + esc(f.tantou.mobile) + '"></div></div></div>' +
-        (FIRE[f.fire || "kushiro"].hoan ? '<div class="box"><b>保安対策（' + esc(FIRE[f.fire].n) + 'の様式）</b><textarea data-k="hoan" style="margin-top:8px">' + esc(f.hoan || HOAN) + '</textarea></div>' : "") +
+        (FIRE[f.fire || "kushiro"].hoan && f.kind === "keibi" ? '<div class="box"><b>保安対策（' + esc(FIRE[f.fire].n) + 'の様式）</b><textarea data-k="hoan" style="margin-top:8px">' + esc(f.hoan || HOAN) + '</textarea></div>' : "") +
         '<div class="box"><b>近くの救急病院</b><div class="g2" style="margin-top:8px"><div class="field"><span>病院名</span><input data-k="hosp.name" value="' + esc(f.hosp.name) + '"></div><div class="field"><span>電話</span><input data-k="hosp.tel" inputmode="tel" value="' + esc(f.hosp.tel) + '"></div></div></div>';
-    } else if(s === 5){
-      h += attBox("annai", "案内図", "Googleマップを印刷したPDFか、地図の画面の写真") + attBox("haichi", "配置図・施工図", "工事する配管を赤で書いたもの。社内の手書きメモは消してから") +
-        '<p class="sub">工法の説明（11ページ）とTコート資料（5ページ）は自動で付きます。</p>';
+    } else if(key === "att"){
+      h += attBox("annai", "案内図", "Googleマップを印刷したPDFか、地図の画面の写真") + attBox("haichi", "配置図・施工図", f.kind === "keibi" ? "工事する配管を赤で書いたもの。社内の手書きメモは消してから" : "変更する所を赤で書いたもの" + (f.kind === "henkokari" ? "。仮使用する範囲と工事の範囲を色分けした図も" : "")) +
+        (f.kind === "keibi" ? '<p class="sub">工法の説明（11ページ）とTコート資料（5ページ）は自動で付きます。</p>' : attBox("etc", "そのほかの図面・資料", "平面図・詳細図・配管図、計量機やタンクのカタログ・図面など。" + (f.hk.types.indexOf("tank") >= 0 ? "タンクを替えるときは地下タンク貯蔵所構造設備明細書（様式第4のホ）も" : "")));
     } else {
       var miss = check();
-      h += '<div class="box sum">' + [["届出日", wa(f.todoke)], ["届出先", f.atesaki], ["施設", f.site.name], ["設置場所", f.site.addr], ["区分", f.site.betsu + "　" + f.site.kubun], ["届出者", f.owner.company + "　" + f.owner.rep], ["許可", f.permit.date + "　第" + f.permit.no + "号"],
+      h += '<div class="box sum">' + [["種類", KIND[f.kind]], [f.kind === "keibi" ? "届出日" : "申請日", wa(f.todoke)], ["届出先", f.atesaki], ["施設", f.site.name], ["設置場所", f.site.addr], ["区分", f.site.betsu + "　" + f.site.kubun], ["届出者", f.owner.company + "　" + f.owner.rep], ["許可", f.permit.date + "　第" + f.permit.no + "号"],
         ["危険物", f.hz.map(function(x){ return x.hin + " " + (+x.l).toLocaleString() + "L"; }).join("、") + "　倍数 " + f.bai], ["工事内容", f.work || workText()], ["日程", f.start ? md(f.start) + "〜" + md(f.end) : ""],
-        ["復代理人", f.fuku.join("、")], ["担当", f.tantou.name + "　" + f.tantou.tel + "　" + f.tantou.mobile], ["病院", f.hosp.name + "　" + f.hosp.tel], ["添付", "案内図 " + f.att.annai.length + "枚・配置図 " + f.att.haichi.length + "枚"]]
+        ["復代理人", f.fuku.join("、")], ["担当", f.tantou.name + "　" + f.tantou.tel + "　" + f.tantou.mobile], ["病院", f.hosp.name + "　" + f.hosp.tel], ["添付", "案内図 " + f.att.annai.length + "枚・配置図 " + f.att.haichi.length + "枚" + (f.kind !== "keibi" ? "・そのほか " + f.att.etc.length + "枚" : "")]]
         .map(function(r){ return '<div><span class="sub">' + r[0] + '</span>　' + esc(r[1]) + '</div>'; }).join("") + '</div>' +
         (miss.length ? '<div class="note">まだ入っていないもの：' + miss.join("、") + '</div>' : "") +
         '<button type="button" class="main" id="make" style="width:100%;min-height:56px;font-size:1.1rem">一式を作る（印刷・PDF）</button>' +
@@ -232,7 +317,7 @@ textarea{min-height:70px}
     app.innerHTML = h;
     var dl = document.getElementById("dl"); if(dl) fillDl(dl);
     document.getElementById("prev").style.visibility = s ? "visible" : "hidden";
-    document.getElementById("next").style.display = s === STEPS.length - 1 ? "none" : "";
+    document.getElementById("next").style.display = s === KS.length - 1 ? "none" : "";
     keep();
   }
   function attBox(k, t, sub){
@@ -245,6 +330,7 @@ textarea{min-height:70px}
     if(!f.site.name) m.push("施設"); if(!f.atesaki) m.push("届出先"); if(!f.owner.company) m.push("届出者"); if(!f.permit.no) m.push("許可番号");
     if(!f.hz.length) m.push("危険物"); if(!f.start) m.push("日程"); if(!f.fuku.length) m.push("復代理人"); if(!f.tantou.name) m.push("担当");
     if(!f.att.annai.length) m.push("案内図"); if(!f.att.haichi.length) m.push("配置図");
+    if(f.kind !== "keibi"){ if(!f.hk.types.length) m.push("工事の種類"); if(!f.meisai.shikichi) m.push("明細書（敷地面積など）"); }
     return m;
   }
 
@@ -261,6 +347,8 @@ textarea{min-height:70px}
     if(t.id === "fireSel"){ f.fire = t.value; if(FIRE[f.fire].ate) f.atesaki = FIRE[f.fire].ate; draw(); return; }
     if(t.dataset.hz && t.dataset.f === "rui"){ f.hz[+t.dataset.hz].rui = t.value; draw(); return; }
     if(t.dataset.hz || t.dataset.k === "bai"){ draw(); return; }
+    if(t.dataset.k && /^hk\./.test(t.dataset.k)){ if(!f.workEdited) f.work = workText(); draw(); return; }
+    if(t.dataset.k && /^meisai\.yoto/.test(t.dataset.k)){ draw(); return; }
     if(t.dataset.k === "nkei" || t.dataset.k === "start" || t.dataset.k === "ndase"){ if(!f.workEdited) f.work = workText(); if(t.dataset.k !== "nkei"){ autoDays(); } draw(); return; }
     if(t.dataset.att){ addAtt(t.dataset.att, Array.from(t.files || [])); t.value = ""; return; }
   });
@@ -272,6 +360,14 @@ textarea{min-height:70px}
     if(b.dataset.keit){ f.keit = b.dataset.keit; if(!f.workEdited) f.work = workText(); draw(); return; }
     if(b.dataset.kan){ f.kan = b.dataset.kan; if(!f.workEdited) f.work = workText(); if(f.start) autoDays(); draw(); return; }
     if(b.id === "autoDays"){ autoDays(); draw(); return; }
+    if(b.dataset.kind){ if(f.kind !== b.dataset.kind){ f.kind = b.dataset.kind; f.workEdited = 0; f.work = workText(); if(f.start) autoDays(); } draw(); return; }
+    if(b.dataset.hkt){ var ty = f.hk.types, j = ty.indexOf(b.dataset.hkt); if(j >= 0) ty.splice(j, 1); else ty.push(b.dataset.hkt); if(!f.workEdited) f.work = workText(); if(f.start) autoDays(); draw(); return; }
+    if(b.dataset.hkoil){ var ol = f.hk.oils, q = ol.indexOf(b.dataset.hkoil); if(q >= 0) ol.splice(q, 1); else ol.push(b.dataset.hkoil); ol.sort(function(a, c){ return KEIT.indexOf(a) - KEIT.indexOf(c); }); if(!f.workEdited) f.work = workText(); draw(); return; }
+    if(b.dataset.ch){ setK(b.dataset.ch, b.dataset.v); draw(); return; }
+    if(b.dataset.tg){ var cur = b.dataset.tg.split(".").reduce(function(o, k){ return o[k]; }, f); setK(b.dataset.tg, !cur); draw(); return; }
+    if(b.dataset.addrow){ f.meisai[b.dataset.addrow].push({kata:"", su:"", douro:"", shiki:""}); draw(); return; }
+    if(b.dataset.delrow){ var pr = b.dataset.delrow.split(":"); f.meisai[pr[0]].splice(+pr[1], 1); draw(); return; }
+    if(b.id === "workReset"){ f.workEdited = 0; f.work = workText(); draw(); return; }
     if(b.dataset.fuku){ var n = b.dataset.fuku, i = f.fuku.indexOf(n); if(i >= 0) f.fuku.splice(i, 1); else f.fuku.push(n); draw(); return; }
     if(b.id === "fukuAdd"){ var v = document.getElementById("fukuNew").value.trim(); if(!v) return; st.conf.fuku = st.conf.fuku || []; if(st.conf.fuku.indexOf(v) < 0) st.conf.fuku.push(v); saveSt(); f.fuku.push(v); draw(); return; }
     if(b.dataset.attx){ var p = b.dataset.attx.split(":"); f.att[p[0]].splice(+p[1], 1); draw(); return; }
@@ -279,10 +375,11 @@ textarea{min-height:70px}
   });
   document.getElementById("prev").onclick = function(){ if(f.step > 0){ f.step--; draw(); scrollTo(0, 0); } };
   document.getElementById("next").onclick = function(){
-    if(f.step === 3 && !f.start){ alert("着工日を入れてください"); return; }
-    if(f.step === 3 && !Object.keys(f.days).length) autoDays();
+    var ck = SK()[f.step];
+    if(ck === "work" && !f.start){ alert("着工日を入れてください"); return; }
+    if(ck === "work" && !Object.keys(f.days).length) autoDays();
     if(!f.work) f.work = workText();
-    if(f.step < STEPS.length - 1){ f.step++; draw(); scrollTo(0, 0); }
+    if(f.step < SK().length - 1){ f.step++; draw(); scrollTo(0, 0); }
   };
 
   // ===== 添付：写真はそのまま、PDFは1ページずつ画像にする =====
@@ -403,6 +500,70 @@ textarea{min-height:70px}
   };
   function pForm(k){ return '<div class="pg min" style="font-size:10pt"><img class="full" src="./shobo-form-' + k + '.png" alt="" style="left:0;top:0;width:210mm;height:297mm;object-fit:fill">' + FORMS[k]() + '</div>'; }
 
+  // ===== 変更許可（全国共通の様式。白紙は札幌市の公開様式） =====
+  function Mk(x0, x1, y0, y1){ return '<div style="position:absolute;left:' + (x0 - .4) + 'mm;top:' + (y0 - .5) + 'mm;width:' + (x1 - x0 + .5) + 'mm;height:' + (y1 - y0 + 1) + 'mm;border:1px solid #000"></div>'; }
+  function bg(n){ return '<img class="full" src="./shobo-form-' + n + '.png" alt="" style="left:0;top:0;width:210mm;height:297mm;object-fit:fill">'; }
+  function pHenko(){
+    var K = f.kind === "henkokari", t = waParts(f.todoke), p = parseWa(f.permit.date), s0 = waParts(f.start), e = waParts(f.end);
+    // 様式第5と第7の2は欄の高さだけ違う
+    var Y = K ? {d:32.7, ate:44.4, ateW:43.5, sa:56.1, sn:61.9, oa:[66.8, 7], on:[73.8, 7], ba:[80.8, 7.3], ch:[94.1, 6.5], py:104.8, pY:[87.5, 105.1, 122.7], pNo:[158.0, 186.1], bt:[112.5, 11.9], bx:[103.1, 140.2], hz:[124.4, 11.9], hzX:[128.5, 161.4], kj:[137.6, 143.4], kjX:[98.2, 112.1, 133.4, 150.9], wk:[148.2, 6.3], rs:[154.5, 6], ck:[160.5, 6.1], ckX:[105.6, 147.2], so:[166.6, 6], dX:[158.7, 172.9, 186.9], tel:[164.2, 156.4]}
+                : {d:32.7, ate:44.4, ateW:40.5, sa:56.1, sn:67.8, oa:[78.6, 8.7], on:[87.3, 8.9], ba:[96.2, 8.7], ch:[111.5, 6.5], py:122.2, pY:[98.1, 112.2, 126.3], pNo:[165.3, 186.2], bt:[129.9, 11.9], bx:[108.4, 145.5], hz:[141.8, 11.9], hzX:[117.3, 134.9], kj:[155.0, 160.8], kjX:[105.3, 119.2, 140.5, 158.0], wk:[165.6, 9.5], rs:[175.1, 8.7], ck:[183.8, 6.8], ckX:[105.6, 150.2], so:[190.6, 6.5], dX:[160.5, 174.6, 188.6], tel:[165.2, 157.5]};
+    var h = [
+      Dt(Y.d, 3.7, Y.dX[0], Y.dX[1], Y.dX[2], t, 24),
+      Bx(17, Y.ate, Y.ateW, 3.7, esc(f.atesaki), {al:"r"}),
+      Bx(110.3, Y.sa, 47.4, 3.7, esc(f.owner.addr), {sz:9}), Bx(169, Y.sa, 20.5, 3.7, esc(f.owner.tel), {sz:8, al:"c"}),
+      Bx(110.3, Y.sn, 83, 3.7, ownerName(), {sz:9.5}),
+      Bx(62, Y.oa[0], Y.tel[1] - 63, Y.oa[1], esc(f.owner.addr)), Bx(Y.tel[0] + .8, Y.oa[0], 194.5 - Y.tel[0] - 1.5, Y.oa[1], esc(f.owner.tel), {sz:8.5}),
+      Bx(62, Y.on[0], 132, Y.on[1], ownerName()),
+      Bx(62, Y.ba[0], 132, Y.ba[1], esc(f.site.addr)),
+      Bx(62, Y.ch[0], 65.5, Y.ch[1], esc(f.chiiki.bouka), {al:"c"}), Bx(128.5, Y.ch[0], 66, Y.ch[1], esc(f.chiiki.youto), {al:"c"}),
+      Dt(Y.py, 3.7, Y.pY[0], Y.pY[1], Y.pY[2], p, 24),
+      (f.fire === "sapporo" && f.permit.kigou ? Bx(Y.pY[2] + 5, Y.py, Y.pNo[0] - Y.pY[2] - 6, 3.7, "札消" + esc(f.permit.kigou) + "許可", {al:"c", sz:9.5}) : ""),
+      Bx(Y.pNo[0], Y.py, Y.pNo[1] - Y.pNo[0], 3.7, esc(f.permit.no), {al:"c"}),
+      Bx(62, Y.bt[0], Y.bx[0] - 63, Y.bt[1], esc(f.site.betsu), {al:"c"}), Bx(Y.bx[1] + .5, Y.bt[0], 194.4 - Y.bx[1] - 1, Y.bt[1], esc(f.site.kubun), {al:"c"}),
+      Bx(62, Y.hz[0], Y.hzX[0] - 63, Y.hz[1], hzLines(), {sz:8, wrap:1}), Bx(Y.hzX[1] + .5, Y.hz[0], 194.4 - Y.hzX[1] - 1, Y.hz[1], esc(f.bai) + " 倍", {al:"c"}),
+      Bx(Y.kjX[0], Y.kj[0], Y.kjX[1] - Y.kjX[0], 3.7, esc(f.kijun.jo), {al:"c"}), Bx(Y.kjX[2], Y.kj[0], Y.kjX[3] - Y.kjX[2], 3.7, esc(f.kijun.kou), {al:"c"}),
+      Bx(Y.kjX[0], Y.kj[1], Y.kjX[1] - Y.kjX[0], 3.7, esc(f.kijun.kjo), {al:"c"}), Bx(Y.kjX[2], Y.kj[1], Y.kjX[3] - Y.kjX[2], 3.7, esc(f.kijun.kkou), {al:"c"}),
+      Bx(62, Y.wk[0], 132, Y.wk[1], esc(f.work || workText()), {wrap:1}),
+      Bx(62, Y.rs[0], 132, Y.rs[1], esc(f.reason), {wrap:1}),
+      Bx(62, Y.ck[0], Y.ckX[0] - 63, Y.ck[1], f.chakkoSoku ? "許可後即日" : esc(s0.g + " " + s0.y + " 年 " + s0.m + " 月 " + s0.d + " 日"), {al:"c"}),
+      Bx(Y.ckX[1] + .5, Y.ck[0], 194.4 - Y.ckX[1] - 1, Y.ck[1], esc(e.g + " " + e.y + " 年 " + e.m + " 月 " + e.d + " 日"), {al:"c"}),
+      Bx(62, Y.so[0], 132, Y.so[1], esc(f.sonota || defSonota()), {sz:9, wrap:1})].join("");
+    return '<div class="pg min" style="font-size:10pt">' + bg(K ? "henkokari72" : "henko5") + h + '</div>';
+  }
+  function pMeisai(n){
+    var m = f.meisai, h = "", num = function(v){ return esc(v); };
+    if(n === 1){
+      var tw = 3.71, cx = function(i){ return 72.2 + i * tw; };
+      h += Bx(71, 38.0, 111, 11.2, esc(m.gaiyou), {al:"c", wrap:1});
+      h += Bx(72, 49.2, 44.5, 9.1, num(m.shikichi), {al:"r"});
+      h += Bx(80, 58.3, 37, 9.2, num(m.maguchi), {al:"r"}) + Bx(134, 58.3, 36.5, 9.2, num(m.okuyuki), {al:"r"});
+      if(m.chuyu === "有"){ h += Mk(cx(0), cx(1), 70.4, 74.1); if(m.chuyuYoki) h += Mk(cx(2), cx(6), 70.4, 74.1); if(m.chuyuIdo) h += Mk(cx(7), cx(17), 70.4, 74.1); } else h += Mk(cx(19), cx(20), 70.4, 74.1);
+      if(m.hosou === "その他"){ h += Mk(98.8, 110.2, 79.6, 83.3) + Bx(114.5, 76.7, 37.5, 9.2, esc(m.hosouEtc), {al:"c"}); } else h += Mk(72.2, 95.0, 79.6, 83.3);
+      h += Bx(70.5, 95.1, 28, 12.1, num(m.kai), {al:"r"}) + Bx(105.5, 95.1, 32, 12.1, num(m.kenchiku), {al:"r"}) + Bx(144.2, 95.1, 32, 12.1, num(m.suihei), {al:"r"});
+      [[70, 85, "kabe"], [85, 105, "hashira"], [105, 125, "yuka"], [125, 139.3, "hari"], [139.3, 153.7, "yane"], [153.7, 168.1, "mado"], [168.1, 182.5, "deiri"]].forEach(function(c){ h += Bx(c[0] + .4, 116.4, c[1] - c[0] - .8, 10.2, esc(m[c[2]]), {al:"c", sz:8, wrap:1}); });
+      if(m.joukai === "有"){ h += Mk(72.2, 75.9, 148.2, 151.9) + Bx(88, 148.2, 58, 3.7, esc(m.joukaiYouto), {al:"c", sz:9});
+        if(m.hisashi === "有") h += Mk(140.7, 144.4, 152.9, 156.7) + Bx(148.2, 152.9, 7.7, 3.7, esc(m.hisashiM), {al:"c", sz:8}); else h += Mk(169.3, 173.0, 152.9, 156.7);
+      } else h += Mk(156.0, 159.8, 148.2, 151.9);
+      [181.1, 190.3, 199.5, 208.6, 217.8, 227.0].forEach(function(y, i){ h += Bx(70.5, y, 49.3, 9.2, num(m.yoto[i][0]), {al:"r"}); if([1, 2, 5].indexOf(i) >= 0) h += Bx(126.7, y, 49.5, 9.2, num(m.yoto[i][1]), {al:"r"}); });
+      h += Bx(70.5, 236.2, 49.3, 9.2, yotoSum(0), {al:"r"}) + Bx(126.7, 236.2, 49.5, 9.2, yotoSum(1), {al:"r"});
+      h += Bx(84.5, 245.4, 42, 9.1, esc(m.heiK), {al:"c"}) + Bx(140.5, 245.4, 35.8, 9.1, num(m.heiH), {al:"r"});
+      if(m.hame === "無") h += Mk(176.8, 180.5, 257.4, 261.1); else { h += Mk(112.0, 115.8, 257.4, 261.1); if(m.hame === "網入りガラス") h += Mk(119.6, 142.4, 257.4, 261.1); else h += Mk(146.2, 157.6, 257.4, 261.1) + Bx(157.8, 257.4, 11.4, 3.7, esc(m.hameEtc), {al:"c", sz:7}); }
+      return '<div class="pg min" style="font-size:10pt">' + bg("meisai4ri-1") + h + '</div>';
+    }
+    var col = function(rs, k){ return rs.map(function(r){ return esc(r[k]); }).join("<br>"); };
+    [["kyu", 38.1, 11.2], ["chu", 49.3, 11.7]].forEach(function(c){ var rs = m[c[0]].filter(function(r){ return r.kata || r.su; }); if(!rs.length) return; var sz = rs.length > 1 ? 7.5 : 9;
+      h += Bx(70.5, c[1], 29, c[2], col(rs, "kata"), {al:"c", sz:sz, wrap:1}) + Bx(100.3, c[1], 14.4, c[2], col(rs, "su"), {al:"c", sz:sz}) + Bx(115.5, c[1], 27, c[2], col(rs, "douro"), {al:"r", sz:sz}) + Bx(149.2, c[1], 27, c[2], col(rs, "shiki"), {al:"r", sz:sz}); });
+    [[72.8, "fuzui"], [84.5, "denki"], [96.2, "shoka"], [108.0, "keihou"], [119.7, "hinan"], [131.4, "kaki"]].forEach(function(c){ h += Bx(71, c[0], 111, 11.7, esc(m[c[1]]), {wrap:1}); });
+    if(m.tairyu === "その他") h += Mk(72.2, 83.3, 149.7, 153.4) + Bx(87.6, 149.7, 87, 3.7, esc(m.tairyuEtc), {sz:9}); else h += Mk(72.2, 129.3, 144.9, 148.6);
+    if(m.ryu === "その他") h += Mk(72.2, 83.3, 161.5, 165.2) + Bx(87.6, 161.5, 87, 3.7, esc(m.ryuEtc), {sz:9}); else h += Mk(72.2, 133.1, 156.7, 160.4);
+    h += Bx(98.5, 166.8, 27.3, 11.8, esc(m.sennyou).replace(/、/g, "<br>"), {al:"c", sz:8, wrap:1});
+    h += m.kaishu === "有" ? Mk(159.5, 163.3, 171.0, 174.7) : Mk(174.8, 178.5, 171.0, 174.7);
+    h += Bx(98.5, 178.6, 27.3, 11.7, esc(m.haiyu).replace(/、/g, "<br>"), {al:"c", sz:8, wrap:1}) + Bx(154.8, 178.6, 27.3, 11.7, esc(m.kani), {al:"c", sz:8, wrap:1});
+    h += Bx(71, 190.8, 110, 5, esc(CO.addr), {sz:9}) + Bx(71, 196.4, 65, 5, esc(CO.name + "　" + CO.president), {sz:9}) + Bx(145, 196.6, 37, 3.7, esc(f.tantou.tel), {sz:9});
+    return '<div class="pg min" style="font-size:10pt">' + bg("meisai4ri-2") + h + '</div>';
+  }
+
   function pInin(){
     var B = function(y, t2, l1, l2, name){ var r = A(36.4, y, t2 ? "受" : "委") + A(47.9, y, "任") + A(59.3, y, "者"); if(t2) r += A(36.4, y + 4.5, t2);
       return r + A(68.9, y + 4.5, "住所") + A(82.4, y + 4.5, esc(l1)) + A(82.4, y + 9.0, esc(l2)) + A(68.9, y + 13.6, "氏名") + A(82.4, y + 13.6, esc(name)); };
@@ -430,8 +591,8 @@ textarea{min-height:70px}
       for(var k = 0; k < 4; k++) r += '<tr>' + ds.map(function(d){ var v = fill && f.days[ymd(d)]; return '<td>' + esc(v && v[k] || "") + '</td>'; }).join("") + '</tr>';
       return r;
     };
-    var title = "ﾊﾟｲﾌﾟｺｰﾃｨﾝｸﾞ　" + f.kan + (["","１","２","３","４","５"][+f.nkei] || f.nkei) + "系統";
-    var t = '<table class="kt got"><tr><td colspan="2" style="height:9.4mm;border-right:1px solid #000"></td><td colspan="3" style="font-size:13.9pt;font-weight:700">ﾊﾟｲﾌﾟｺｰﾃｨﾝｸﾞ工 程 表</td><td colspan="2" style="text-align:left;padding-left:1mm"><img src="./shobo-anm_logo.png" style="height:6.2mm;vertical-align:middle"> <span class="min" style="font-size:12pt;vertical-align:middle">' + CO.name + '</span></td></tr>' +
+    var title = f.kind === "keibi" ? "ﾊﾟｲﾌﾟｺｰﾃｨﾝｸﾞ　" + f.kan + (["","１","２","３","４","５"][+f.nkei] || f.nkei) + "系統" : f.hk.types.map(function(k){ return HKT[k]; }).join("・") + "工事";
+    var t = '<table class="kt got"><tr><td colspan="2" style="height:9.4mm;border-right:1px solid #000"></td><td colspan="3" style="font-size:13.9pt;font-weight:700">' + (f.kind === "keibi" ? "ﾊﾟｲﾌﾟｺｰﾃｨﾝｸﾞ工 程 表" : "工　程　表") + '</td><td colspan="2" style="text-align:left;padding-left:1mm"><img src="./shobo-anm_logo.png" style="height:6.2mm;vertical-align:middle"> <span class="min" style="font-size:12pt;vertical-align:middle">' + CO.name + '</span></td></tr>' +
       '<tr><td colspan="2"></td><td colspan="3"></td><td style="font-size:7pt">着工</td><td style="font-size:7pt;font-weight:700">' + s.getFullYear() + "/" + (s.getMonth()+1) + "/" + s.getDate() + '</td></tr>' +
       '<tr><td colspan="2"></td><td colspan="3" style="font-size:10.4pt;font-weight:700">' + esc(title) + '</td><td style="font-size:7pt">完成</td><td style="font-size:7pt;font-weight:700">' + e.getFullYear() + "/" + (e.getMonth()+1) + "/" + e.getDate() + '</td></tr><tr class="sp"><td colspan="7"></td></tr>' +
       [0,1,2,3].map(wk).join('<tr class="sp"><td colspan="7"></td></tr>') + '<tr><td colspan="7" style="font-size:7.6pt">※工程表は天候、現場状況により変更になる場合があります。</td></tr></table>';
@@ -461,16 +622,21 @@ textarea{min-height:70px}
   function pImgAuto(src){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im.width > im.height ? '<div class="pg"><img class="rot" src="' + src + '" alt=""></div>' : pImg(src)); }; im.onerror = function(){ res(pImg(src)); }; im.src = src; }); }
   async function make(){
     if(!f.work) f.work = workText();
-    var pages = [(FORMS[f.fire] ? pForm(f.fire) : pKeibi()), pInin()];
+    var KB = f.kind === "keibi";
+    if(!KB && f.start && !f.end) autoDays();
+    var pages = KB ? [(FORMS[f.fire] ? pForm(f.fire) : pKeibi()), pInin()] : [pHenko(), pMeisai(1), pMeisai(2), pInin()];
     for(var s of f.att.annai) pages.push(await pImgAuto(s));
     for(var s2 of f.att.haichi) pages.push(await pImgAuto(s2));
+    if(!KB) for(var s3 of (f.att.etc || [])) pages.push(await pImgAuto(s3));
     pages.push(pKoutei(), pJunshu(), pKinkyu());
-    for(var i = 1; i <= 11; i++) pages.push(await pImgAuto("./shobo-setsumei-" + String(i).padStart(2, "0") + ".jpg"));
-    for(var k = 1; k <= 5; k++) pages.push(pImg("./shobo-tcoat-" + String(k).padStart(2, "0") + ".jpg"));
+    if(KB){
+      for(var i = 1; i <= 11; i++) pages.push(await pImgAuto("./shobo-setsumei-" + String(i).padStart(2, "0") + ".jpg"));
+      for(var k = 1; k <= 5; k++) pages.push(pImg("./shobo-tcoat-" + String(k).padStart(2, "0") + ".jpg"));
+    }
     var out = document.getElementById("out"); out.innerHTML = pages.join("");
     // 覚えておく（お客さんごと）
     var key = nk(f.siteRaw || f.site.name);
-    st.sites[key] = {atesaki:f.atesaki, owner:f.owner, permit:f.permit, hz:f.hz, bai:f.bai, hosp:f.hosp, site:f.site, fire:f.fire, kansei:f.kansei, chiiki:f.chiiki, last:f.todoke + " " + (f.work || "")};
+    st.sites[key] = {atesaki:f.atesaki, owner:f.owner, permit:f.permit, hz:f.hz, bai:f.bai, hosp:f.hosp, site:f.site, fire:f.fire, kansei:f.kansei, chiiki:f.chiiki, meisai:f.meisai, kijun:f.kijun, last:f.todoke + " " + (f.work || "")};
     st.conf.staff = st.conf.staff || []; if(f.tantou.name && !st.conf.staff.some(function(x){ return x.name === f.tantou.name; })) st.conf.staff.push({name:f.tantou.name, tel:f.tantou.tel, mobile:f.tantou.mobile});
     saveSt();
     var ims = Array.from(out.querySelectorAll("img"));
@@ -484,7 +650,7 @@ textarea{min-height:70px}
   // 担当の名前を選んだら電話を入れる
   app.addEventListener("change", function(e){ if(e.target.dataset.k === "tantou.name"){ var x = (st.conf.staff || []).filter(function(s){ return s.name === e.target.value; })[0]; if(x){ f.tantou.tel = x.tel; f.tantou.mobile = x.mobile; draw(); } } });
   draw();
-  window.__shobo = {f:function(){ return f; }, make:make, set:function(v){ f = v; draw(); }};
+  window.__shobo = {f:function(){ return f; }, make:make, set:function(v){ f = v; var b = blank(); Object.keys(b).forEach(function(k){ if(f[k] == null) f[k] = b[k]; }); if(!f.att.etc) f.att.etc = []; draw(); }};
 })();
 </script>
 </body>
