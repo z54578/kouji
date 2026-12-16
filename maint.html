@@ -103,7 +103,7 @@ a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;m
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="./index.html">← メニューに戻る</a>
+  <a class="back" id="bkm" href="./index.html">← メニューに戻る</a>
   <h1 id="ttl">メンテナンス</h1>
   <div id="app"></div>
 </div>
@@ -118,6 +118,14 @@ a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;m
     fix:{n:"修理", maker:false, plan:["現場（台帳）から選んで修理の記録","症状・交換した部品・写真","案件とつなげて進み具合を共有"]}
   };
   var app = document.getElementById("app"), m = location.search.match(/app=(\w+)/), key = m && APP[m[1]] ? m[1] : "reg", A = APP[key], maker = "";
+  // v294：メニューのボタンは「計量器」1つ。開いたら、登録・エラー一覧・修理を選ぶ
+  if(m){ var bkm = document.getElementById("bkm"); if(bkm && !/[?&]m=/.test(location.search)){ bkm.href = "./maint.html"; bkm.textContent = "← 計量器"; } }
+  if(!m){
+    document.title = "計量器"; document.getElementById("ttl").textContent = "計量器";
+    app.innerHTML = '<div style="display:grid;gap:12px;margin-top:8px">' + [["reg","計量器登録","型式・メーカーごとの現地設定の手順、登録項目、パスワード"],["err","エラー一覧","エラー番号や言葉でさがす。原因と直し方"],["fix","修理","症状から選んで進む。原因と直し方、関係するエラー番号"]].map(function(x){
+      return '<a href="./maint.html?app=' + x[0] + '" style="display:block;padding:18px 16px;border:1px solid var(--line,#ccc);border-radius:14px;background:var(--surface,#fff);color:inherit;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.08)"><b style="display:block;font-size:1.2rem;margin-bottom:4px">' + x[1] + '</b><span style="font-size:.9rem;color:var(--muted,#666)">' + x[2] + '</span></a>'; }).join("") + '</div>';
+    return;
+  }
   document.title = A.n; document.getElementById("ttl").textContent = A.n;
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   var DATA = {}, pdoc = "";

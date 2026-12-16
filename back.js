@@ -22,7 +22,7 @@
     bar.appendChild(b); bar.appendChild(t); bar.appendChild(m);
     document.body.insertBefore(bar, document.body.firstChild);
     // 画面にもともとある「← メニュー」は、上の1本と重なるので隠す
-    document.querySelectorAll('a[href="./index.html"],a[href="index.html"]').forEach(function(a){ if(a !== m && /^\s*←/.test(a.textContent || "")) a.hidden = true; });
+    document.querySelectorAll('a[href="./index.html"],a[href="index.html"]').forEach(function(a){ if(a !== m && /^\s*←/.test(a.textContent || "")){ a.hidden = true; a.style.display = "none"; } });
   }
   if(document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 })();

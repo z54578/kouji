@@ -213,7 +213,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   <h1>工事課ハンドブック</h1>
   <p class="lead2">材料・工具・機械・車両の説明、点検、棚卸し、注文がこれ1つでできます。</p>
   <div class="shaken" id="shaken" hidden></div>
-  <div class="toolbar"><button type="button" class="gbtn" id="inspbtn">月次点検をする</button><button type="button" class="gbtn" id="invbtn">棚卸しをする</button></div>
+  <div class="toolbar"><button type="button" class="gbtn" id="inspbtn">月次点検をする</button><button type="button" class="gbtn" id="invbtn">棚卸しをする</button><a class="gbtn" id="quizbtn" href="./tool-quiz.html" style="display:inline-flex;align-items:center;text-decoration:none">工具クイズ</a></div>
   <input class="search" id="q" type="search" placeholder="名前で探す（全部の種類から探します）" aria-label="材料を名前で探す">
   <div class="recent" id="recent" hidden></div>
   <div class="grps" id="grps" role="group" aria-label="大きな分類"></div>
@@ -1418,8 +1418,9 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     document.documentElement.classList.add(A ? "app-"+APP : "hb");
     var h1 = document.querySelector("h1"), ld = document.querySelector(".lead2");
     if(APP === "inn"){ var qi = document.getElementById("q"); if(qi){ qi.placeholder = "宿の名前・町の名前で探す"; qi.setAttribute("aria-label","宿を探す"); } }
+    if(A){ var qz = document.getElementById("quizbtn"); if(qz) qz.remove(); }
     if(A){ h1.textContent = A.t; document.title = A.t; if(ld) ld.textContent = A.lead; var bk = document.querySelector("a.back"); if(bk && A.back){ bk.href = A.back; bk.textContent = A.backT; } }
-    else { h1.textContent = "工事課ハンドブック"; if(ld) ld.textContent = "材料・工具・機械の説明と棚卸し。注文は「材料注文」アプリで。"; }
+    else { h1.textContent = "工事課ハンドブック"; if(ld) ld.textContent = "材料・工具・機械の説明と棚卸し。注文は「手配」の「材料注文」で。"; }
   })();
   function grpOf(c){ for(var i=0;i<GROUPS.length;i++) if(GROUPS[i].cats.indexOf(c) >= 0) return GROUPS[i]; return GROUPS[0]; }
   function drawCats(){

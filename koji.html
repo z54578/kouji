@@ -345,7 +345,7 @@ textarea{min-height:90px;resize:vertical}
   function drawList(){
     if(imp) return drawImp();
     var jobs = live(st.jobs).sort(function(a, b){ return (period(a).from || "9") < (period(b).from || "9") ? -1 : 1; });
-    var h = '<a class="back" href="./index.html">← メニューに戻る</a><h1>工事管理</h1>' +
+    var h = '<h1>工事管理</h1>' +
       '<p class="lead">工事ごとに、作業指示・手順・図面や写真・計量器やプロテクターなどの部材（寸法と発注〜設置の状況）をみんなで共有します。</p>' +
       (hasTok() ? "" : '<div class="note">トークンが入っていないので、この端末の中だけに保存します。写真は共有できません。</div>') +
       '<div class="tabs"><button type="button" data-tab="jobs" aria-pressed="' + (tab === "jobs") + '">工事</button><button type="button" data-tab="gantt" aria-pressed="' + (tab === "gantt") + '">工程表</button><button type="button" data-tab="parts" aria-pressed="' + (tab === "parts") + '">部材</button></div>';

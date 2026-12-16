@@ -105,12 +105,23 @@ input,select{min-height:48px}
   var DATA = { issues: [], last: {} }, filter = "doing";
   try{ var c0 = JSON.parse(get(CACHE) || "null"); if(c0) DATA = c0; }catch(e){}
 
+  // 案件だけを拾う：状態のラベル（受付・対応中・作業完了・売上済・完了）が付いているもの。
+  // ほかのアプリが同じ置き場に作る記録（共有データ：…、現場記録：…、【営業】…、積込みリスト、運行日誌：…）は除く
+  var OTHER = ["営業", "現場記録", "共有データ", "積込みリスト", "運行日誌"];
+  function isAnken(i){
+    if(i.pull_request) return false;
+    var n = (i.labels || []).map(function(l){ return l.name; });
+    if(n.some(function(x){ return OTHER.indexOf(x) >= 0; })) return false;
+    if(/^(共有データ|現場記録|運行日誌)：|^【|^積込みリスト$/.test(i.title || "")) return false;
+    return n.some(function(x){ return ST.indexOf(x) >= 0 || x === "完了"; }) || (!n.length && /｜/.test(i.title || ""));
+  }
   async function load(){
     say("読み込み中…");
     var all = [];
-    for(var p = 1; p <= 5; p++){ var pg = await gh("/issues?state=all&per_page=100&page=" + p); all = all.concat(pg.filter(function(i){ return !i.pull_request && !(i.labels||[]).some(function(l){ return l.name === "営業" || l.name === "現場記録"; }); })); /* 営業記録は案件の一覧に出さない */ if(pg.length < 100) break; }
+    for(var p = 1; p <= 5; p++){ var pg = await gh("/issues?state=all&per_page=100&page=" + p); all = all.concat(pg.filter(isAnken)); /* 営業記録・アプリの共有データ・積込みリスト・運行日誌などは案件の一覧に出さない */ if(pg.length < 100) break; }
     var cm = await gh("/issues/comments?sort=updated&direction=desc&per_page=100");
-    var last = {}; cm.forEach(function(c){ var n = +String(c.issue_url).split("/").pop(); if(!last[n]) last[n] = { t: c.created_at, c: commentText(c) }; });
+    var ids = {}; all.forEach(function(i){ ids[i.number] = 1; });
+    var last = {}; cm.forEach(function(c){ var n = +String(c.issue_url).split("/").pop(); if(ids[n] && !last[n]) last[n] = { t: c.created_at, c: commentText(c) }; });
     DATA = { issues: all.map(function(i){ return { n: i.number, title: i.title, body: i.body, st: stOf(i), at: i.created_at, up: i.updated_at, cnt: i.comments }; }), last: last, at: Date.now() };
     put(CACHE, JSON.stringify(DATA));
     say("");

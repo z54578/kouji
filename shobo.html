@@ -249,7 +249,7 @@ textarea{min-height:70px}
   // ===== 画面 =====
   function draw(){
     var KS = SK(); if(f.step >= KS.length) f.step = KS.length - 1; var s = f.step, key = KS[s], STEPS = KS.map(function(k){ return STEPDEF[k]; });
-    var h = '<a class="back" href="./index.html">← メニューに戻る</a><h1>消防申請</h1><p class="lead">' + (f.kind === "keibi" ? "パイプコーティングの軽微な変更届出。順番に入れると、提出用の一式（届出書・委任状・案内図・配置図・工程表・遵守事項・緊急時連絡系統図・工法説明・Tコート資料）ができます。" : "変更許可申請" + (f.kind === "henkokari" ? "（仮使用承認と同時）" : "") + "。順番に入れると、申請書・構造設備明細書・委任状・案内図・配置図・図面・工程表・遵守事項・緊急時連絡系統図の一式ができます。") + '</p>' +
+    var h = '<h1>消防申請</h1><p class="lead">' + (f.kind === "keibi" ? "パイプコーティングの軽微な変更届出。順番に入れると、提出用の一式（届出書・委任状・案内図・配置図・工程表・遵守事項・緊急時連絡系統図・工法説明・Tコート資料）ができます。" : "変更許可申請" + (f.kind === "henkokari" ? "（仮使用承認と同時）" : "") + "。順番に入れると、申請書・構造設備明細書・委任状・案内図・配置図・図面・工程表・遵守事項・緊急時連絡系統図の一式ができます。") + '</p>' +
       '<div class="steps">' + STEPS.map(function(t, i){ return '<i class="' + (i < s ? "d" : i === s ? "n" : "") + '" title="' + t + '"></i>'; }).join("") + '</div><h2>' + (s + 1) + "．" + STEPS[s] + '</h2>';
     if(key === "site"){
       h += '<div class="box"><div class="field"><span>申請の種類</span><div class="chips">' + Object.keys(KIND).map(function(k){ return '<button type="button" data-kind="' + k + '" aria-pressed="' + (f.kind === k) + '">' + KIND[k] + '</button>'; }).join("") + '</div>' +

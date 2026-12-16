@@ -112,7 +112,7 @@ th{color:var(--muted);font-weight:700}
   // 戻る：画面の行き来を覚えておき、1つ前の画面へ
   var stack = [];
   function go(fn, arg){ stack.push([fn, arg]); fn(arg); window.scrollTo(0, 0); }
-  $("goBack").onclick = function(){ if(stack.length > 1){ stack.pop(); var p = stack[stack.length-1]; p[0](p[1]); window.scrollTo(0, 0); } else location.href = "./index.html"; };
+  $("goBack").onclick = function(){ if(stack.length > 1){ stack.pop(); var p = stack[stack.length-1]; p[0](p[1]); window.scrollTo(0, 0); } else location.href = /[?&]p=(remote|gen)/.test(location.search) ? "./eigyo.html" : "./index.html"; };
 
   async function gh(path, opt){
     opt = opt || {};
@@ -322,6 +322,13 @@ th{color:var(--muted);font-weight:700}
   }
 
   function start(){
+    // v294：メニューの「営業記録」から来たとき（p= なし）は、遠隔検針・発電機を選ぶ
+    if(!/[?&]p=(remote|gen)/.test(location.search)){
+      document.title = "営業記録";
+      view.innerHTML = '<h1>営業記録</h1><p class="sub" style="margin:0">訪問・質疑応答・同僚のアドバイスと統計</p><div class="list">' + [["remote","遠隔検針システム"],["gen","発電機負荷試験"]].map(function(x){ return '<a class="card" style="text-decoration:none;color:inherit;padding:18px 16px" href="./eigyo.html?p=' + x[0] + '"><b style="font-size:1.15rem">' + x[1] + '</b><span class="sub">' + x[1] + 'の営業記録と統計</span></a>'; }).join("") + '</div>';
+      return;
+    }
+    var bk = document.querySelector('.nav a[href="./index.html"]'); if(bk && !/[?&](new|n)=/.test(location.search)){ bk.href = "./eigyo.html"; bk.textContent = "営業記録"; }
     if(!token){ view.innerHTML = '<h1>' + esc(PNAME) + '</h1><div class="box" style="padding:16px"><b>このスマホではまだ使えません</b><p class="msg">営業記録は、案件と同じ合い言葉で使います。会社で配られた「案件のリンク」を、このスマホで1回開いてください。</p></div>'; return; }
     ensureLabels();
     go(viewList);

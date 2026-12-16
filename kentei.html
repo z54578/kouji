@@ -134,7 +134,7 @@ h1{font-size:1.4rem;margin:8px 0 16px}
         '<div class="when">'+esc(when)+'・'+r.us.length+'台 / 全'+r.all+'台</div>'+
         '<div class="mt"><table><tr><th>型式</th><th>製造番号</th><th>油種</th><th>検定期限</th></tr>'+r.us.map(function(u){
           return '<tr><td>'+esc(u.n[0]["型式"]||"")+'</td><td>'+esc(u.base||u.n[0]["製造番号"]||"")+'</td><td>'+esc(u.n.map(function(m){ return String(m["油種"]||"").trim(); }).filter(function(v,i,a){ return v && a.indexOf(v) === i; }).join("・"))+'</td><td>'+esc(u.dueText||"")+'</td></tr>'; }).join("")+'</table></div>'+
-        '<div class="acts"><a href="./leak.html?id='+encodeURIComponent(s.id)+'">記録用紙</a><a href="./kakusha.html?id='+encodeURIComponent(s.id)+'">各社資料</a>'+
+        '<div class="acts"><a href="./leak.html?id='+encodeURIComponent(s.id)+'">記録用紙</a>'+
         (tel ? '<a href="tel:'+esc(String(tel).replace(/[^\d+]/g,""))+'">電話 '+esc(tel)+'</a>' : '')+
         (s.addr ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.addr)+'" target="_blank" rel="noopener">ナビ</a>' : '')+'</div></div>';
     }).join("");

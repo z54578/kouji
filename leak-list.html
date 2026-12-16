@@ -127,7 +127,7 @@ table.ht th.o{color:#B42318}
 @media (min-width: 1500px){
   .pcw details.mg > .sitebox, .pcw #list > .sitebox{width:calc(33.33% - 11px)}
 }
-.cutsw{display:grid;grid-template-columns:1fr 1fr 1.5fr;margin:6px 0 10px;border:2px solid var(--ink,#1C2326);border-radius:12px;overflow:hidden}
+.cutsw{display:grid;grid-template-columns:1fr 1fr 1.6fr 1.1fr;margin:6px 0 10px;border:2px solid var(--ink,#1C2326);border-radius:12px;overflow:hidden}
 .cutsw a{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--ink,#1C2326);background:var(--surface,#fff);text-decoration:none;font-weight:700;font-size:.92rem;border-left:1px solid var(--line,#B4BCC0)}
 .cutsw a:first-child{border-left:0}
 .cutsw a[aria-current="page"]{background:var(--ink,#1C2326);color:var(--surface,#fff)}
@@ -138,7 +138,7 @@ table.ht th.o{color:#B42318}
 <div class="wrap pcw">
   <div class="side">
   <a class="back" href="./index.html">← メニューに戻る</a>
-  <nav class="cutsw" id="lsw" aria-label="漏洩検査の画面"><a href="./leak-list.html" aria-current="page">台帳</a><a href="./leak.html">記録</a><a href="./leak-admin.html">現場データ作成</a></nav>
+  <nav class="cutsw" id="lsw" aria-label="漏洩検査の画面"><a href="./leak-list.html" aria-current="page">台帳</a><a href="./leak.html">記録</a><a href="./leak-admin.html">現場データ作成</a><a href="./report.html">報告書</a></nav>
   <h1>漏洩検査 台帳</h1>
   <p class="lead">現場をタップすると記録用紙が開きます。</p>
   <div class="sum" id="sum"></div>
@@ -203,7 +203,7 @@ table.ht th.o{color:#B42318}
       (kind === "meter" ? '<div class="meta">計量機 '+s.meters.length+'台・検定期限 '+esc(s.meters.map(function(m){ return m["検定期限"]; }).filter(function(v){ return pdue(v); }).sort(function(a,b){ return pdue(a)-pdue(b); }).filter(function(v,i,a){ return a.indexOf(v)===i; }).slice(0,3).join("・")||"不明")+'</div>' : '') +
       (kind === "lorry" ? '<div class="meta">'+s.mob.map(function(l){ return esc(l["車番"]||"")+(l["検査期限"] ? '（'+esc(l["検査期限"])+'）' : ''); }).join("、")+'</div><div class="meta" style="color:#B42318">ローリーの検査・検定は 6月〜9月第1週</div>' : '') +
       (kind !== "tank" ? '' : '<div class="meta">前回 '+esc(s.prevDate||"不明")+(s.prevNo ? '（No.'+esc(String(s.prevNo).replace(/^\s*N[Oo][.,]?\s*(N[Oo][.,]?\s*)?/,''))+'）' : '')+(s.cycle ? '・周期 '+esc(s.cycle) : '')+'</div>')+'</div></a>'+
-      '<div class="acts2"><a href="./kakusha.html?id='+encodeURIComponent(s.id)+'">各社資料</a>'+(s.addr ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.addr)+'" target="_blank" rel="noopener">ナビ</a>' : '')+(tel ? '<a href="tel:'+tel.replace(/[^0-9+]/g,"")+'">電話</a>' : '')+'<a href="./leak.html?id='+encodeURIComponent(s.id)+'">記録用紙</a></div></div>';
+      '<div class="acts2">'+(s.addr ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.addr)+'" target="_blank" rel="noopener">ナビ</a>' : '')+(tel ? '<a href="tel:'+tel.replace(/[^0-9+]/g,"")+'">電話</a>' : '')+'<a href="./leak.html?id='+encodeURIComponent(s.id)+'">記録用紙</a></div></div>';
   }
   function byHou(list){
     var h = "";
