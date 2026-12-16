@@ -73,6 +73,7 @@ textarea{min-height:70px}
   #out{display:block!important}
   .pg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.wap{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.wap select{width:auto!important;min-height:44px;font:inherit;font-size:1rem;border:1px solid var(--line,#B4BCC0);border-radius:8px;padding:0 6px;background:var(--surface,#fff);color:inherit}.wap input{width:3.2em!important;min-height:44px;text-align:center}.wap select[data-wp="m"],.wap select[data-wp="d"]{min-width:4.2em;text-align:center}
 </style>
 </head>
 <body>
@@ -208,7 +209,7 @@ textarea{min-height:70px}
   function yotoSum(c){ var t = 0; f.meisai.yoto.forEach(function(r){ t += parseFloat(String(r[c]).replace(/,/g, "")) || 0; }); return t ? String(Math.round(t * 100) / 100) : ""; }
   function meisaiUI(){
     var m = f.meisai, P = "meisai.";
-    var rows = function(k, t){ return '<div class="box"><b>' + t + '</b>' + m[k].map(function(r, i){ return '<div class="g2" style="margin-top:8px;grid-template-columns:2fr 1fr">' + IN(P + k + "." + i + ".kata", "型式（ホースの長さ）", "例：○○型計量機（ホースの長さ4m）") + IN(P + k + "." + i + ".su", "数", "3", ' inputmode="numeric"') + '</div><div class="g2" style="grid-template-columns:1fr 1fr auto">' + IN(P + k + "." + i + ".douro", "道路境界線から(m)", "5.2", ' inputmode="decimal"') + IN(P + k + "." + i + ".shiki", "敷地境界線から(m)", "7.4", ' inputmode="decimal"') + '<button type="button" class="x" data-delrow="' + k + ":" + i + '" aria-label="消す" style="align-self:end">×</button></div>'; }).join("") + '<button type="button" data-addrow="' + k + '" style="margin-top:6px">＋ 型式を足す</button></div>'; };
+    var rows = function(k, t){ return '<div class="box"><b>' + t + '</b>' + m[k].map(function(r, i){ return '<div class="g2" style="margin-top:8px;grid-template-columns:2fr 1fr">' + IN(P + k + "." + i + ".kata", "型式（ホースの長さ）", "例：○○型計量機（ホースの長さ4m）") + IN(P + k + "." + i + ".su", "数", "3", ' inputmode="numeric"') + '</div><div class="g2" style="grid-template-columns:1fr 1fr auto">' + IN(P + k + "." + i + ".douro", "道路境界線から(m)", "5.2", ' inputmode="decimal"') + IN(P + k + "." + i + ".shiki", "敷地境界線から(m)", "7.4", ' inputmode="decimal"') + '<button type="button" class="x" data-delrow="' + k + ":" + i + '" aria-label="消す" style="align-self:end">×</button></div>'; }).join("") + '<button type="button" data-addrow="' + k + '" style="margin-top:6px">＋ 型式を追加</button></div>'; };
     return '<p class="sub">許可書についている前の明細書を見ながら入れてください。<b>工事が終わった後の姿</b>で書きます。一度入れると、次からこの現場は自動で入ります。</p>' +
       '<div class="box"><b>敷地・空地（表）</b>' + IN(P + "gaiyou", "事業の概要") +
       '<div class="g2">' + IN(P + "shikichi", "敷地面積(㎡)", "1141.38", ' inputmode="decimal"') + '<div></div>' + IN(P + "maguchi", "給油空地 間口(m)", "42.22", ' inputmode="decimal"') + IN(P + "okuyuki", "奥行(m)", "17.90", ' inputmode="decimal"') + '</div>' +
@@ -269,15 +270,15 @@ textarea{min-height:70px}
         '<div class="field"><span>代表者（役職から）</span><input data-k="owner.rep" value="' + esc(f.owner.rep) + '" placeholder="例：代表取締役　○○ ○○"></div>' +
         '<div class="field"><span>会社の住所</span><input data-k="owner.addr" value="' + esc(f.owner.addr) + '"></div>' +
         '<div class="field"><span>電話（緊急時連絡系統図に出る）</span><input data-k="owner.tel" inputmode="tel" value="' + esc(f.owner.tel) + '"></div></div>' +
-        '<div class="box"><b>許可（許可書のとおり）</b><div class="g2" style="margin-top:8px"><div class="field"><span>許可年月日</span><input data-k="permit.date" value="' + esc(f.permit.date) + '" placeholder="昭和 45 年 10 月 14 日"></div><div class="field"><span>番号</span><input data-k="permit.no" inputmode="numeric" value="' + esc(f.permit.no) + '" placeholder="130"></div></div>' +
-        (FIRE[f.fire || "kushiro"].kansei && f.kind === "keibi" ? '<div class="g2"><div class="field"><span>完成検査年月日</span><input data-k="kansei.date" value="' + esc(f.kansei.date) + '" placeholder="昭和 45 年 11 月 20 日"></div><div class="field"><span>完成検査の番号</span><input data-k="kansei.no" value="' + esc(f.kansei.no) + '"></div></div><p class="sub">' + esc(FIRE[f.fire].n) + 'の様式は完成検査済証の日付と番号も要ります。</p>' : "") +
+        '<div class="box"><b>許可（許可書のとおり）</b><div class="g2" style="margin-top:8px"><div class="field" style="grid-column:1/-1"><span>許可年月日</span>' + waPick("permit.date", f.permit.date) + '</div><div class="field"><span>番号</span><input data-k="permit.no" inputmode="numeric" value="' + esc(f.permit.no) + '" placeholder="130"></div></div>' +
+        (FIRE[f.fire || "kushiro"].kansei && f.kind === "keibi" ? '<div class="g2"><div class="field" style="grid-column:1/-1"><span>完成検査年月日</span>' + waPick("kansei.date", f.kansei.date) + '</div><div class="field"><span>完成検査の番号</span><input data-k="kansei.no" value="' + esc(f.kansei.no) + '"></div></div><p class="sub">' + esc(FIRE[f.fire].n) + 'の様式は完成検査済証の日付と番号も要ります。</p>' : "") +
         (f.fire === "sapporo" ? '<div class="g2"><div class="field"><span>許可番号の記号（札消の後）</span><input data-k="permit.kigou" value="' + esc(f.permit.kigou || "") + '" placeholder="例：中"></div><div class="field"><span>完成検査の記号</span><input data-k="kansei.kigou" value="' + esc(f.kansei.kigou || "") + '"></div></div>' : "") +
         (f.fire === "sapporo" || f.kind !== "keibi" ? '<div class="g2"><div class="field"><span>防火地域別</span><input data-k="chiiki.bouka" value="' + esc(f.chiiki.bouka) + '" placeholder="例：準防火地域"></div><div class="field"><span>用途地域別</span><input data-k="chiiki.youto" value="' + esc(f.chiiki.youto) + '" placeholder="例：商業地域"></div></div>' : "") + '</div>';
     } else if(key === "hz"){
       var cb = calcBai(f.hz);
       h += '<div class="box"><div class="sub" style="margin-bottom:6px">第四類。許可書の数量と同じにしてください。</div>' +
         f.hz.map(function(x, i){ return '<div class="hz"><select data-hz="' + i + '" data-f="rui">' + Object.keys(RUI).map(function(r){ return '<option' + (x.rui === r ? " selected" : "") + '>' + r + '</option>'; }).join("") + '</select><input data-hz="' + i + '" data-f="hin" value="' + esc(x.hin) + '" placeholder="品名"><input data-hz="' + i + '" data-f="l" inputmode="numeric" value="' + esc(x.l) + '" placeholder="L"><button type="button" class="x" data-hzx="' + i + '" aria-label="消す">×</button></div>'; }).join("") +
-        '<button type="button" id="hzAdd">＋ 行を足す</button>' +
+        '<button type="button" id="hzAdd">＋ 行を追加</button>' +
         '<div class="field" style="margin-top:12px"><span>指定数量の倍数（許可書の数字）</span><input data-k="bai" inputmode="decimal" value="' + esc(f.bai) + '"></div>' +
         '<div class="sub">計算すると <b>' + (cb || "―") + '倍</b>' + (f.bai && cb && Math.abs(+f.bai - +cb) >= 0.15 ? ' <span class="ng">　許可書の倍数と合いません。数量の写し間違いがないか見てください</span>' : (f.bai && cb ? "　合っています" : "")) + '</div></div>';
     } else if(key === "meisai"){
@@ -296,7 +297,7 @@ textarea{min-height:70px}
     } else if(key === "people"){
       var fl = st.conf.fuku || [];
       h += '<div class="box"><b>復代理人（委任状）</b><div class="chips" style="margin-top:8px">' + fl.map(function(n){ return '<button type="button" data-fuku="' + esc(n) + '" aria-pressed="' + (f.fuku.indexOf(n) >= 0) + '">' + esc(n) + '</button>'; }).join("") + '</div>' +
-        '<div class="g2" style="margin-top:8px;grid-template-columns:1fr auto"><input id="fukuNew" placeholder="名前を足す（フルネーム）"><button type="button" id="fukuAdd">足す</button></div><p class="sub">足した名前は次から選ぶだけで済みます。</p></div>' +
+        '<div class="g2" style="margin-top:8px;grid-template-columns:1fr auto"><input id="fukuNew" placeholder="名前を追加（フルネーム）"><button type="button" id="fukuAdd">追加</button></div><p class="sub">足した名前は次から選ぶだけで済みます。</p></div>' +
         '<div class="box"><b>現場の担当（緊急時連絡系統図）</b><div class="field" style="margin-top:8px"><span>名前</span><input data-k="tantou.name" list="tl" value="' + esc(f.tantou.name) + '"><datalist id="tl">' + (st.conf.staff || []).map(function(x){ return '<option value="' + esc(x.name) + '">'; }).join("") + '</datalist></div>' +
         '<div class="g2"><div class="field"><span>会社の電話</span><input data-k="tantou.tel" inputmode="tel" value="' + esc(f.tantou.tel) + '"></div><div class="field"><span>携帯</span><input data-k="tantou.mobile" inputmode="tel" value="' + esc(f.tantou.mobile) + '"></div></div></div>' +
         (FIRE[f.fire || "kushiro"].hoan && f.kind === "keibi" ? '<div class="box"><b>保安対策（' + esc(FIRE[f.fire].n) + 'の様式）</b><textarea data-k="hoan" style="margin-top:8px">' + esc(f.hoan || HOAN) + '</textarea></div>' : "") +
@@ -306,7 +307,7 @@ textarea{min-height:70px}
         (f.kind === "keibi" ? '<p class="sub">工法の説明（11ページ）とTコート資料（5ページ）は自動で付きます。</p>' : attBox("etc", "そのほかの図面・資料", "平面図・詳細図・配管図、計量機やタンクのカタログ・図面など。" + (f.hk.types.indexOf("tank") >= 0 ? "タンクを替えるときは地下タンク貯蔵所構造設備明細書（様式第4のホ）も" : "")));
     } else {
       var miss = check();
-      h += '<div class="box sum">' + [["種類", KIND[f.kind]], [f.kind === "keibi" ? "届出日" : "申請日", wa(f.todoke)], ["届出先", f.atesaki], ["施設", f.site.name], ["設置場所", f.site.addr], ["区分", f.site.betsu + "　" + f.site.kubun], ["届出者", f.owner.company + "　" + f.owner.rep], ["許可", f.permit.date + "　第" + f.permit.no + "号"],
+      h += '<div class="box sum">' + [["種類", KIND[f.kind]], [f.kind === "keibi" ? "届出日" : "申請日", wa(f.todoke)], ["届出先", f.atesaki], ["施設", f.site.name], ["設置場所", f.site.addr], ["区分", f.site.betsu + "　" + f.site.kubun], ["届出者", f.owner.company + "　" + f.owner.rep], ["許可", f.waTxt(f.permit.date) + "　第" + f.permit.no + "号"],
         ["危険物", f.hz.map(function(x){ return x.hin + " " + (+x.l).toLocaleString() + "L"; }).join("、") + "　倍数 " + f.bai], ["工事内容", f.work || workText()], ["日程", f.start ? md(f.start) + "〜" + md(f.end) : ""],
         ["復代理人", f.fuku.join("、")], ["担当", f.tantou.name + "　" + f.tantou.tel + "　" + f.tantou.mobile], ["病院", f.hosp.name + "　" + f.hosp.tel], ["添付", "案内図 " + f.att.annai.length + "枚・配置図 " + f.att.haichi.length + "枚" + (f.kind !== "keibi" ? "・そのほか " + f.att.etc.length + "枚" : "")]]
         .map(function(r){ return '<div><span class="sub">' + r[0] + '</span>　' + esc(r[1]) + '</div>'; }).join("") + '</div>' +
@@ -337,6 +338,8 @@ textarea{min-height:70px}
   function setK(path, v){ var a = path.split("."), o = f; for(var i = 0; i < a.length - 1; i++) o = o[a[i]]; o[a[a.length-1]] = v; }
   app.addEventListener("input", function(e){
     var t = e.target;
+    if(t.dataset.wp){ var w = t.closest(".wap"), q = function(n){ return w.querySelector('[data-wp="' + n + '"]').value.normalize("NFKC").replace(/\D/g, ""); }, y = q("y"), mm = q("m"), dd = q("d");
+      setK(w.dataset.wk, y && mm && dd ? w.querySelector('[data-wp="g"]').value + " " + (+y) + " 年 " + (+mm) + " 月 " + (+dd) + " 日" : ""); keep(); return; }
     if(t.dataset.k){ setK(t.dataset.k, t.value); if(t.dataset.k === "work") f.workEdited = 1; keep(); return; }
     if(t.dataset.hz){ f.hz[+t.dataset.hz][t.dataset.f] = t.dataset.f === "l" ? (+String(t.value).replace(/[^\d]/g, "") || 0) : t.value; keep(); return; }
     if(t.dataset.day){ var d = f.days[t.dataset.day]; while(d.length < 4) d.push(""); d[+t.dataset.i] = t.value; keep(); return; }
@@ -420,7 +423,7 @@ textarea{min-height:70px}
     h += A(108.7, 54.9, "住　所　" + esc(f.owner.addr)) + A(88.8, 64.1, "届 出 者") + A(123, 64.1, esc(f.owner.company)) + A(108.7, 73.4, "氏　名　" + esc(f.owner.rep));
     h += H(80.3, 91.9, "設置場所") + A(66.5, 82.7, esc(f.site.addr));
     h += H(91.9, 103.4, "製造所等の別・区分") + A(66.5, 93.8, esc(f.site.betsu) + "　　" + esc(f.site.kubun));
-    h += H(103.4, 114.9, "許可年月日・番号") + A(66.5, 105.3, esc(f.permit.date) + "　　　　第 " + esc(f.permit.no) + " 号");
+    h += H(103.4, 114.9, "許可年月日・番号") + A(66.5, 105.3, esc(waTxt(f.permit.date)) + "　　　　第 " + esc(f.permit.no) + " 号");
     h += A(21.5, 122.8, "危険物の種類・品名", "width:40mm;text-align:justify;text-align-last:justify") + A(21.5, 132.3, "最大数量・倍数", "width:40mm;text-align:justify;text-align-last:justify");
     f.hz.forEach(function(x, i){ var y = 115.4 + i * 4.8; h += A(66.5, y, (i ? '<span style="visibility:hidden">第四類　</span>' : "第四類　") + esc(x.rui) + "（" + esc(x.hin) + "）") + A(115.6, y, (+x.l).toLocaleString() + "L", "width:25mm;text-align:right"); });
     h += A(66.5, Math.max(139.4, 115.4 + f.hz.length * 4.8 + 4), "指定数量の倍数：" + esc(f.bai) + "倍");
@@ -435,7 +438,22 @@ textarea{min-height:70px}
   function Bx(x, y0, w, h, t, o){ o = o || {}; var al = o.al || "l";
     return '<div class="a" data-fit style="left:' + x + 'mm;top:' + y0 + 'mm;width:' + w + 'mm;height:' + h + 'mm;display:flex;align-items:center;justify-content:' + (al === "r" ? "flex-end" : al === "c" ? "center" : "flex-start") + ';font-size:' + (o.sz || 10) + 'pt;line-height:1.25;white-space:' + (o.wrap ? "normal" : "nowrap") + ';text-align:' + (al === "r" ? "right" : al === "c" ? "center" : "left") + ';overflow:hidden"><span>' + t + '</span></div>'; }
   function waParts(iso){ if(!iso) return {g:"", y:"", m:"", d:""}; var d = new Date(iso + "T00:00:00"), y = d.getFullYear(); return iso >= "2019-05-01" ? {g:"令和", y:y - 2018, m:d.getMonth()+1, d:d.getDate()} : {g:"平成", y:y - 1988, m:d.getMonth()+1, d:d.getDate()}; }
-  function parseWa(s){ var m = String(s || "").replace(/\s+/g, "").match(/^(\D*?)(\d+)年(\d+)月(\d+)日?/); return m ? {g:m[1], y:+m[2], m:+m[3], d:+m[4]} : {g:"", y:"", m:"", d:""}; }
+  // 許可・完成検査の日付：カレンダーで選んだ日（2026-01-31）を和暦にする。前に文字で入れた「昭和45年10月14日」もそのまま読める
+  var ERA = [["令和","2019-05-01",2018],["平成","1989-01-08",1988],["昭和","1926-12-25",1925],["大正","1912-07-30",1911],["明治","1868-01-25",1867]];
+  function eraOf(iso){ for(var i = 0; i < ERA.length; i++) if(iso >= ERA[i][1]) return ERA[i]; return ERA[ERA.length-1]; }
+  function waIso(s){ s = String(s || "").normalize("NFKC").replace(/\s+/g, ""); if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var m = s.match(/^(令和|平成|昭和|大正|明治)?(\d+|元)年(\d+)月(\d+)日?/); if(!m) return "";
+    var e = ERA.filter(function(x){ return x[0] === (m[1] || "令和"); })[0], y = e[2] + (m[2] === "元" ? 1 : +m[2]);
+    return y + "-" + ("0" + m[3]).slice(-2) + "-" + ("0" + m[4]).slice(-2); }
+  function parseWa(s){ var iso = waIso(s); if(!iso) return {g:"", y:"", m:"", d:""}; var e = eraOf(iso), y = +iso.slice(0,4) - e[2]; return {g:e[0], y:y, m:+iso.slice(5,7), d:+iso.slice(8)}; }
+  // 古い許可日は何十年も前なので、カレンダーではなく「元号を選んで、年・月・日を数字で」入れる
+  function dr(n, max, v){ var o = '<option value="">－</option>'; for(var i = 1; i <= max; i++) o += '<option value="' + i + '"' + (+v === i ? " selected" : "") + '>' + i + '</option>'; return '<select data-wp="' + n + '">' + o + '</select>'; }
+  function waPick(k, v){
+    var p = parseWa(v), G = ["昭和","平成","令和"], g = p.g || "昭和";
+    return '<span class="wap" data-wk="' + k + '"><select data-wp="g">' + G.map(function(x){ return '<option' + (x === g ? " selected" : "") + '>' + x + '</option>'; }).join("") + '</select>' +
+      '<input data-wp="y" inputmode="numeric" maxlength="2" value="' + (p.y || "") + '">年' + dr("m", 12, p.m) + '月' + dr("d", 31, p.d) + '日</span>';
+  }
+  function waTxt(s){ var p = parseWa(s); return p.g ? p.g + " " + p.y + " 年 " + p.m + " 月 " + p.d + " 日" : String(s || ""); }
   // 年・月・日の印刷位置（x）の左に数字を置く
   function Dt(y0, h, xy, xm, xd, p, yw, sz){ sz = sz || 10; return Bx(xy - 0.8 - (yw || 20), y0, yw || 20, h, esc(p.g) + " " + esc(p.y), {al:"r", sz:sz}) + Bx(xm - 0.8 - 8, y0, 8, h, esc(p.m), {al:"r", sz:sz}) + Bx(xd - 0.8 - 8, y0, 8, h, esc(p.d), {al:"r", sz:sz}); }
   function hzLines(withRui){ return f.hz.map(function(x, i){ return (i ? "" : "第四類　") + esc(x.rui) + "（" + esc(x.hin) + "）　" + (+x.l).toLocaleString() + "L"; }).join("<br>"); }

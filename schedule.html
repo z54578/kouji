@@ -86,6 +86,7 @@ a.kjl{text-decoration:none;color:inherit;border-left:4px solid #1F7A4D}
 .dps button{min-width:40px;min-height:32px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;padding:0 8px}
 .dps button:first-child{border-radius:8px 0 0 8px}.dps button:last-child{border-radius:0 8px 8px 0}
 .dps button[aria-pressed="true"]{background:var(--focus);color:#fff;border-color:var(--focus)}
+.tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 8px;margin-bottom:6px}.tools .bar{margin:0 0 0 auto}.tools .bar2{flex:1 1 auto;margin:0}.tools .bar2 .sp{display:none}.bar2 .grow1{flex:1}.bar2 .brk{flex-basis:100%;height:0}.tb.sm2{min-height:36px;padding:0 12px}.tools .bar .tb{min-height:38px}
 .bar2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.85rem;margin:0 0 4px}
 .bar2 .sp{flex:1}
 .mesel{display:inline-flex;align-items:center;gap:4px;font-weight:700}
@@ -148,11 +149,11 @@ html[data-fs="l"] .cc{max-height:150px}
 </head>
 <body>
 <div class="wrap">
-  <h1 class="noprint" style="font-size:1.15rem;margin:2px 0 4px">予定表<span class="trial">試験</span> <small class="sub" id="who"></small></h1>
+  <p class="noprint" style="margin:2px 0 4px"><small class="sub" id="who"></small></p>
   <div id="note"></div>
   <div class="msg noprint" id="inst" hidden><b>予定表だけをホーム画面に置けます</b><div id="instT" class="sub" style="margin:6px 0 8px"></div><div class="row"><button type="button" class="tb" id="instGo" hidden>ホーム画面に置く</button><button type="button" class="tb" id="instNo" style="flex:none">閉じる</button></div></div>
-  <div class="bar2 noprint" id="meBar"></div>
-  <div class="bar noprint"><b id="mt"></b><span class="leg"><span><i></i>決まり</span><span><i class="an"></i>案</span></span><span class="sp"></span><button type="button" class="tb" id="tdy">今日</button><button type="button" class="tb" id="csv">Excel</button><button type="button" class="tb" id="prt">印刷</button></div>
+  <div class="tools noprint"><div class="bar2" id="meBar"></div>
+  <div class="bar"><b id="mt" hidden></b><span class="leg"><span><i></i>決まり</span><span><i class="an"></i>案</span></span></div></div>
     <div class="scroll" id="sc"></div>
   <div id="memo"></div>
   <div id="pa"></div>
@@ -243,7 +244,11 @@ html[data-fs="l"] .cc{max-height:150px}
     var c = rowCrew(mk, r); if(!c) return '<span class="sub">—</span>';
     if(c.one) return '<b class="one">' + esc(c.people) + '</b><small>' + esc(c.car) + '</small>';
     var ppl = c.people.replace(/（.*?）/g, ""), note = (c.people.match(/（(.*?)）/) || [])[1] || "";
-    return '<span class="ck">' + esc(c.k) + '</span><b>' + esc(ppl) + '</b><small>' + esc([c.car, c.kind || note].filter(Boolean).join("・")) + '</small>'; }
+    // ①＝1号車なので、車の名前が番号と同じなら出さない（同じ文字をくり返さない）
+    var num = "①②③④⑤⑥⑦⑧⑨⑩".indexOf(c.k) + 1, car = c.car.replace(/^[①-⑩]/, function(x){ return String("①②③④⑤⑥⑦⑧⑨⑩".indexOf(x) + 1); });
+    if(num && car === num + "号車") car = "";
+    var sub = [car, c.kind || note].filter(Boolean).join("・");
+    return '<span class="ck">' + esc(c.k) + '</span><b>' + esc(ppl) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : ""); }
   var MS = [], KS = [], starts = [], seen = 0;
   var QUIET = /^(待機|修理・待機.*)$/;
   // 自分の行に色を付ける（順番は変えない）
@@ -257,7 +262,7 @@ html[data-fs="l"] .cc{max-height:150px}
     var gy = L.filter(function(n){ return SALES.indexOf(n) < 0 && KOJI.indexOf(n) < 0; });
     var og = function(t, A){ return '<optgroup label="' + t + '">' + A.map(function(n){ return '<option value="' + esc(n) + '"' + (n === ME ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</optgroup>'; };
     el.innerHTML = '<label class="mesel">自分<select id="meSel"><option value="">（選ぶ）</option>' + og("営業", SALES) + og("業務", gy) + og("工事", KOJI) + '</select></label>' +
-      '<span class="sp"></span><span class="dps">' + DEPTS.map(function(d){ return '<button type="button" data-dp="' + d[0] + '" aria-pressed="' + (curDept() === d[0]) + '">' + d[1] + '</button>'; }).join("") + '</span><span class="fsz">文字<button type="button" data-fs="s" aria-pressed="' + (fs === "s") + '">小</button><button type="button" data-fs="m" aria-pressed="' + (fs === "m") + '">中</button><button type="button" data-fs="l" aria-pressed="' + (fs === "l") + '">大</button></span>';
+      '<span class="grow1"></span><button type="button" class="tb sm2" data-act="tdy">今日</button><button type="button" class="tb sm2" data-act="prt">印刷</button><span class="brk"></span><span class="dps">' + DEPTS.map(function(d){ return '<button type="button" data-dp="' + d[0] + '" aria-pressed="' + (curDept() === d[0]) + '">' + d[1] + '</button>'; }).join("") + '</span><span class="fsz">文字<button type="button" data-fs="s" aria-pressed="' + (fs === "s") + '">小</button><button type="button" data-fs="m" aria-pressed="' + (fs === "m") + '">中</button><button type="button" data-fs="l" aria-pressed="' + (fs === "l") + '">大</button></span>';
     $("meSel").onchange = function(){ var was = curDept(); ME = this.value; put("sch-me", ME); if(!get("sch-dept") || get("sch-dept") === was) put("sch-dept", ME ? deptOf(ME) : was); drawMe(); draw(); };
     el.querySelectorAll("[data-dp]").forEach(function(b){ b.onclick = function(){ put("sch-dept", b.dataset.dp); drawMe(); draw(); }; });
     el.querySelectorAll("[data-fs]").forEach(function(b){ b.onclick = function(){ put("sch-fs", b.dataset.fs); document.documentElement.dataset.fs = b.dataset.fs; drawMe(); draw(); }; });
@@ -303,9 +308,11 @@ html[data-fs="l"] .cc{max-height:150px}
     var h = '<table><thead><tr class="mh"><th class="cr">' + (forPrint ? esc(ms[0].slice(0,4) + "年" + (+ms[0].slice(5)) + "月") : "") + '</th>' + ms.map(function(mk){ var c = crews(mk).length;
         return '<th colspan="' + daysOf(mk).length + '" class="mstart"><span>' + mk.slice(0,4) + '年' + (+mk.slice(5)) + '月' + (!c && canEdit && tok && !forPrint ? ' <button type="button" class="tb" data-mk="' + mk + '" style="min-height:24px;padding:0 8px;font-size:.8rem">前の月の班でこの月を作る</button>' : (!c ? ' <small class="sub">まだ予定なし</small>' : "")) + '</span></th>'; }).join("") + '</tr>';
     h += '<tr class="dh"><th class="cr"></th>';
+    var common = {};
+    ms.forEach(function(mk){ var cs = crews(mk), d = data(mk); if(!cs.length) return; daysOf(mk).forEach(function(ds){ var v = cs.map(function(c){ return (d.off[c.k] || {})[ds] || ""; }); if(v[0] && v.every(function(x){ return x === v[0]; })) common[ds] = v[0]; }); });
     var cols = [];
     ms.forEach(function(mk){ daysOf(mk).forEach(function(s, i){ var di = dayInfo(s), nr = di.rest && !busy[s] && s !== today; cols.push({s:s, mk:mk, i:i, di:di, nr:nr});
-      h += '<th class="' + di.cls + (nr ? " nr" : "") + (s === today ? " today" : "") + (i === 0 ? " mstart" : "") + (di.w === 1 && i !== 0 ? " wk" : "") + '"' + (canEdit && !forPrint ? ' data-day="' + s + '"' : "") + ' data-col="' + s + '"><span class="dn">' + (+s.slice(8)) + '</span><span class="dw">' + (nr ? WD[di.w] : '（' + WD[di.w] + '）') + '</span>' + (nr ? "" : '<small>' + esc(di.hol || di.work || "") + '</small>') + '</th>'; }); });
+      h += '<th class="' + di.cls + (nr ? " nr" : "") + (s === today ? " today" : "") + (i === 0 ? " mstart" : "") + (di.w === 1 && i !== 0 ? " wk" : "") + '"' + (canEdit && !forPrint ? ' data-day="' + s + '"' : "") + ' data-col="' + s + '"><span class="dn">' + (+s.slice(8)) + '</span><span class="dw">' + (nr ? WD[di.w] : '（' + WD[di.w] + '）') + '</span>' + (nr ? "" : '<small>' + esc([di.hol, di.work, common[s] && (di.hol + di.work).indexOf(common[s]) < 0 ? common[s] : ""].filter(Boolean).join("・")) + '</small>') + '</th>'; }); });
     h += '</tr></thead><tbody>';
     ks.forEach(function(r){
       if(r.sec){ h += '<tr class="sec"><th class="cr">' + esc(r.sec) + '</th><td colspan="' + cols.length + '"></td></tr>'; return; }
@@ -317,7 +324,11 @@ html[data-fs="l"] .cc{max-height:150px}
         var cls = (c ? di.cls : "na") + (cl.nr ? " nr" : "") + (s === today ? " td" : "") + (cl.i === 0 ? " mstart" : "") + (di.w === 1 && cl.i !== 0 ? " wk" : "") + (!forPrint && isMine(c) ? " mine" : "");
         if(!c || cl.nr){ h += '<td class="' + cls + '"></td>'; return; }
         var off = (data(mk).off[c.k] || {})[s], kj = r.t !== "g" ? kojiOn(r.n, s) : [];
-        var inner = (off ? '<div class="off">' + esc(off) + '</div>' : "") + IT[mk].filter(function(x){ return x.d === s && x.k === c.k; }).sort(function(a, b){ return a.o - b.o; }).map(itHtml).join("") + kj.map(kjHtml).join("");
+        // 同じ文字をくり返さない：日付の下に出ている「全体ミーティング」などはマスに出さない。待機の班の「待機」も出さない
+        var dl = (di.hol || "") + "／" + (di.work || "") + "／" + (common[s] || "");
+        if(off && dl.indexOf(off) >= 0) off = "";
+        var standby = /待機/.test(c.kind + c.people);
+        var inner = (off ? '<div class="off">' + esc(off) + '</div>' : "") + IT[mk].filter(function(x){ return x.d === s && x.k === c.k && !(standby && QUIET.test(x.t) && !forPrint); }).sort(function(a, b){ return a.o - b.o; }).map(itHtml).join("") + kj.map(kjHtml).join("");
         h += '<td class="' + cls + (!forPrint ? (canEditRow(c.k) ? " ed" : " vw") : "") + '" data-d="' + s + '" data-k="' + esc(c.k) + '">' + (forPrint ? inner : '<div class="cc">' + inner + '</div>') + '</td>';
       });
       h += '</tr>';
@@ -346,13 +357,13 @@ html[data-fs="l"] .cc{max-height:150px}
     $("sc").querySelectorAll("tbody th.cr[data-slot]").forEach(function(th){ th.innerHTML = crewLabel(mk, +th.dataset.slot); th.classList.toggle("mine", isMine(crews(mk)[+th.dataset.slot])); });
     $("sc").querySelectorAll("tbody th.cr[data-row]").forEach(function(th){ var a = th.dataset.row.split(":"); th.classList.toggle("mine", a[1] === ME); });
     var d = data(mk), mm = Object.keys(d.memo).sort().map(function(k){ return d.memo[k]; }).filter(Boolean);
-    $("memo").innerHTML = (mm.length || canEdit) && crews(mk).length ? '<div class="memo"><b>' + (+mk.slice(5)) + '月のメモ</b>\n' + (mm.length ? esc(mm.join("\n")) : '<span class="sub">ありません</span>') + (canEdit ? '<div class="noprint" style="margin-top:8px"><button type="button" class="tb" id="memoEd">メモを直す</button></div>' : "") + '</div>' : "";
+    $("memo").innerHTML = (mm.length || canEdit) && crews(mk).length ? '<div class="memo"><b>' + (+mk.slice(5)) + '月のメモ</b>\n' + (mm.length ? esc(mm.join("\n")) : '<span class="sub">ありません</span>') + (canEdit ? '<div class="noprint" style="margin-top:8px"><button type="button" class="tb" id="memoEd">メモを編集</button></div>' : "") + '</div>' : "";
     if($("memoEd")) $("memoEd").onclick = editMemo;
   }
   $("sc").addEventListener("scroll", function(){ onScroll(false); }, {passive:true});
   function fit(){ var sc = $("sc"), top = sc.getBoundingClientRect().top + (window.scrollY || 0); sc.style.maxHeight = Math.max(320, window.innerHeight - top - 10) + "px"; }
   window.addEventListener("resize", fit);
-  $("tdy").onclick = toToday;
+  $("meBar").addEventListener("click", function(e){ var b = e.target.closest("[data-act]"); if(!b) return; if(b.dataset.act === "tdy") toToday(); else doPrint(); });
 
   // ---- 直す（決まった人だけ） ----
   function open(h){ $("panel").innerHTML = h; $("sheet").hidden = false; document.body.style.overflow = "hidden"; }
@@ -371,14 +382,14 @@ html[data-fs="l"] .cc{max-height:150px}
         '<div class="row"><label>時間<input data-f="tm" value="' + esc(x.tm) + '" placeholder="午前・午後など"></label>' +
         '<label>日<select data-f="d">' + daysOf(mk).map(function(s){ return '<option value="' + s + '"' + (s === x.d ? " selected" : "") + '>' + md(s) + '（' + WD[dayInfo(s).w] + '）</option>'; }).join("") + '</select></label>' +
         '<label>班・人<select data-f="k">' + cs.map(function(cc){ return '<option value="' + esc(cc.k) + '"' + (cc.k === x.k ? " selected" : "") + '>' + esc(cc.one ? cc.people + "（" + cc.car + "）" : cc.k + " " + cc.people) + '</option>'; }).join("") + '</select></label></div>' +
-        '<div class="row"><button type="button" class="chip" data-s="案" aria-pressed="' + (x.s !== "決定") + '">案</button><button type="button" class="chip" data-s="決定" aria-pressed="' + (x.s === "決定") + '">決まり</button><span></span><button type="button" class="del" data-del>消す</button></div>' +
+        '<div class="row"><button type="button" class="chip" data-s="案" aria-pressed="' + (x.s !== "決定") + '">案</button><button type="button" class="chip" data-s="決定" aria-pressed="' + (x.s === "決定") + '">決まり</button><span></span><button type="button" class="del" data-del>削除</button></div>' +
         '<div class="by" data-by="' + esc(x.id || "") + '"></div></div>';
     }
     function paint(){
       open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k + " " + c.people) + '</h3>' +
         '<div class="ei"><label>この日の班のこと（ミーティング・休みなど。予定の上に小さく出る）<input data-off value="' + esc(off) + '"></label></div>' +
-        its.map(row).join("") + '<button type="button" class="add" id="addIt">＋ 予定を足す</button>' +
-        '<button type="button" class="main" id="okIt">これで決める</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="noIt">やめる</button></p>');
+        its.map(row).join("") + '<button type="button" class="add" id="addIt">＋ 予定を追加</button>' +
+        '<button type="button" class="main" id="okIt">保存</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="noIt">やめる</button></p>');
       $("panel").querySelectorAll(".ei[data-i]").forEach(function(el){
         var x = its[+el.dataset.i];
         el.querySelectorAll("[data-f]").forEach(function(f){ f.addEventListener("input", function(){ x[f.dataset.f] = f.value; }); f.addEventListener("change", function(){ x[f.dataset.f] = f.value; }); });
@@ -408,30 +419,30 @@ html[data-fs="l"] .cc{max-height:150px}
     var mk = mOf(ds), c = anyCrew(mk, k) || {people:""}, off = (data(mk).off[k] || {})[ds], its = cellItems(mk, ds, k), kn = (/^[sk]:(.+)$/.exec(k) || [])[1], kj = kn ? kojiOn(kn, ds) : [];
     open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k + " " + c.people) + '</h3>' + (off ? '<p class="sub">' + esc(off) + '</p>' : "") +
       (its.length || kj.length ? its.map(function(x){ return '<div class="ei" style="gap:2px"><b' + (x.s === "決定" ? "" : ' style="color:var(--plan)"') + '>' + (x.tm ? esc(x.tm) + "　" : "") + esc(x.t) + '</b>' + (x.sub ? '<span class="sub">' + esc(x.sub) + '</span>' : "") + '<span class="sub">' + (x.s === "決定" ? "決まり" : "案（まだ決まっていない）") + '</span></div>'; }).join("") : '<p class="sub">予定なし</p>') +
-      kj.map(function(x){ return '<a class="ei kjl" href="./koji.html#j=' + esc(x.id) + '"><b>' + esc(x.t) + '</b><span class="sub">工事管理の工程から（押すと工事の画面へ。直すのはそちらで）</span></a>'; }).join("") +
-      (canEditRow(k) ? '<button type="button" class="main" id="toEd" style="margin-top:4px">この日の予定を直す</button>' : "") +
+      kj.map(function(x){ return '<a class="ei kjl" href="./koji.html#j=' + esc(x.id) + '"><b>' + esc(x.t) + '</b><span class="sub">工事管理の工程から（押すと工事の画面へ。編集はそちらで）</span></a>'; }).join("") +
+      (canEditRow(k) ? '<button type="button" class="main" id="toEd" style="margin-top:4px">この日の予定を編集</button>' : "") +
       '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="vNo">閉じる</button></p>');
     $("vNo").onclick = close;
     if($("toEd")) $("toEd").onclick = function(){ editCell(ds, k); };
   }
   function editCrew(k){
     var mk = cur, d = data(mk), c = crews(mk).filter(function(x){ return x.k === k; })[0];
-    open('<h3>班を直す（' + mk.replace("-", "年") + '月）</h3><div class="ei">' +
+    open('<h3>班を編集（' + mk.replace("-", "年") + '月）</h3><div class="ei">' +
       '<label>人（「・」で区切る）<input id="cP" value="' + esc(c.people) + '"></label><label>車<input id="cC" value="' + esc(c.car) + '"></label><label>使い方（検査車・検定車・待機など）<input id="cK" value="' + esc(c.kind) + '"></label></div>' +
-      '<button type="button" class="main" id="cOk">これで決める</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="cNo">やめる</button></p>');
+      '<button type="button" class="main" id="cOk">保存</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="cNo">やめる</button></p>');
     $("cNo").onclick = close;
     $("cOk").onclick = function(){ d.crews[k] = JSON.stringify([c.o, $("cC").value.trim(), $("cK").value.trim(), $("cP").value.trim()]); close(); changed(mk); };
   }
   function editDay(ds){
     var mk = mOf(ds), d = data(mk);
     open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）の日のこと</h3><div class="ei"><label>出勤日・ミーティング・午後調整など（日付の下に出る）<input id="dW" value="' + esc(d.work[ds] || "") + '"></label><label>祝日・休み<input id="dH" value="' + esc(d.hol[ds] || "") + '"></label></div>' +
-      '<button type="button" class="main" id="dOk">これで決める</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="dNo">やめる</button></p>');
+      '<button type="button" class="main" id="dOk">保存</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="dNo">やめる</button></p>');
     $("dNo").onclick = close;
     $("dOk").onclick = function(){ d.work[ds] = $("dW").value.trim(); d.hol[ds] = $("dH").value.trim(); close(); changed(mk); };
   }
   function editMemo(){
     var mk = cur, d = data(mk), t = Object.keys(d.memo).sort().map(function(k){ return d.memo[k]; }).filter(Boolean).join("\n");
-    open('<h3>' + mk.replace("-", "年") + '月のメモ</h3><div class="ei"><label>決まりごと・連絡など（1行に1つ）<textarea id="mT" style="min-height:160px">' + esc(t) + '</textarea></label></div><button type="button" class="main" id="mOk">これで決める</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="mNo">やめる</button></p>');
+    open('<h3>' + mk.replace("-", "年") + '月のメモ</h3><div class="ei"><label>決まりごと・連絡など（1行に1つ）<textarea id="mT" style="min-height:160px">' + esc(t) + '</textarea></label></div><button type="button" class="main" id="mOk">保存</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="mNo">やめる</button></p>');
     $("mNo").onclick = close;
     $("mOk").onclick = function(){ var L = $("mT").value.split("\n").map(function(x){ return x.trim(); }).filter(Boolean); Object.keys(d.memo).forEach(function(k){ d.memo[k] = ""; }); L.forEach(function(x, i){ d.memo[pad(i)] = x; }); close(); changed(mk); };
   }
@@ -449,16 +460,9 @@ html[data-fs="l"] .cc{max-height:150px}
     var cr = e.target.closest("th[data-slot]"); if(cr){ var cc = crews(cur)[+cr.dataset.slot]; if(cc) editCrew(cc.k); return; }
     var dy = e.target.closest("th[data-day]"); if(dy) return editDay(dy.dataset.day);
   });
-  $("prt").onclick = function(){ var ks = rowList([cur], curDept()); $("pa").innerHTML = tableHtml([cur], ks, true); setTimeout(function(){ window.print(); }, 50); };
-  $("csv").onclick = function(){
-    var mk = cur, ds = daysOf(mk), d = data(mk), cs = rowList([mk], curDept()).filter(function(r){ return !r.sec; }).map(function(r){ var c = rowCrew(mk, r); if(c) c.r = r; return c; }).filter(Boolean);
-    var q = function(t){ return '"' + String(t).replace(/"/g, '""') + '"'; };
-    var L = [["車・人"].concat(ds.map(function(s){ var di = dayInfo(s); return md(s) + "（" + WD[di.w] + "）" + (di.hol || di.work ? " " + (di.hol || di.work) : ""); }))];
-    cs.forEach(function(c){ L.push([c.one ? c.people + "（" + c.car + "）" : c.k + " " + c.people + "（" + c.car + "）"].concat(ds.map(function(s){ var off = (d.off[c.k] || {})[s]; return (off ? off + "\n" : "") + cellItems(mk, s, c.k).map(function(x){ return (x.s === "決定" ? "" : "（案）") + (x.tm ? x.tm + " " : "") + x.t + (x.sub ? "（" + x.sub + "）" : ""); }).concat(c.r.t !== "g" ? kojiOn(c.people, s).map(function(x){ return "（工事）" + x.t; }) : []).join("\n"); }))); });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + L.map(function(r){ return r.map(q).join(","); }).join("\r\n")], {type:"text/csv"})); a.download = "予定表_" + mk.replace("-", "年") + "月.csv"; document.body.appendChild(a); a.click(); a.remove();
-  };
+  function doPrint(){ var ks = rowList([cur], curDept()); $("pa").innerHTML = tableHtml([cur], ks, true); setTimeout(function(){ window.print(); }, 50); }
 
-  $("who").textContent = MYD.length ? "（" + me + "：" + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + "を直せます）" : "";
+  $("who").textContent = MYD.length ? "（" + me + "：" + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + "を編集できます）" : "";
   if(!tok) alertMsg("このスマホにはまだ合い言葉が入っていないので、予定表を見られません。メニューの「案件の合い言葉を入れる」から入れてください。");
   kojiLoad();
   (function(){ var m = FIRST, last = addM(mOf(today) < FIRST ? FIRST : mOf(today), 11); while(m <= last){ load(m); m = addM(m, 1); } })();

@@ -83,9 +83,28 @@ h2{font-size:.9rem;color:var(--muted);margin:16px 0 6px}
 .plate.empty{color:var(--muted);border:2px dashed var(--line);box-shadow:none;background:transparent;font-weight:400;font-size:.9rem;padding:14px}
 .pl4{display:grid;grid-template-columns:1.2fr 1fr .8fr 1.2fr;gap:6px}
 .pl4 label{font-size:.75rem}.pl4 input{padding:9px 6px;text-align:center}
-.s2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.s2 input,.s2 label{min-width:0;max-width:100%;box-sizing:border-box}
 .ss{background:var(--bg);border-radius:10px;padding:2px 8px 8px;margin-top:8px}
-.ss input{background:var(--surface)!important}
+.ss input,.ss textarea{background:var(--surface)!important}
+.lk2{border:0;background:none;color:var(--focus);font:inherit;font-size:.85rem;padding:6px 0;cursor:pointer;text-decoration:underline}
+textarea.grow{resize:none;overflow:hidden;line-height:1.45;min-height:44px}
+@media (max-width:560px){.s2.sea{grid-template-columns:1fr}}
+.sum{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-top:10px}
+.sum i.none{font-style:normal;font-weight:400;color:var(--muted)}
+details.edit{margin-top:12px}
+.rec input,.rec textarea,.rec select{box-sizing:border-box;max-width:100%}
+.glw{margin-top:10px}.glw .gbtn{margin:0}
+details.edit > summary{font-size:1rem;list-style:none;display:flex;align-items:center;justify-content:center;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:700;cursor:pointer;color:var(--ink)}
+details.edit > summary::-webkit-details-marker{display:none}
+details.edit > summary::after{content:"▼";font-size:.75rem;margin-left:8px;color:var(--muted)}
+details.edit[open] > summary::after{content:"▲"}
+.sum > div{display:grid;grid-template-columns:5.5em 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.sum > div:first-child{border-top:0}
+.sum span{font-size:.85rem;color:var(--muted)}
+.sum b{font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+.sum b small{display:inline-block;margin-left:6px;font-size:.75rem;font-weight:400;color:var(--muted)}
+.sum em.ng{font-style:normal;color:#B42318}
 .sh2{margin-top:8px;font-weight:700;font-size:.85rem}.su{color:#C2410C}.wi{color:#1F5FBF}
 .hint2{display:block;font-size:.75rem;color:var(--muted);margin-top:3px}
 .tnow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:.85rem;color:var(--muted)}
@@ -163,7 +182,7 @@ h2{font-size:.9rem;color:var(--muted);margin:16px 0 6px}
   // 予定表の車（①②⑤⑥⑦）は 1号車・2号車・5号車・6号車・7号車。予定表とつなぐときに使う
   var SCHED_CAR = {"①":"1号車","②":"2号車","⑤":"5号車","⑥":"6号車","⑦":"7号車"};
   var ALL = []; GROUPS.forEach(function(g){ g.v.forEach(function(v){ v.g = g.t; ALL.push(v); }); });
-  var VF = ["車番","車種","次回車検日","車検先（会社・電話）","前回オイル交換（日付・km）","次回オイル交換","タイヤのサイズ","タイヤの購入時期","ワイパーのサイズ","ワイパーの購入時期","クレーンの年次自主検査（ユニック車のみ）","不具合・メモ"];
+  var VF = ["車番","車種","次回車検日","車検先（会社・電話）","前回オイル交換日","前回オイル交換km","次回オイル交換日","次回オイル交換km","タイヤのサイズ","タイヤの購入時期","ワイパーのサイズ","ワイパーの購入時期","クレーン年次自主検査 次回日","クレーン年次自主検査 前回日","不具合・メモ"];
   var KEY = "veh-v1", rec = {};
   try{ rec = JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ rec = null; }
   if(!rec){   // 前の版の記録（工事課・業務課）を1つにまとめる
@@ -174,7 +193,7 @@ h2{font-size:.9rem;color:var(--muted);margin:16px 0 6px}
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
   // 車検証から読み取った初期値（2026/12/7）。アプリの更新で全員に入る。入力・共有された値があればそちらが優先
-  var BASE = {"1号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"み","ナンバー番号":"9179","車種":"トヨタ ハイエース（QDF-GDH206V）","次回車検日":"2027-04-08"},"2号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"む","ナンバー番号":"4848","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2027-02-18"},"3号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"み","ナンバー番号":"1273","車種":"トヨタ ハイエース（QDF-GDH206V）","次回車検日":"2027-03-17"},"5号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"め","ナンバー番号":"476","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2027-01-11"},"6号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"め","ナンバー番号":"477","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2027-01-25"},"7号車":{"ナンバー地域":"札幌","ナンバー分類":"431","ナンバーかな":"ま","ナンバー番号":"7007","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2027-11-13"},"8号車":{"ナンバー地域":"札幌","ナンバー分類":"440","ナンバーかな":"り","ナンバー番号":"8008","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2028-10-08"},"10号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"ゆ","ナンバー番号":"3117","車種":"マツダ ボンゴブローニイ（QDF-GDH206M）","次回車検日":"2027-08-06"},"エルフ":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"な","ナンバー番号":"714","車種":"いすゞ エルフ（BKG-NPR85AR）","次回車検日":"2027-04-25"},"ダブ":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"な","ナンバー番号":"5680","車種":"いすゞ エルフ（BDG-NPR85AR）","次回車検日":"2027-06-25"},"トヨ":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"と","ナンバー番号":"8283","車種":"日野 デュトロ（2RG-XZU710M）リース","次回車検日":"2026-12-16","車検の入庫日":"2026-12-16","車検先（会社・電話）":"滝川自工"},"デカ":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"て","ナンバー番号":"8340","車種":"日野 デュトロ（TPG-XZU655M）","次回車検日":"2027-03-02"},"キャンター":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"と","ナンバー番号":"2895","車種":"三菱 キャンター（TPG-FEB50）","次回車検日":"2027-04-21"},"高所作業車":{"ナンバー地域":"札幌","ナンバー分類":"800","ナンバーかな":"ち","ナンバー番号":"1013","車種":"いすゞ エルフ 高所作業車 アイチ9.7m（TPG-NKS85AN）","次回車検日":"2028-02-19"},"タンクローリー":{"ナンバー地域":"札幌","ナンバー分類":"800","ナンバーかな":"た","ナンバー番号":"9890","車種":"いすゞ タンク車（TDG-NKS85AN）","次回車検日":"2027-07-15"},"クラウン":{"ナンバー地域":"札幌","ナンバー分類":"331","ナンバーかな":"ゆ","ナンバー番号":"1388","車種":"トヨタ クラウン（6AA-AZSH21）","次回車検日":"2027-04-27"},"レヴォーグ":{"ナンバー地域":"札幌","ナンバー分類":"303","ナンバーかな":"は","ナンバー番号":"7755","車種":"スバル レヴォーグ（4BA-VN5）","次回車検日":"2028-02-17"},"デミオ":{"ナンバー地域":"札幌","ナンバー分類":"504","ナンバーかな":"ふ","ナンバー番号":"5298","車種":"マツダ デミオ（DBA-DJ3AS）","次回車検日":"2027-05-29"},"カローラ":{"ナンバー地域":"札幌","ナンバー分類":"330","ナンバーかな":"は","ナンバー番号":"6263","車種":"トヨタ カローラ（6AA-ZWE214）","次回車検日":"2027-10-29"},"サクシード":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"ほ","ナンバー番号":"5699","車種":"トヨタ サクシード（DBE-NCP165V）","次回車検日":"2027-04-21"}};
+  var BASE = {"1号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"み","ナンバー番号":"9179","車種":"トヨタ ハイエース（QDF-GDH206V）","次回車検日":"2027-04-08","夏タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","冬タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","夏ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm","冬ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm"},"2号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"む","ナンバー番号":"4848","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2027-02-18","夏タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","冬タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","夏ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm","冬ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm"},"3号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"み","ナンバー番号":"1273","車種":"トヨタ ハイエース（QDF-GDH206V）","次回車検日":"2027-03-17","夏タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","冬タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","夏ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm","冬ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm"},"5号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"め","ナンバー番号":"476","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2027-01-11","夏タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","冬タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","夏ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm","冬ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm"},"6号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"め","ナンバー番号":"477","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2027-01-25","夏タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","冬タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","夏ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm","冬ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm"},"7号車":{"ナンバー地域":"札幌","ナンバー分類":"431","ナンバーかな":"ま","ナンバー番号":"7007","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2027-11-13","夏タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","冬タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","夏ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm","冬ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm"},"8号車":{"ナンバー地域":"札幌","ナンバー分類":"440","ナンバーかな":"り","ナンバー番号":"8008","車種":"トヨタ ハイエース（3DF-GDH206V）","次回車検日":"2028-10-08","夏タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","冬タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","夏ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm","冬ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm"},"10号車":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"ゆ","ナンバー番号":"3117","車種":"マツダ ボンゴブローニイ（QDF-GDH206M）","次回車検日":"2027-08-06","夏タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","冬タイヤのサイズ":"195/80R15 107/105L LT・純正の鉄ホイール（15×6J）","夏ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm","冬ワイパーのサイズ":"運転席500mm・助手席500mm・リア300mm"},"エルフ":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"な","ナンバー番号":"714","車種":"いすゞ エルフ（BKG-NPR85AR）","次回車検日":"2027-04-25"},"ダブ":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"な","ナンバー番号":"5680","車種":"いすゞ エルフ（BDG-NPR85AR）","次回車検日":"2027-06-25"},"トヨ":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"と","ナンバー番号":"8283","車種":"日野 デュトロ（2RG-XZU710M）リース","次回車検日":"2026-12-16","車検の入庫日":"2026-12-16","車検先（会社・電話）":"滝川自工"},"デカ":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"て","ナンバー番号":"8340","車種":"日野 デュトロ（TPG-XZU655M）","次回車検日":"2027-03-02"},"キャンター":{"ナンバー地域":"札幌","ナンバー分類":"100","ナンバーかな":"と","ナンバー番号":"2895","車種":"三菱 キャンター（TPG-FEB50）","次回車検日":"2027-04-21"},"高所作業車":{"ナンバー地域":"札幌","ナンバー分類":"800","ナンバーかな":"ち","ナンバー番号":"1013","車種":"いすゞ エルフ 高所作業車 アイチ9.7m（TPG-NKS85AN）","次回車検日":"2028-02-19"},"タンクローリー":{"ナンバー地域":"札幌","ナンバー分類":"800","ナンバーかな":"た","ナンバー番号":"9890","車種":"いすゞ タンク車（TDG-NKS85AN）","次回車検日":"2027-07-15"},"クラウン":{"ナンバー地域":"札幌","ナンバー分類":"331","ナンバーかな":"ゆ","ナンバー番号":"1388","車種":"トヨタ クラウン（6AA-AZSH21）","次回車検日":"2027-04-27"},"レヴォーグ":{"ナンバー地域":"札幌","ナンバー分類":"303","ナンバーかな":"は","ナンバー番号":"7755","車種":"スバル レヴォーグ（4BA-VN5）","次回車検日":"2028-02-17"},"デミオ":{"ナンバー地域":"札幌","ナンバー分類":"504","ナンバーかな":"ふ","ナンバー番号":"5298","車種":"マツダ デミオ（DBA-DJ3AS）","次回車検日":"2027-05-29"},"カローラ":{"ナンバー地域":"札幌","ナンバー分類":"330","ナンバーかな":"は","ナンバー番号":"6263","車種":"トヨタ カローラ（6AA-ZWE214）","次回車検日":"2027-10-29"},"サクシード":{"ナンバー地域":"札幌","ナンバー分類":"400","ナンバーかな":"ほ","ナンバー番号":"5699","車種":"トヨタ サクシード（DBE-NCP165V）","次回車検日":"2027-04-21"}};
   function val(v, f){ var x = rec[v] && rec[v][f]; if(x != null && x !== "") return x; return (BASE[v] && BASE[v][f]) || ""; }
   function daysTo(v){ var d = val(v,"次回車検日"); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null; var p = d.split("-"), t = new Date(); return Math.round((new Date(+p[0],+p[1]-1,+p[2]) - new Date(t.getFullYear(),t.getMonth(),t.getDate()))/86400000); }
   function shk(v){ var n = daysTo(v); if(n === null) return ""; return '<span class="shk'+(n<=60?' on':'')+'">'+(n<0 ? '車検が '+(-n)+'日 切れています' : '車検まで あと'+n+'日')+'</span>'; }
@@ -201,11 +220,16 @@ h2{font-size:.9rem;color:var(--muted);margin:16px 0 6px}
   }
   function drawDet(){
     var v = ALL.filter(function(x){ return x.n === cur; })[0]; if(!v) return;
-    $("detV").innerHTML = '<div class="dh">'+v.ic+'<div><b>'+esc(v.n)+'</b><small>'+esc(v.g+(v.d && v.d!==v.g ? '・'+v.d : ''))+'</small></div></div>'+
+    $("detV").innerHTML = '<div class="dh">'+v.ic+'<div><b>'+esc(v.n)+'</b><small>'+esc(v.g+(v.d && v.d!==v.g ? '・'+v.d : ''))+(plateTxt(v.n) ? '　'+esc(plateTxt(v.n)) : '')+'</small></div></div>'+
       stsHtml(v.n)+logHtml(v.n)+(v.ck ? '<a class="btn p" href="./checklist.html?v='+encodeURIComponent(v.n)+'">積込みチェックリスト</a>' : '')+
       (v.ins ? '<a class="btn" href="./'+v.ins+'.html?insp='+encodeURIComponent(v.n)+'">月次点検をする</a>' : '')+
-      recHtml(v);
+      sumHtml(v)+glassHtml(v.n)+
+      '<details class="edit" id="edD"'+(editOpen ? ' open' : '')+'><summary>記録を編集</summary>'+recHtml(v)+'</details>';
+    $("edD").addEventListener("toggle", function(){ editOpen = this.open; if(this.open) setTimeout(grows, 0); });
+    setTimeout(grows, 0);
   }
+  var editOpen = false;
+  function plateTxt(n){ var a = val(n,"ナンバー地域"), c = val(n,"ナンバー分類"), k = val(n,"ナンバーかな"), no = val(n,"ナンバー番号"); return (a || c || k || no) ? [a, c, k, plateNo(no)].filter(Boolean).join(" ") : ""; }
   // 記録の入力欄。ナンバーは地域・分類番号・ひらがな・一連番号に分けて入れる。タイヤとワイパーは夏・冬
   var AREAS = ["札幌","函館","旭川","室蘭","釧路","帯広","北見","苫小牧","知床"];
   function plateNo(s){ s = String(s||"").replace(/[^0-9]/g,"").slice(0,4); if(!s) return ""; return s.length === 4 ? s.slice(0,2)+"-"+s.slice(2) : ("・・・".slice(0,4-s.length)+s); }
@@ -215,52 +239,82 @@ h2{font-size:.9rem;color:var(--muted);margin:16px 0 6px}
     return val(n,"車番");
   }
   function fld(n, f, lab, o){
-    o = o || {}; var k = esc(n+"|"+f), v = esc(val(n,f));
-    return '<label class="'+(o.cls||'')+'">'+esc(lab)+(o.ta ? '<textarea rows="3" data-k="'+k+'">'+v+'</textarea>' : '<input'+(o.type ? ' type="'+o.type+'"' : '')+(o.im ? ' inputmode="'+o.im+'"' : '')+(o.max ? ' maxlength="'+o.max+'"' : '')+(o.list ? ' list="'+o.list+'"' : '')+' data-k="'+k+'" value="'+v+'" placeholder="'+esc(o.ph||"未登録")+'">')+(o.after||'')+'</label>';
+    o = o || {}; var k = esc(n+"|"+f), v = esc(o.type === "date" || o.type === "month" ? dnorm(val(n,f), o.type) : val(n,f));
+    return '<label class="'+(o.cls||'')+'">'+esc(lab)+(o.ta ? '<textarea rows="3" data-k="'+k+'">'+v+'</textarea>' : o.grow ? '<textarea rows="1" class="grow" data-k="'+k+'" placeholder="'+esc(o.ph||"未登録")+'">'+v+'</textarea>' : '<input'+(o.type ? ' type="'+o.type+'"' : '')+(o.im ? ' inputmode="'+o.im+'"' : '')+(o.max ? ' maxlength="'+o.max+'"' : '')+(o.list ? ' list="'+o.list+'"' : '')+' data-k="'+k+'" value="'+v+'" placeholder="'+esc(o.ph||"未登録")+'">')+(o.after||'')+'</label>';
   }
   function plateView(n){
     var a = val(n,"ナンバー地域"), c = val(n,"ナンバー分類"), k = val(n,"ナンバーかな"), no = val(n,"ナンバー番号");
     if(!(a || c || k || no)) return '<div class="plate empty">ナンバー未登録</div>';
     return '<div class="plate"><div class="pt">'+esc(a||"　")+' '+esc(c||"")+'</div><div class="pb2"><span class="pk">'+esc(k||"　")+'</span><span class="pn">'+esc(plateNo(no)||"")+'</span></div></div>';
   }
-  function season(n, what, unit){
-    return '<div class="ss"><div class="sh2"><span class="su">☀ 夏</span></div>'+fld(n,"夏"+what+"のサイズ","サイズ",{ph:unit})+fld(n,"夏"+what+"の購入時期","購入時期",{ph:"例：2025年4月"})+'</div>'+
-      '<div class="ss"><div class="sh2"><span class="wi">❄ 冬</span></div>'+fld(n,"冬"+what+"のサイズ","サイズ",{ph:unit})+fld(n,"冬"+what+"の購入時期","購入時期",{ph:"例：2025年11月"})+'</div>';
+  // 日付は全部カレンダーで選ぶ。前に文字で入れた「2025年4月」「2025/6/1」なども読みかえる
+  function dnorm(v, type){
+    v = String(v || "").normalize("NFKC").trim(); if(!v) return "";
+    var m = v.match(/^(\d{4})[年\/.\-](\d{1,2})(?:[月\/.\-](\d{1,2})日?)?/), p2 = function(x){ return ("0" + x).slice(-2); };
+    if(!m) return type === "month" && /^\d{4}-\d{2}$/.test(v) ? v : (type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
+    return type === "month" ? m[1] + "-" + p2(m[2]) : (m[3] ? m[1] + "-" + p2(m[2]) + "-" + p2(m[3]) : "");
+  }
+  // 夏・冬：サイズが同じなら1つの欄（両方に入る）。買った月は夏・冬を横に並べる
+  var splitSz = {};
+  function season(n, what, unit, same){
+    var a = val(n,"夏"+what+"のサイズ"), b = val(n,"冬"+what+"のサイズ"), one = same || (!splitSz[n+what] && a === b), h = "";
+    if(one) h += '<label>サイズ（夏・冬とも）<textarea rows="1" class="grow" data-k="'+esc(n+"|夏"+what+"のサイズ")+'" data-k2="'+esc(n+"|冬"+what+"のサイズ")+'" placeholder="'+esc(unit)+'">'+esc(a || b)+'</textarea></label>'+(same ? '' : '<button type="button" class="lk2" data-split="'+esc(what)+'">夏と冬でサイズがちがう</button>');
+    else h += '<div class="s2">'+fld(n,"夏"+what+"のサイズ","☀ 夏のサイズ",{ph:unit,grow:1})+fld(n,"冬"+what+"のサイズ","❄ 冬のサイズ",{ph:unit,grow:1})+'</div>';
+    return h + '<div class="s2">'+fld(n,"夏"+what+"の購入時期","☀ 夏を買った月",{type:"month"})+fld(n,"冬"+what+"の購入時期","❄ 冬を買った月",{type:"month"})+'</div>';
   }
   function old(n, fs){ return fs.filter(function(f){ return val(n,f); }).map(function(f){ return fld(n, f, f+"（前の欄）"); }).join(""); }
+  // いちばん上の「ひと目でわかる」まとめ（見るだけ。直すのは下の欄）
+  function sumHtml(v){
+    var n = v.n, R = [], sd = function(f){ var x = dnorm(val(n,f), "date"); return x ? md(x) : ""; };
+    var dd = daysTo(n), sk = sd("次回車検日");
+    if(sk) R.push(["車検", sk + (dd == null ? "" : dd < 0 ? '<em class="ng">（' + (-dd) + '日 切れています）</em>' : '（あと' + dd + '日）')]);
+    var on = [sd("次回オイル交換日"), val(n,"次回オイル交換km") ? Number(String(val(n,"次回オイル交換km")).replace(/\D/g,"")).toLocaleString() + "km" : ""].filter(Boolean).join("・"),
+        op = [sd("前回オイル交換日"), val(n,"前回オイル交換km") ? Number(String(val(n,"前回オイル交換km")).replace(/\D/g,"")).toLocaleString() + "km" : ""].filter(Boolean).join("・");
+    if(on || op) R.push(["オイル", on ? "次回 " + esc(on) : "前回 " + esc(op)]);
+    var tn = val(n,"今のタイヤ"), tx = sd("タイヤ交換予定日");
+    if(tn || tx) R.push(["今のタイヤ", (tn ? (tn === "夏" ? "☀ 夏" : "❄ 冬") : "") + (tx ? "（次の交換 " + tx + "）" : "")]);
+    ["タイヤ","ワイパー"].forEach(function(w){ var a = val(n,"夏"+w+"のサイズ"), b = val(n,"冬"+w+"のサイズ"); if(!a && !b) return;
+      R.push([w, a === b ? esc(a) : (a ? "☀ " + esc(a) : "") + (a && b ? "<br>" : "") + (b ? "❄ " + esc(b) : "")]); });
+    var memo = val(n,"不具合・メモ"); if(memo) R.push(["メモ", esc(memo).replace(/\n/g, "<br>")]);
+    if(!sk) R.unshift(["車検", '<i class="none">未登録</i>']);
+    return '<div class="sum">' + R.map(function(r){ return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join("") + '</div>';
+  }
+  function grows(){ document.querySelectorAll("textarea.grow").forEach(function(t){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }); }
   function recHtml(v){
     var n = v.n;
-    return '<div class="rec"><h3>ナンバー</h3><div id="plv">'+plateView(n)+'</div>'+
-        '<div class="pl4">'+fld(n,"ナンバー地域","地域",{list:"areas",ph:"札幌"})+fld(n,"ナンバー分類","分類番号",{im:"numeric",max:3,ph:"100"})+fld(n,"ナンバーかな","ひらがな",{max:1,ph:"あ"})+fld(n,"ナンバー番号","番号",{im:"numeric",max:4,ph:"1234"})+'</div>'+
-        old(n,["車番"])+'<datalist id="areas">'+AREAS.map(function(a){ return '<option value="'+a+'">'; }).join("")+'</datalist>'+
-        fld(n,"車種","車種")+'</div>'+
+    return ''+
       '<div class="rec"><h3>車検</h3>'+fld(n,"次回車検日","次回車検日",{type:"date",after:shk(n)})+fld(n,"車検の入庫日","入庫日（車検に出す日）",{type:"date",after:'<span class="hint2">決まったら入れてください。車検の30日前になっても空だと、全体Teamsに警告が出ます</span>'})+fld(n,"車検先（会社・電話）","車検先（会社・電話）")+'</div>'+
-      glassHtml(n)+
-      '<div class="rec"><h3>オイル</h3>'+fld(n,"前回オイル交換（日付・km）","前回の交換（日付・km）")+fld(n,"次回オイル交換","次回の交換")+'</div>'+
+      '<div class="rec"><h3>フロントガラス</h3>'+fld(n,"ガラス修理先（会社・電話）","ガラス修理先（会社・電話）",{ph:"例：〇〇ガラス 011-000-0000",after:'<span class="hint2">小さな傷でも、寒くなるとヒビが一気に伸びます。見つけたらすぐ報告してください</span>'})+'</div>'+
+      '<div class="rec"><h3>オイル</h3><div class="s2">'+fld(n,"前回オイル交換日","前回の交換日",{type:"date"})+fld(n,"前回オイル交換km","その時のメーター（km）",{im:"numeric",ph:"例：85000"})+
+        fld(n,"次回オイル交換日","次回の交換日",{type:"date"})+fld(n,"次回オイル交換km","次回のメーター（km）",{im:"numeric",ph:"例：90000"})+'</div>'+old(n,["前回オイル交換（日付・km）","次回オイル交換"])+'</div>'+
       '<div class="rec"><h3>タイヤ</h3><div class="tnow"><span>今ついているタイヤ</span><div class="sg2">'+["夏","冬"].map(function(s){ return '<button type="button" class="'+(s==="夏"?'su':'wi')+'" data-tire="'+s+'" aria-pressed="'+(val(n,"今のタイヤ")===s)+'">'+(s==="夏"?'☀ 夏':'❄ 冬')+'</button>'; }).join("")+'</div></div>'+
         fld(n,"タイヤ交換予定日","次のタイヤ交換の予定日",{type:"date",after:'<span class="hint2">冬タイヤは10月中旬、夏タイヤはゴールデンウィーク明け。9月と4月に予定を組むようTeamsで知らせます</span>'})+
-        '<div class="s2">'+season(n,"タイヤ","例：195/80R15")+'</div>'+old(n,["タイヤのサイズ","タイヤの購入時期"])+'</div>'+
-      '<div class="rec"><h3>ワイパー</h3><div class="s2">'+season(n,"ワイパー","例：500mm・450mm")+'</div>'+old(n,["ワイパーのサイズ","ワイパーの購入時期"])+'</div>'+
-      (v.g === "ユニック車" ? '<div class="rec"><h3>クレーン</h3>'+fld(n,"クレーンの年次自主検査（ユニック車のみ）","年次自主検査（次回・前回）")+'</div>' : '')+
-      '<div class="rec"><h3>不具合・メモ</h3>'+fld(n,"不具合・メモ","",{ta:1})+'</div>';
+        season(n,"タイヤ","例：195/80R15")+old(n,["タイヤのサイズ","タイヤの購入時期"])+'</div>'+
+      '<div class="rec"><h3>ワイパー</h3>'+season(n,"ワイパー","例：運転席500mm・助手席500mm",1)+old(n,["ワイパーのサイズ","ワイパーの購入時期"])+'</div>'+
+      (v.g === "ユニック車" ? '<div class="rec"><h3>クレーン</h3><div class="s2">'+fld(n,"クレーン年次自主検査 次回日","年次自主検査（次回）",{type:"date"})+fld(n,"クレーン年次自主検査 前回日","年次自主検査（前回）",{type:"date"})+'</div>'+old(n,["クレーンの年次自主検査（ユニック車のみ）"])+'</div>' : '')+
+      '<div class="rec"><h3>不具合・メモ</h3>'+fld(n,"不具合・メモ","",{ta:1})+'</div>'+
+      '<div class="rec"><h3>車の情報（ナンバー・車種）</h3><div id="plv">'+plateView(n)+'</div>'+
+        '<div class="pl4">'+fld(n,"ナンバー地域","地域",{list:"areas",ph:"札幌"})+fld(n,"ナンバー分類","分類番号",{im:"numeric",max:3,ph:"100"})+fld(n,"ナンバーかな","ひらがな",{max:1,ph:"あ"})+fld(n,"ナンバー番号","番号",{im:"numeric",max:4,ph:"1234"})+'</div>'+
+        old(n,["車番"])+'<datalist id="areas">'+AREAS.map(function(a){ return '<option value="'+a+'">'; }).join("")+'</datalist>'+
+        fld(n,"車種","車種",{grow:1})+'</div>';
   }
   // フロントガラスの飛び石：報告 → 修理を手配 → 修理済み。報告と修理済みは全体Teamsへ
   var GS = ["小さい点のような傷","500円玉くらいの傷","ヒビが伸びている"], GP = ["運転席の前","真ん中","助手席の前","ガラスのふち"], gform = {};
   function glassHtml(n){
     var st = val(n,"飛び石"), tel = String(val(n,"ガラス修理先（会社・電話）")).replace(/[^0-9]/g,"");
-    var h = '<div class="rec gl"><h3>フロントガラス（飛び石）</h3>';
+    var h = (st || gform[n]) ? '<div class="rec gl"><h3>フロントガラス（飛び石）</h3>' : '<div class="glw">';
     if(!st){
       h += gform[n] ? '<div class="gf"><p class="gq">傷の大きさ</p><div class="chips">'+GS.map(function(s){ return '<button type="button" data-gs="'+esc(s)+'" aria-pressed="'+(gform[n].s===s)+'">'+esc(s)+'</button>'; }).join("")+'</div>'+
           '<p class="gq">場所</p><div class="chips">'+GP.map(function(s){ return '<button type="button" data-gp="'+esc(s)+'" aria-pressed="'+(gform[n].p===s)+'">'+esc(s)+'</button>'; }).join("")+'</div>'+
           '<button type="button" class="send" id="gSend">報告して全体Teamsに共有</button><button type="button" class="gcan" id="gCancel">やめる</button></div>'
-        : '<button type="button" class="gbtn" id="gNew">飛び石を報告する</button><p class="hint2">小さな傷でも、寒くなるとヒビが一気に伸びます。見つけたらすぐ報告して、修理を手配してください。</p>';
+        : '<button type="button" class="gbtn" id="gNew">フロントガラスの飛び石を報告する</button>';
     } else {
       var steps = ["報告","手配済み","修理済み"], at = st === "手配済み" ? 1 : 0;
       h += '<div class="gstat"><b>'+esc(val(n,"飛び石内容"))+'</b><span>'+esc(val(n,"飛び石報告"))+'</span></div><ol class="gsteps">'+steps.map(function(s,i){ return '<li class="'+(i<=at?'on':'')+'">'+s+'</li>'; }).join("")+'</ol>'+
         (st === "未手配" ? '<label class="until">修理の日（決まったら）<input type="date" id="gDate" value="'+esc(val(n,"飛び石修理日"))+'"></label><button type="button" class="send" id="gArr">修理を手配した</button>'
           : '<p class="now">修理の日：'+esc(val(n,"飛び石修理日") ? md(val(n,"飛び石修理日")) : "未定")+'</p><button type="button" class="send ok" id="gDone">直った（全体Teamsに共有）</button>');
     }
-    h += fld(n,"ガラス修理先（会社・電話）","ガラス修理先（会社・電話）",{ph:"例：〇〇ガラス 011-000-0000"})+(tel.length >= 9 ? '<a class="tel2" href="tel:'+tel+'">修理先に電話</a>' : '');
+    if(st && tel.length >= 9) h += '<a class="tel2" href="tel:'+tel+'">修理先に電話</a>';
     return h + (pick["_g_"+n] ? '<p class="rp '+(pick["_g_"+n]==="ok"?'ok':'ng')+'">'+(pick["_g_"+n]==="ok" ? '✓ 全体Teamsに共有しました' : pick["_g_"+n]==="none" ? 'Teamsの報告先が未設定です。文をコピーしたので、Teamsに貼ってください' : 'Teamsに送れませんでした')+'</p>' : '') + '</div>';
   }
   function nowTxt(){ var d = new Date(), me = ""; try{ me = localStorage.getItem("anm-name") || ""; }catch(e){} return {when:(d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2), me:me || "（名前未登録）"}; }
@@ -473,7 +527,8 @@ h2{font-size:.9rem;color:var(--muted);margin:16px 0 6px}
   }
   $("detV").addEventListener("click", function(e){
     if(e.target.closest(".lg") && logClick(e)) return;
-    if(e.target.closest(".gl,.tnow") && glassClick(e)) return;
+    var sp = e.target.closest("[data-split]"); if(sp){ splitSz[cur+sp.dataset.split] = 1; drawDet(); return; }
+    if(e.target.closest(".gl,.glw,.tnow") && glassClick(e)) return;
     var b = e.target.closest("[data-st]"); if(b){ pick[cur] = b.dataset.st; pick["_rp_"+cur] = ""; drawDet(); if($("stTxt")) $("stTxt").focus(); return; }
     if(e.target.id === "stSend") sendStatus(cur);
   });
@@ -482,11 +537,15 @@ h2{font-size:.9rem;color:var(--muted);margin:16px 0 6px}
   window.addEventListener("popstate", function(){ go((history.state && history.state.v) || null); });
   window.ANM_BACK = function(){ if(cur){ history.back(); return true; } return false; };
   $("detV").addEventListener("input", function(e){
+    if(e.target.classList && e.target.classList.contains("grow")){ e.target.style.height = "auto"; e.target.style.height = (e.target.scrollHeight + 2) + "px"; }
     var k = e.target.dataset.k; if(!k) return; var p = k.split("|");
     (rec[p[0]] = rec[p[0]] || {})[p[1]] = e.target.value;
+    if(e.target.dataset.k2){ var p2 = e.target.dataset.k2.split("|"); rec[p2[0]][p2[1]] = e.target.value; }
     try{ localStorage.setItem(KEY, JSON.stringify(rec)); }catch(err){}
     if(window.ANM_SHARE) ANM_SHARE.changed(KEY);
     if(/^ナンバー/.test(p[1]) && $("plv")) $("plv").innerHTML = plateView(p[0]);
+    var sv = ALL.filter(function(x){ return x.n === p[0]; })[0], so = $("detV").querySelector(".sum"), sh = sv ? sumHtml(sv) : "";
+    if(so && sh) so.outerHTML = sh;
     if(p[1] === "次回車検日"){ var s = e.target.parentNode.querySelector(".shk"); if(s) s.remove(); var d = document.createElement("span"); d.innerHTML = shk(p[0]); if(d.firstChild) e.target.after(d.firstChild); }
   });
   // 事故が起きたら（保険会社などの電話番号は共有データに入れる。公開のファイルには書かない）

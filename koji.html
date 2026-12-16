@@ -159,7 +159,7 @@ textarea{min-height:90px;resize:vertical}
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<div class="viewer" id="viewer"><div class="vi"><img id="vimg" alt=""></div><div class="bar"><span id="vcap" style="flex:1"></span><button type="button" id="vdel">消す</button><button type="button" id="vclose">閉じる</button></div></div>
+<div class="viewer" id="viewer"><div class="vi"><img id="vimg" alt=""></div><div class="bar"><span id="vcap" style="flex:1"></span><button type="button" id="vdel">削除</button><button type="button" id="vclose">閉じる</button></div></div>
 <div id="print"></div>
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
 <input type="file" id="file2" accept="image/*" multiple hidden>
@@ -557,7 +557,7 @@ textarea{min-height:90px;resize:vertical}
           meta += (x.cal && x.g === "w" ? "" : '<span>' + (x.k === "todoke" ? "出す日" : "予定") + '</span>') + '<input type="date" data-sp="' + x.k + '" value="' + esc(x.plan) + '">';
           if(x.cal && x.g === "w") meta += '<span>〜</span><input type="date" data-sto="' + x.k + '" value="' + esc(x.to) + '" aria-label="まで（何日かかかるとき）">';
         }
-        var skb = x.ex ? '<button type="button" class="sk" data-exx="' + x.k + '">消す</button>' : '<button type="button" class="sk" data-sk="' + x.k + '">' + (x.skip ? "やる" : "なし") + '</button>';
+        var skb = x.ex ? '<button type="button" class="sk" data-exx="' + x.k + '">削除</button>' : '<button type="button" class="sk" data-sk="' + x.k + '">' + (x.skip ? "やる" : "なし") + '</button>';
         var gx = (j.stg || {})[x.k] || {}, extra = "";
         if(x.g === "q" && !x.skip){
           var tn = gx.tel !== "1" && !x.done && x.plan && addDays(x.plan, -7) <= today();
@@ -568,7 +568,7 @@ textarea{min-height:90px;resize:vertical}
         var tline = tc ? '<div class="' + (tc.ng && !tc.done ? "late" : "sub") + '" style="font-size:.82rem">工事の最低2週間前：' + md(tc.lim) + 'までに出す' + (tc.ng && !tc.done ? "　間に合っていません" : "") + '</div>' : (x.k === "todoke" && !x.skip && !x.done ? '<div class="sub" style="font-size:.82rem">工事の最低2週間前までに出す（工事の日にちを入れると期限が出ます）</div>' : "");
         return hd + '<div class="tli ' + cls + (x.g === "w" || x.g === "q" ? " w" : "") + '"><button type="button" class="dot" data-sg="' + x.k + '"' + (x.auto ? " disabled" : "") + ' aria-label="' + x.n + 'を済みにする">' + (x.done ? "✓" : x.i + 1) + '</button><div class="bd"><div class="nm">' + x.n + (x.g === "q" ? ' <span class="tag t0">検査</span>' : "") + (x.auto ? ' <span class="sub" style="display:inline">（部材の状態から自動）</span>' : "") + (x.k === "juchu" && live(j.parts).length ? ' <span class="sub" style="display:inline">部材 発注済 ' + live(j.parts).filter(function(p){ return pstate(p) >= 1; }).length + "/" + live(j.parts).length + '</span>' : "") + skb + '</div>' + tline +
           (meta ? '<div class="meta">' + meta + '</div>' : "") + extra + '</div></div>';
-      }).join(""); })() + '<div class="row" style="margin-top:8px"><button type="button" id="exAdd">＋ この現場だけの作業を足す</button></div></div>' +
+      }).join(""); })() + '<div class="row" style="margin-top:8px"><button type="button" id="exAdd">＋ この現場だけの作業を追加</button></div></div>' +
 
       '<h2>作業指示</h2><textarea data-f="memo" placeholder="何をどうするか、注意すること、持っていく物、お客さんとの約束 など">' + esc(j.memo) + '</textarea>' +
       '<h2>日報 <small>その日に誰が何をしたか</small></h2><div class="box"><div class="g2" style="grid-template-columns:auto 1fr;align-items:center"><input type="date" id="nipD" value="' + today() + '" style="width:140px"><span class="sub">' + esc(me() || "（名前はメニューの設定で）") + '</span></div><textarea id="nipT" placeholder="例：ハツリ完了。ガラ2t搬出。明日掘削、ユンボ8時着" style="margin-top:6px;min-height:70px"></textarea><div class="row" style="margin-top:6px"><button type="button" class="main right" id="nipAdd">日報を残す</button></div></div>' +
@@ -587,9 +587,9 @@ textarea{min-height:90px;resize:vertical}
 
       '<h2>部材 <small>計量器・プロテクターなど</small></h2><div id="parts">' +
       live(j.parts).sort(function(a, b){ return (a.at0 || "") < (b.at0 || "") ? -1 : 1; }).map(partHtml).join("") + '</div>' +
-      '<button type="button" id="addPart">＋ 部材を足す</button>' +
+      '<button type="button" id="addPart">＋ 部材を追加</button>' +
 
-      '<div class="row" style="margin-top:28px"><span class="sub">' + (j.by0 ? "作った人：" + esc(j.by0) : "") + '</span><button type="button" class="right" id="delJob" style="color:var(--ng)">この工事を消す</button></div>';
+      '<div class="row" style="margin-top:28px"><span class="sub">' + (j.by0 ? "作った人：" + esc(j.by0) : "") + '</span><button type="button" class="right" id="delJob" style="color:var(--ng)">この工事を削除</button></div>';
     app.innerHTML = h;
     fillDl(document.getElementById("sitelist"));
     live(j.pics).forEach(function(p){ loadPic(p); });

@@ -220,7 +220,7 @@ input,select{min-height:48px}
       '<span class="sub">受けた人 ' + esc(o["受けた人"] || "") + '（' + fmt(i.at) + '）　担当 ' + esc(o["担当"] || "未定") + '　期限 ' + esc(dueTxt(o["期限"])) + '</span></div>' +
       '<div class="seg" role="group" aria-label="状態">' + ST.map(function(s, k){ return '<button type="button" data-st="' + k + '" aria-pressed="' + (i.st === k) + '">' + s + '</button>'; }).join("") + '</div>' +
       '<h2 style="margin:6px 0 0;font-size:15px;color:var(--muted)">進み具合</h2><div class="box" id="logs"><p class="empty">読み込み中…</p></div>' +
-      '<div class="compose"><label for="msg" class="sr">一言を書く</label><textarea id="msg" rows="2" placeholder="一言を書く（例：見積を送りました）"></textarea><button type="button" class="main" id="send" style="min-height:52px">送る</button></div>';
+      '<div class="compose"><label for="msg" class="sr">一言を書く</label><textarea id="msg" rows="2" placeholder="一言を書く（例：見積を送りました）"></textarea><button type="button" class="main" id="send" style="min-height:52px">送信</button></div>';
     $("bk").onclick = function(){ if(!window.ANM_BACK()) show(viewList); };
     view.querySelectorAll("[data-st]").forEach(function(b){ b.onclick = function(){ setState(i, +b.dataset.st); }; });
     $("send").onclick = async function(){

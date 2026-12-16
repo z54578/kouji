@@ -568,7 +568,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
         h = h.replace('@@METERS@@', '');
         if((ov || auto) && openW >= 0 && openW < r.wells.length){
           var w = r.wells[openW], k = "wells."+openW, pv = (site.prevWells||[])[openW];
-          h += '<div class="sheet"><div class="sh-in"><div class="sh-hd"><b>検知管 '+NUM.charAt(openW)+'</b>'+(pv ? '<span class="pv">前回 '+esc(pv)+'</span>' : '')+(auto && openW === r.wells.length-1 ? '<button type="button" class="wdel" data-wdel="1">この管を消す</button>' : '')+'<button type="button" class="sh-x" data-wclose="1" aria-label="閉じる">×</button></div>'+
+          h += '<div class="sheet"><div class="sh-in"><div class="sh-hd"><b>検知管 '+NUM.charAt(openW)+'</b>'+(pv ? '<span class="pv">前回 '+esc(pv)+'</span>' : '')+(auto && openW === r.wells.length-1 ? '<button type="button" class="wdel" data-wdel="1">この管を削除</button>' : '')+'<button type="button" class="sh-x" data-wclose="1" aria-label="閉じる">×</button></div>'+
             mini(k+".st",["測定","開閉不可","つまり"],w.st)+
             (w.st === "測定" ? '<div class="g2"><label class="f big" style="margin-top:8px">管の深さ mm'+inp(k+".depth",w.depth,"例：2200","numeric").replace('<input','<input class="'+(w.depth===""?'wfocus ':'')+bad(k+".depth")+'"')+'</label>'+
               '<label class="f big" style="margin-top:8px">→ 地下水 mm'+inp(k+".water",w.water,"例：1500","numeric").replace('<input','<input class="'+(w.depth!==""?'wfocus ':'')+bad(k+".water")+'"')+'</label></div>'+msg(k+".depth")+msg(k+".water") : '')+
@@ -640,7 +640,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       h += '<div class="nrow"><button type="button" class="chip tk" data-tk="1" aria-pressed="'+!!r.teiki+'">定期点検</button>'+inp("note",r.note,r.noteNone ? "特記事項：なし" : "特記事項").replace('<input','<input aria-label="特記事項" class="'+bad("note")+'"')+'<label class="chk sm"><input type="checkbox" data-cb="noteNone"'+(r.noteNone?' checked':'')+'>なし</label></div>'+msg("note")+'</div>';
       if(window.ANM_PHOTO) h += ANM_PHOTO.html(site);
       if(justSent === site.id){ var ls = {}; try{ ls = JSON.parse(localStorage.getItem("leak-sent|"+site.id)) || {}; }catch(x){} var bn = '<div class="resume"><span>送信画面を開きました。前回No.を「'+esc(ls.no||"")+'」に更新しました</span>'+(ls.href ? '<a class="act sm" href="'+esc(ls.href)+'">メールをもう一度開く</a>' : '')+'</div>'+nextHtml(nextSite); h = h.replace('@@TOP@@', bn); resumed = false; }
-      if(resumed){ var sd = new Date(r.saved); h = h.replace('@@TOP@@', '<div class="resume"><span>途中の入力から続けています（'+(sd.getMonth()+1)+'/'+sd.getDate()+' '+sd.getHours()+':'+("0"+sd.getMinutes()).slice(-2)+' 保存）</span><button type="button" id="fresh">消して最初から</button></div>'); }
+      if(resumed){ var sd = new Date(r.saved); h = h.replace('@@TOP@@', '<div class="resume"><span>途中の入力から続けています（'+(sd.getMonth()+1)+'/'+sd.getDate()+' '+sd.getHours()+':'+("0"+sd.getMinutes()).slice(-2)+' 保存）</span><button type="button" id="fresh">削除して最初から</button></div>'); }
       h = h.replace('</div><!--ohmend--><div class="card tight">', '<hr class="cardsep">');
       h = h.replace(/<p class="hint">番号[^<]*<\/p>/, '');
       h = h.replace('@@TABS@@','').replace('@@PANES@@','').replace('@@UNDER@@','').replace('@@MAPOV@@','');

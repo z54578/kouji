@@ -207,7 +207,7 @@ a.pl{display:inline-flex;white-space:nowrap;align-items:center;min-height:40px;m
         (r.how ? '<h3>手順を見る</h3><div class="fcodes">'+r.how.map(function(x){ return '<a href="./maint.html?app='+x[1]+'&m='+x[0]+'">'+MN[x[0]]+'の計量器登録</a>'; }).join("")+'</div>' : '')+
         '</div>';
     }
-    h += '<div class="frow">'+(fpath.length ? '<button type="button" id="fb">← ひとつ戻る</button><button type="button" id="fr">はじめから</button>' : '')+'</div>'+
+    h += '<div class="frow">'+(fpath.length ? '<button type="button" id="fb">← 1つ戻る</button><button type="button" id="fr">はじめから</button>' : '')+'</div>'+
       '<p class="src">タツノ・トキコの資料、タツノのポンプマニュアル（FP-1001）と、よくある確認ポイントから作っています。判断に迷うときはメーカーに確認してください。</p>';
     app.innerHTML = h;
     app.querySelectorAll("[data-o]").forEach(function(b){ b.onclick = function(){ var o = FX.nodes[cur].o[+b.dataset.o]; fpath.push({t:o[0], to:o[1]}); drawFix(); window.scrollTo(0,0); }; });

@@ -463,7 +463,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     {n:"高所作業車", d:"高所作業車"},
     {n:"タンクローリー", d:"タンクローリー"}
   ];
-  var VF = ["車番","車種","次回車検日","車検先（会社・電話）","前回オイル交換（日付・km）","次回オイル交換","タイヤのサイズ","タイヤの購入時期","ワイパーのサイズ","ワイパーの購入時期","クレーンの年次自主検査（ユニック車のみ）","不具合・メモ"];
+  var VF = ["車番","車種","次回車検日","車検先（会社・電話）","前回オイル交換日","前回オイル交換km","次回オイル交換日","次回オイル交換km","タイヤのサイズ","タイヤの購入時期","ワイパーのサイズ","ワイパーの購入時期","クレーン年次自主検査 次回日","クレーン年次自主検査 前回日","不具合・メモ"];
   var VKEY = "gyomu-veh-v1", vrec = {};
   try{ vrec = JSON.parse(localStorage.getItem(VKEY)) || {}; }catch(e){}
   function vval(v, f){ return (vrec[v] && vrec[v][f]) || ""; }
@@ -476,9 +476,16 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     el.hidden = false;
     el.innerHTML = '<b>車検が近い車両があります</b>'+list.map(function(x){ return '<div>'+esc(x.n)+'：'+(x.d<0 ? '<strong>'+(-x.d)+'日 切れています</strong>' : 'あと'+x.d+'日（'+esc(vval(x.n,"次回車検日"))+'）')+'</div>'; }).join("");
   }
+  function vdn(v, type){
+    v = String(v || "").normalize("NFKC").trim(); if(!v) return "";
+    var m = v.match(/^(\d{4})[年\/.\-](\d{1,2})(?:[月\/.\-](\d{1,2})日?)?/), p2 = function(x){ return ("0" + x).slice(-2); };
+    if(!m) return "";
+    return type === "month" ? m[1] + "-" + p2(m[2]) : (m[3] ? m[1] + "-" + p2(m[2]) + "-" + p2(m[3]) : "");
+  }
   function vehHtml(v){
-    return VF.map(function(f){ return '<label class="cfield">'+f+(f==="次回車検日" ? '<input type="date" data-vk="'+v.n+'|'+f+'" value="'+esc(vval(v.n,f))+'">'+shakenNote(v.n) : f==="不具合・メモ" ? '<textarea data-vk="'+v.n+'|'+f+'" rows="3">'+esc(vval(v.n,f))+'</textarea>' : '<input data-vk="'+v.n+'|'+f+'" value="'+esc(vval(v.n,f))+'" placeholder="未登録">')+'</label>'; }).join("")+
-      '<a class="linkbtn" href="#" data-vmail="'+v.n+'">この車両の記録をメンバーに共有</a>';
+    return VF.map(function(f){ return '<label class="cfield">'+f+(f==="次回車検日" ? '<input type="date" data-vk="'+v.n+'|'+f+'" value="'+esc(vval(v.n,f))+'">'+shakenNote(v.n) : f==="不具合・メモ" ? '<textarea data-vk="'+v.n+'|'+f+'" rows="3">'+esc(vval(v.n,f))+'</textarea>' : (/日$/.test(f) ? '<input type="date" data-vk="'+v.n+'|'+f+'" value="'+esc(vdn(vval(v.n,f),"date"))+'">' : /購入時期$/.test(f) ? '<input type="month" data-vk="'+v.n+'|'+f+'" value="'+esc(vdn(vval(v.n,f),"month"))+'">' : '<input data-vk="'+v.n+'|'+f+'" value="'+esc(vval(v.n,f))+'" placeholder="未登録"'+(/km$/.test(f) ? ' inputmode="numeric"' : '')+'>'))+'</label>'; }).join("")+
+      ["前回オイル交換（日付・km）","次回オイル交換","クレーンの年次自主検査（ユニック車のみ）"].filter(function(f){ return vval(v.n,f); }).map(function(f){ return '<label class="cfield">'+f+'（前の欄）<input data-vk="'+v.n+'|'+f+'" value="'+esc(vval(v.n,f))+'"></label>'; }).join("")+
+      '<a class="linkbtn" href="#" data-vmail="'+v.n+'">この車の記録をメンバーに共有</a>';
   }
   // 月次点検（全員に全項目、リーダーに異常だけ＋稟議書）
   var LEADER = [
@@ -521,7 +528,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     var done = INSP.filter(function(x,i){ return (ps.r[rk(i)]||{}).v; }).length, ng = INSP.filter(function(x,i){ return (ps.r[rk(i)]||{}).v==="ng"; }).length;
     h += '<div class="group"><h3>'+done+' / '+INSP.length+' 項目 点検済み（異常あり '+ng+'）</h3>'+
       '<p>「全員に送る」は全項目を全員に、「報告する」は異常ありの項目と稟議書のひな形をリーダーに送ります。</p>'+
-      '<button type="button" class="pbtn" id="psendall" style="width:100%">全員に送る（全項目）</button>'+
+      '<button type="button" class="pbtn" id="psendall" style="width:100%">全員に送信（全項目）</button>'+
       '<button type="button" class="pbtn" id="psendlead" style="width:100%;margin-top:8px">報告する</button>'+
       '<button type="button" class="gbtn" id="pshare" style="width:100%;margin-top:8px">全項目をLINEなどで共有</button></div></div>';
     box.innerHTML = h;

@@ -97,15 +97,15 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,
       '<div class="g2">'+f("hours","営業時間・定休日","")+f("tdate","タンク年月日","")+'</div>'+f("mat","タンク材質","FRP")+'</div>';
     h += '<div class="card"><h2>配管の口径</h2><div class="g3">'+f("d_in","注入","100","numeric")+f("d_meas","計量","50","numeric")+f("d_suc","吸引","40","numeric")+f("d_ret","戻り","15","numeric")+f("d_feed","送油","","numeric")+f("d_vent","通気","50","numeric")+'</div></div>';
     h += '<div class="card"><h2>前回の検査</h2><div class="g2">'+f("prevDate","前回の日付","2025年12月16日")+f("prevNo","前回No.","L-084654〜657")+'</div></div>';
-    h += '<div class="card"><h2>タンク</h2>'+s.tanks.map(function(t,i){ return '<div class="sub"><button type="button" class="del" data-tdel="'+i+'">消す</button><b>タンク'+(i+1)+'</b><div class="g3">'+
+    h += '<div class="card"><h2>タンク</h2>'+s.tanks.map(function(t,i){ return '<div class="sub"><button type="button" class="del" data-tdel="'+i+'">削除</button><b>タンク'+(i+1)+'</b><div class="g3">'+
       '<label class="f">No.<input data-t="'+i+'|no" value="'+esc(t.no)+'" inputmode="numeric"></label><label class="f">油種<input data-t="'+i+'|oil" value="'+esc(t.oil)+'" placeholder="H・R・D・K・W"></label><label class="f">容量KL<input data-t="'+i+'|kl" value="'+esc(t.kl)+'" inputmode="decimal"></label></div></div>'; }).join("")+
       '<button type="button" class="add" id="tadd">＋ タンクを追加</button></div>';
     h += '<div class="card"><h2>漏洩検知管</h2>'+f("wells","検知管の本数","4","numeric")+'</div>';
     h += '<div class="card"><h2>移動タンク</h2><label class="chk"><input type="checkbox" id="hasMob"'+(s.hasMob?' checked':'')+'>この現場には移動タンクがある</label>'+
-      (s.hasMob ? s.mob.map(function(v,i){ return '<div class="sub"><button type="button" class="del" data-mdel="'+i+'">消す</button><b>車両'+(i+1)+'</b>'+
-        ["車番","メーカー","製造番号","油種・容量","検査済証（号・日付・地区）","前回ステッカーNo."].map(function(lb){ return '<label class="f">'+lb+'<input data-m="'+i+'|'+lb+'" value="'+esc(v[lb])+'"></label>'; }).join("")+'</div>'; }).join("")+'<button type="button" class="add" id="madd">＋ 車両を追加</button>' : '')+'</div>';
+      (s.hasMob ? s.mob.map(function(v,i){ return '<div class="sub"><button type="button" class="del" data-mdel="'+i+'">削除</button><b>車両'+(i+1)+'</b>'+
+        ["車番","メーカー","製造番号","油種・容量","検査済証（号・日付・地区）","前回ステッカーNo."].map(function(lb){ return '<label class="f">'+lb+'<input data-m="'+i+'|'+lb+'" value="'+esc(v[lb])+'"></label>'; }).join("")+'</div>'; }).join("")+'<button type="button" class="add" id="madd">＋ 車を追加</button>' : '')+'</div>';
     h += '<div class="card"><h2>特記事項（事務所から）</h2><label class="f">常置場所・担当者など<textarea data-k="note" rows="3">'+esc(s.note)+'</textarea></label></div>';
-    h += '<div class="card"><h2>リンクを作る</h2><p class="lead">作業員にこのリンクを送ると、上の内容が入った状態で記録用紙が開きます。</p><button type="button" class="btn" id="mk">リンクを作る</button><div id="out"></div><button type="button" class="btn ghost" id="clr" style="margin-top:10px">次の現場用にすべて消す</button></div>';
+    h += '<div class="card"><h2>リンクを作る</h2><p class="lead">作業員にこのリンクを送ると、上の内容が入った状態で記録用紙が開きます。</p><button type="button" class="btn" id="mk">リンクを作る</button><div id="out"></div><button type="button" class="btn ghost" id="clr" style="margin-top:10px">次の現場用にすべて削除</button></div>';
     document.getElementById("form").innerHTML = h;
     document.querySelectorAll("[data-k]").forEach(function(el){ el.oninput = function(){ s[el.dataset.k] = el.value; save(); }; });
     document.querySelectorAll("[data-t]").forEach(function(el){ el.oninput = function(){ var p = el.dataset.t.split("|"); s.tanks[+p[0]][p[1]] = el.value; save(); }; });
@@ -125,7 +125,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,
     s.id = s.site.trim()+"|"+(s.fac||"").trim();
     var url = location.href.replace(/leak-admin\.html.*$/,"")+"leak.html?d="+enc(s);
     var out = document.getElementById("out");
-    out.innerHTML = '<p class="info" style="word-break:break-all;margin-top:10px">'+esc(url)+'</p><div class="g2" style="margin-top:8px"><button type="button" class="btn" id="share">LINEなどで送る</button><button type="button" class="btn ghost" id="copy">リンクをコピー</button></div><a class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;text-decoration:none" href="'+esc(url)+'">自分で開いて確認する</a>';
+    out.innerHTML = '<p class="info" style="word-break:break-all;margin-top:10px">'+esc(url)+'</p><div class="g2" style="margin-top:8px"><button type="button" class="btn" id="share">LINEなどで送信</button><button type="button" class="btn ghost" id="copy">リンクをコピー</button></div><a class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;text-decoration:none" href="'+esc(url)+'">自分で開いて確認する</a>';
     document.getElementById("share").onclick = function(){ if(navigator.share) navigator.share({title:"漏洩検査 "+s.site, text:"漏洩検査の記録用紙です（"+s.site+"）\n"+url}).catch(function(){}); else alert("この端末では共有できません。コピーして送ってください。"); };
     document.getElementById("copy").onclick = function(){ if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ alert("コピーしました"); }); };
   }

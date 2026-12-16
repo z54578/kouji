@@ -56,7 +56,7 @@ details pre{white-space:pre-wrap;font-size:12px;background:rgba(127,127,127,.1);
     <p class="muted">違っている所は直してください。</p>
     <div class="field"><label for="fSite">現場</label><input id="fSite" autocomplete="off" placeholder="名前の一部を入れると台帳から出ます"><div id="sug" class="sug" role="listbox" aria-label="台帳の現場の候補"></div><span class="sub" id="siteHint"></span></div>
     <div class="field"><label for="fFrom">請求元</label><input id="fFrom"></div>
-    <div class="grid2"><div class="field"><label for="fDate">請求日</label><input id="fDate" placeholder="2026/11/30"></div><div class="field"><label for="fDue">支払期限</label><input id="fDue"></div></div>
+    <div class="grid2"><div class="field"><label for="fDate">請求日</label><input id="fDate" type="date"></div><div class="field"><label for="fDue">支払期限</label><input id="fDue" type="date"></div></div>
     <div class="grid2"><div class="field"><label for="fAmt">請求金額（税込・円）</label><input id="fAmt" inputmode="numeric"></div><div class="field"><label for="fNo">請求書番号</label><input id="fNo"></div></div>
     <div class="field"><label for="fWhat">内容（件名・品名など）</label><input id="fWhat"></div>
     <div class="field"><label for="fMemo">メモ</label><textarea id="fMemo" rows="2"></textarea></div>
@@ -112,6 +112,8 @@ details pre{white-space:pre-wrap;font-size:12px;background:rgba(127,127,127,.1);
   $("file").onchange = function(){ run(this.files[0]); this.value = ""; };
 
   // 読み取った文字から、金額・日付・請求元などを探す
+  function toIso(t){ var m = String(t).normalize("NFKC").match(/(令和\s*(\d{1,2})|(20\d{2})|R\s*(\d{1,2}))\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/); if(!m) return ""; var y = m[3] ? +m[3] : 2018 + +(m[2] || m[4]); return y + "-" + ("0" + m[5]).slice(-2) + "-" + ("0" + m[6]).slice(-2); }
+  function ymd(v){ var m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[1] + "/" + (+m[2]) + "/" + (+m[3]) : String(v || "").trim(); }
   function num(s){ return String(s).replace(/[，,．.\s]/g, "").replace(/[^\d]/g, ""); }
   function fill(text){
     var t = text.normalize("NFKC"), lines = t.split(/\n/).map(function(l){ return l.replace(/\s+/g, " ").trim(); }).filter(Boolean), flat = lines.join("\n");
@@ -122,9 +124,9 @@ details pre{white-space:pre-wrap;font-size:12px;background:rgba(127,127,127,.1);
     if(!amt){ var best = 0; (flat.match(/[¥\\￥]\s*[\d][\d,，]{2,}/g) || []).forEach(function(x){ var v = +num(x); if(v > best) best = v; }); if(best) amt = String(best); }
     // 日付
     var dates = [], re = /(令和\s*(\d{1,2})|20\d{2}|R\s*\d{1,2})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/g, m;
-    while((m = re.exec(flat))){ var y = m[2] ? 2018 + +m[2] : /^R/.test(m[1]) ? 2018 + +m[1].replace(/\D/g, "") : +m[1]; dates.push({ s: y + "/" + (+m[3]) + "/" + (+m[4]), i: m.index }); }
+    while((m = re.exec(flat))){ var y = m[2] ? 2018 + +m[2] : /^R/.test(m[1]) ? 2018 + +m[1].replace(/\D/g, "") : +m[1]; dates.push({ s: y + "-" + ("0" + m[3]).slice(-2) + "-" + ("0" + m[4]).slice(-2), i: m.index }); }
     var dueLine = lines.filter(function(l){ return /(支払期限|お支払期限|支払期日|振込期限|お支払日|支払日)/.test(l); })[0] || "";
-    var due = ""; if(dueLine){ var dm = dueLine.normalize("NFKC").match(/(令和\s*\d{1,2}|20\d{2}|R\s*\d{1,2})\s*[年\/.\-]\s*\d{1,2}\s*[月\/.\-]\s*\d{1,2}/); if(dm){ var x = dates.filter(function(d){ return flat.indexOf(dm[0]) === d.i; })[0]; due = x ? x.s : dm[0]; } }
+    var due = ""; if(dueLine){ var dm = dueLine.normalize("NFKC").match(/(令和\s*\d{1,2}|20\d{2}|R\s*\d{1,2})\s*[年\/.\-]\s*\d{1,2}\s*[月\/.\-]\s*\d{1,2}/); if(dm){ var x = dates.filter(function(d){ return flat.indexOf(dm[0]) === d.i; })[0]; due = x ? x.s : toIso(dm[0]); } }
     var date = (dates.filter(function(d){ return d.s !== due; })[0] || {}).s || "";
     // 請求元：会社名らしい行（自社以外）
     var from = (lines.filter(function(l){ return /(株式会社|有限会社|合同会社|\(株\)|\(有\)|㈱|㈲)/.test(l) && !/全日計/.test(l) && !/御中|様/.test(l); })[0] || "").replace(/(TEL|電話|〒).*$/, "").trim();
@@ -149,7 +151,7 @@ details pre{white-space:pre-wrap;font-size:12px;background:rgba(127,127,127,.1);
     var site = fs.value.trim(), msg = $("msg");
     if(!site){ msg.textContent = "現場を入れてください"; msg.className = "err"; return; }
     if(!ANM_GENBA.token()){ msg.textContent = "このスマホでは記録できません。案件のリンクを1回開いてください"; msg.className = "err"; return; }
-    var lines = ["請求元：" + $("fFrom").value.trim(), "請求日：" + $("fDate").value.trim(), "支払期限：" + $("fDue").value.trim(), "金額：" + $("fAmt").value.replace(/[^\d]/g, ""), "請求書番号：" + $("fNo").value.trim(), "内容：" + $("fWhat").value.trim(), "メモ：" + $("fMemo").value.trim()];
+    var lines = ["請求元：" + $("fFrom").value.trim(), "請求日：" + ymd($("fDate").value), "支払期限：" + ymd($("fDue").value), "金額：" + $("fAmt").value.replace(/[^\d]/g, ""), "請求書番号：" + $("fNo").value.trim(), "内容：" + $("fWhat").value.trim(), "メモ：" + $("fMemo").value.trim()];
     this.disabled = true; msg.textContent = "記録しています…"; msg.className = "";
     try{ await ANM_GENBA.add(site, "請求書", lines, { siteId: chosen ? chosen.id : "", addr: chosen ? chosen.addr : "" }); msg.textContent = "「" + site + "」の記録に入れました"; msg.className = "ok"; }
     catch(e){ msg.textContent = e.message === "auth" ? "合い言葉が使えません" : "記録できませんでした。電波のある所でもう一度"; msg.className = "err"; }
