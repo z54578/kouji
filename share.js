@@ -47,8 +47,12 @@ window.ANM_SHARE = (function(){
 
   async function issueOf(key){
     var n = +get("sh-n-" + key); if(n) return n;
-    var is = await gh("/issues?state=open&labels=" + encodeURIComponent(LABEL) + "&per_page=100");
-    var x = is.filter(function(i){ return i.title === "共有データ：" + key; })[0];
+    var x = null;   // 100件をこえても見つかるように、ページをめくって探す
+    for(var pg = 1; pg <= 10 && !x; pg++){
+      var is = await gh("/issues?state=open&labels=" + encodeURIComponent(LABEL) + "&per_page=100&page=" + pg);
+      x = is.filter(function(i){ return i.title === "共有データ：" + key; })[0];
+      if(is.length < 100) break;
+    }
     if(x){ put("sh-n-" + key, String(x.number)); return x.number; }
     return 0;
   }

@@ -4,31 +4,483 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
-<meta name="theme-color" content="#1C2326">
-<link rel="icon" href="icon-192.png" type="image/png">
-<title>予定表</title>
+<meta name="theme-color" content="#1F3A5F">
+<link rel="icon" href="icon-yotei-192.png" type="image/png">
+<link rel="manifest" href="schedule.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="予定表(試験)">
+<link rel="apple-touch-icon" href="apple-touch-icon-yotei.png">
+<title>予定表（試験）</title>
 <style>
-:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;color-scheme:dark}}
-*{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:18px;line-height:1.6}
-.wrap{max-width:640px;margin:0 auto;padding:12px 16px 40px}
-a.back{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none;font-size:1rem}
-h1{font-size:1.4rem;margin:8px 0 16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
-.card p{margin:0}
-.card p + p{margin-top:8px;color:var(--muted);font-size:.9rem}
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--soft:#DDE1DF;--sat:#E8F0FA;--sun:#FBEAEA;--plan:#185FA5;--focus:#1F4E8C;--ng:#B42318;--today:#FFF6D6;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--soft:#2A3236;--sat:#1E2833;--sun:#33211F;--plan:#7FB2E5;--focus:#7FA8E0;--ng:#F59A90;--today:#3A3320;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:16px;line-height:1.45;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{margin:0 auto;padding:6px 12px 60px;max-width:1800px}
+h1{font-size:1.4rem;margin:6px 0 8px}
+h2{font-size:1.1rem;margin:16px 0 8px}
+button{font:inherit;color:var(--ink)}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0}
+.sub{font-size:.85rem;color:var(--muted)}
+/* 今日・明日 */
+.days2{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:760px){.days2{grid-template-columns:1fr 1fr}}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dcard > b{display:block;padding:8px 12px;background:var(--soft);font-size:1rem}
+.drow{display:grid;grid-template-columns:5.2em 1fr;gap:8px;padding:8px 12px;border-top:1px solid var(--line);font-size:.92rem}
+.drow:first-of-type{border-top:0}
+.drow > span{font-weight:700}
+.drow > span small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}
+.drow.me{background:var(--today)}
+.drow ul{margin:0;padding:0;list-style:none}
+.drow li{margin:0 0 3px}
+.drow li.an{color:var(--plan)}
+.drow .no{color:var(--muted)}
+/* 月の表 */
+.mon{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
+.mon b{font-size:1.2rem;min-width:6.5em;text-align:center}
+.mon button,.tb{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-weight:700}
+.mon button:disabled{opacity:.3}
+.mon .sp{flex:1}
+.leg{display:flex;gap:8px;font-size:.75rem;color:var(--muted);margin:0 0 0 4px}
+.bar{display:flex;align-items:center;gap:6px;margin:4px 0 6px}.bar b{font-size:1.15rem}.bar .sp{flex:1}
+.scroll{overflow:auto;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:separate;border-spacing:0;font-size:.78rem;line-height:1.35}
+th,td{border-right:1px solid var(--soft);border-bottom:1px solid var(--line);vertical-align:top;padding:3px}
+thead tr.mh th{position:sticky;top:0;height:28px;z-index:3;text-align:left;font-size:.9rem;background:var(--ink);color:var(--bg);padding:4px 8px;border-right:0}
+thead tr.mh th span{position:sticky;left:var(--lw,96px);padding-left:8px}
+thead tr.dh th{position:sticky;top:28px;background:var(--surface);z-index:2;text-align:center;width:124px;min-width:124px;padding:4px 2px;border-bottom:2px solid var(--line)}
+thead tr.dh th .dn{font-size:1.05rem;font-weight:700;margin-right:2px}
+thead tr.dh th .dw{font-size:.75rem;color:var(--muted)}
+thead tr.dh th small{display:block;font-weight:400;color:var(--muted);font-size:.68rem;min-height:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+thead tr.dh th.nr,td.nr{width:34px;min-width:34px;max-width:34px;padding:3px 0}
+thead tr.dh th.nr .dw{display:block}
+th.cr{position:sticky;left:0;z-index:3;background:var(--surface);text-align:left;width:90px;min-width:90px;max-width:90px;padding:6px 6px;border-right:2px solid var(--line);box-shadow:2px 0 4px rgba(0,0,0,.06)}
+th.cr .ck{display:inline-block;font-size:1rem;font-weight:700;margin-right:2px}
+th.cr b{font-size:.95rem}
+th.cr small{display:block;font-weight:400;color:var(--muted);font-size:.68rem;line-height:1.3;margin-top:2px}
+thead tr.dh th.cr,thead tr.mh th.cr{z-index:6;left:0;width:90px;min-width:90px;max-width:90px}
+thead tr.mh th.cr{background:var(--ink)}
+td{width:124px;min-width:124px;max-width:124px;height:64px;background:var(--surface)}
+.cc{max-height:118px;overflow:hidden;position:relative}
+.cc.more::after{content:"続き ▼";position:absolute;left:0;right:0;bottom:0;padding:12px 4px 0;font-size:.68rem;font-weight:700;color:var(--focus);text-align:right;background:linear-gradient(transparent,var(--surface) 55%)}
+.sat .cc.more::after{background:linear-gradient(transparent,var(--sat) 55%)}.sun .cc.more::after{background:linear-gradient(transparent,var(--sun) 55%)}
+td.vw,td.ed{cursor:pointer}
+td.ed:hover{outline:2px solid var(--focus);outline-offset:-2px}
+@media (max-width:560px){.bar .leg{display:none}}
+td.na{background:repeating-linear-gradient(45deg,var(--soft) 0 5px,transparent 5px 10px)}
+td.sat,th.sat{background:var(--sat)}td.sun,th.sun{background:var(--sun)}
+th.today{background:#E0A800!important;color:#1C2326}
+th.today .dw,th.today small{color:#1C2326}
+td.td{background:var(--today)}
+th.mstart,td.mstart{border-left:2px solid var(--ink)}
+#pa{display:none}
+.trial{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#B4560E;color:#fff;font-size:.75rem;vertical-align:2px}
+tr.sec th.cr,tr.sec td{background:var(--soft);height:auto;padding:4px 8px;font-weight:700;font-size:.85rem;border-bottom:1px solid var(--line)}
+th.cr b.one{font-size:1.15rem}
+.it.kj{background:#EAF5EE;border-left:4px solid #1F7A4D;color:#164F33}
+@media (prefers-color-scheme: dark){.it.kj{background:#1E3326;color:#BFE5CC}}
+a.kjl{text-decoration:none;color:inherit;border-left:4px solid #1F7A4D}
+.dps{display:inline-flex;margin-right:6px}
+.dps button{min-width:40px;min-height:32px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;padding:0 8px}
+.dps button:first-child{border-radius:8px 0 0 8px}.dps button:last-child{border-radius:0 8px 8px 0}
+.dps button[aria-pressed="true"]{background:var(--focus);color:#fff;border-color:var(--focus)}
+.bar2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.85rem;margin:0 0 4px}
+.bar2 .sp{flex:1}
+.mesel{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.mesel select{font:inherit;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 6px}
+.mesel select:invalid,.mesel select option[value=""]{color:var(--muted)}
+.chip.sm{min-height:34px;padding:0 10px;font-size:.85rem}
+.lk{border:0;background:none;color:var(--focus);cursor:pointer;min-height:34px;padding:0 4px;text-decoration:underline}
+.fsz{display:inline-flex;align-items:center;gap:2px;color:var(--muted)}
+.fsz button{min-width:34px;min-height:32px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700}
+.fsz button:first-of-type{border-radius:8px 0 0 8px}.fsz button:last-of-type{border-radius:0 8px 8px 0}
+.fsz button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+th.cr.mine{background:#FFE58A;color:#1C2326}
+th.cr.mine small{color:#5A4A00}
+td.mine{background-image:linear-gradient(rgba(255,214,0,.13),rgba(255,214,0,.13))}
+th.wk,td.wk{border-left:1.5px solid var(--muted)}
+.ct{font-size:.85em;color:var(--muted);font-weight:400;margin-left:2px}
+.it.an .ct{color:#4A6A90}
+html[data-fs="s"] table{font-size:.7rem}html[data-fs="s"] td:not(.nr),html[data-fs="s"] thead tr.dh th:not(.nr){width:104px;min-width:104px;max-width:104px}
+html[data-fs="l"] table{font-size:.92rem}html[data-fs="l"] td:not(.nr),html[data-fs="l"] thead tr.dh th:not(.nr){width:150px;min-width:150px;max-width:150px}
+html[data-fs="l"] .cc{max-height:150px}
+.it{border-radius:4px;padding:2px 4px 2px 6px;margin:0 0 2px;word-break:break-all}
+.it.ok{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ink);font-weight:700}
+.it.an{background:#EEF4FB;border-left:4px solid var(--plan);color:#123E6E}
+@media (prefers-color-scheme: dark){.it.an{background:#1E2A3D;color:#CFE0F5}}
+.it.q{color:var(--muted);font-size:.72rem;padding:0 2px}
+.it small{display:block;color:var(--muted);font-size:.68rem;font-weight:400}
+.it .tm{font-weight:700;margin-right:3px}
+.off{font-size:.7rem;color:var(--muted);margin:0 0 2px;padding:0 2px}
+.leg i{display:inline-block;width:18px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:3px;border:1px solid var(--line);border-left:4px solid var(--ink)}
+.leg i.an{border:0;border-left:4px solid var(--plan);background:#EEF4FB}
+.memo{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.9rem;white-space:pre-wrap}
+/* 編集 */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.panel h3{margin:0 0 8px;font-size:1.15rem}
+.ei{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;display:grid;gap:8px}
+.ei label{display:grid;gap:3px;font-size:.8rem;color:var(--muted)}
+.ei input,.ei select,.ei textarea,.fld{font:inherit;font-size:1rem;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink);width:100%}
+.ei textarea{min-height:64px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row > *{flex:1}
+.chip{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:0 14px;cursor:pointer;flex:none}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.main{min-height:50px;border:0;border-radius:10px;background:var(--focus);color:#fff;font-weight:700;cursor:pointer;width:100%}
+.del{min-height:44px;border:1px solid var(--ng);color:var(--ng);background:transparent;border-radius:8px;cursor:pointer;padding:0 12px;flex:none}
+.add{min-height:48px;border:1px dashed var(--ink);border-radius:10px;background:transparent;cursor:pointer;width:100%;font-weight:700;margin:0 0 10px}
+.by{font-size:.72rem;color:var(--muted)}
+@media print{
+  @page{size:A3 landscape;margin:8mm}
+  body{background:#fff;color:#000;font-size:10px}
+  .anm-backbar,.noprint,.days2,h2.today{display:none!important}
+  .scroll,#memo,.bar,.leg{display:none!important}
+  #pa{display:block}
+  table{font-size:8px}
+  thead th,td{min-width:0;max-width:none}
+  th.cr,thead th{position:static}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="./index.html">← メニューに戻る</a>
-  <h1>予定表</h1>
-  <div class="card"><p>準備中です。</p><p>中身が決まったら、ここに入れます。</p></div>
+  <h1 class="noprint" style="font-size:1.15rem;margin:2px 0 4px">予定表<span class="trial">試験</span> <small class="sub" id="who"></small></h1>
+  <div id="note"></div>
+  <div class="msg noprint" id="inst" hidden><b>予定表だけをホーム画面に置けます</b><div id="instT" class="sub" style="margin:6px 0 8px"></div><div class="row"><button type="button" class="tb" id="instGo" hidden>ホーム画面に置く</button><button type="button" class="tb" id="instNo" style="flex:none">閉じる</button></div></div>
+  <div class="bar2 noprint" id="meBar"></div>
+  <div class="bar noprint"><b id="mt"></b><span class="leg"><span><i></i>決まり</span><span><i class="an"></i>案</span></span><span class="sp"></span><button type="button" class="tb" id="tdy">今日</button><button type="button" class="tb" id="csv">Excel</button><button type="button" class="tb" id="prt">印刷</button></div>
+    <div class="scroll" id="sc"></div>
+  <div id="memo"></div>
+  <div id="pa"></div>
 </div>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<script src="./share.js"></script>
+<script>
+(function(){
+  // 予定表：業務課の班（車・人）× 日。中身は案件と同じ非公開の置き場（共有データ「予定表-YYYY-MM」）に月ごと。
+  // 1件の予定は items[id] に ["日付","班","案|決定",順番,"中身","メモ","時間"] の文字列で持つ（消したら ""）
+  var FIRST = "2027-01";
+  var WD = ["日","月","火","水","木","金","土"];
+  // 課：営業と工事は1人1行。業務は班（車）ごと
+  var SALES = ["渡", "齊", "舘", "長"], KOJI = ["英", "小", "大", "深", "上", "奈"];
+  var DEPTS = [["sales", "営業"], ["gyomu", "業務"], ["koji", "工事"], ["all", "全部"]];
+  var $ = function(id){ return document.getElementById(id); };
+  var get = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
+  var put = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} };
+  var esc = function(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var me = get("anm-name"), tok = get("anken-token");
+  // 直せる人と、直せる課（メニューで入れた名前の頭で見分ける）
+  // 上から見て、最初に当たった決まりだけを使う
+  var PERM = [[/^(渡邊|渡邉|渡辺)/, ["sales","gyomu","koji"]], [/^(齊藤|齋藤|斉藤|斎藤)/, ["sales","gyomu","koji"]], [/^松谷/, ["sales","gyomu","koji"]], [/^谷内/, ["sales","gyomu","koji"]],
+    [/^袴田/, ["gyomu"]], [/^[舘館]/, ["sales"]], [/^長/, ["sales"]]];
+  var MYD = (function(){ var n = me.replace(/[\s　]/g, ""), L = []; if(n) PERM.some(function(p){ if(p[0].test(n)){ L = p[1].slice(); return true; } return false; }); return L; })();
+  function canDept(d){ return MYD.indexOf(d) >= 0; }
+  var canEdit = canDept("gyomu");   // 業務の班・日のこと・メモ・月を作る
+  function canEditRow(k){ return canDept(/^s:/.test(k) ? "sales" : /^k:/.test(k) ? "koji" : "gyomu"); }
+  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+  var iso = function(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); };
+  var today = iso(new Date());
+  var mOf = function(ds){ return ds.slice(0, 7); };
+  function addM(mk, n){ var y = +mk.slice(0,4), m = +mk.slice(5) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + "-" + pad(m + 1); }
+  var cur = (function(){ var q = (location.search.match(/[?&]m=(\d{4}-\d\d)/) || [])[1]; if(q) return q; var t = mOf(today); return t < FIRST ? FIRST : t; })();
+
+  // ---- データ（月ごと） ----
+  var D = {}, loaded = {}, KEY = function(mk){ return "予定表-" + mk; };
+  function blank(){ return {crews:{}, items:{}, hol:{}, work:{}, off:{}, memo:{}}; }
+  function norm(o){ var b = blank(); Object.keys(b).forEach(function(k){ if(o && o[k] && typeof o[k] === "object") b[k] = o[k]; }); return b; }
+  function cacheGet(mk){ try{ var o = JSON.parse(get("sch-c-" + mk)); if(o) return norm(o); }catch(e){} return null; }
+  function data(mk){ if(!D[mk]) D[mk] = cacheGet(mk) || blank(); return D[mk]; }
+  function parse(s){ try{ var a = JSON.parse(s); return Array.isArray(a) ? a : null; }catch(e){ return null; } }
+  function items(mk){
+    var o = data(mk).items;
+    return Object.keys(o).map(function(id){ var a = parse(o[id]); return a ? {id:id, d:a[0], k:a[1], s:a[2] || "案", o:+a[3] || 0, t:a[4] || "", sub:a[5] || "", tm:a[6] || "", sid:a[7] || ""} : null; }).filter(Boolean);
+  }
+  function crews(mk){
+    var o = data(mk).crews;
+    return Object.keys(o).map(function(k){ var a = parse(o[k]); return a ? {k:k, o:+a[0] || 0, car:a[1] || "", kind:a[2] || "", people:a[3] || ""} : null; }).filter(Boolean).sort(function(a, b){ return a.o - b.o; });
+  }
+  function load(mk){
+    if(loaded[mk]) return; loaded[mk] = 1; data(mk);
+    if(!window.ANM_SHARE) return;
+    ANM_SHARE.use(KEY(mk), {name:"予定表 " + mk.replace("-", "年") + "月", get:function(){ return data(mk); }, set:function(o){ D[mk] = norm(o); put("sch-c-" + mk, JSON.stringify(D[mk])); draw(); }});
+  }
+  function changed(mk){ put("sch-c-" + mk, JSON.stringify(D[mk])); if(window.ANM_SHARE) ANM_SHARE.changed(KEY(mk)); draw(); }
+
+  // ---- 日にち ----
+  function daysOf(mk){ var y = +mk.slice(0,4), m = +mk.slice(5), n = new Date(y, m, 0).getDate(), out = []; for(var i = 1; i <= n; i++) out.push(y + "-" + pad(m) + "-" + pad(i)); return out; }
+  function dayInfo(ds){
+    var mk = mOf(ds), d = data(mk), w = new Date(ds + "T00:00:00").getDay(), hol = d.hol[ds] || "", work = d.work[ds] || "";
+    var rest = (w === 0 || w === 6 || hol) && !/出勤/.test(work);
+    return {w:w, hol:hol, work:work, rest:rest, cls:(hol || w === 0) && !/出勤/.test(work) ? "sun" : (w === 6 && !/出勤/.test(work) ? "sat" : "")};
+  }
+  function md(ds){ return (+ds.slice(5,7)) + "/" + (+ds.slice(8)); }
+  function cellItems(mk, ds, k){ return items(mk).filter(function(x){ return x.d === ds && x.k === k; }).sort(function(a, b){ return a.o - b.o; }); }
+
+  // ---- 横に続く1本の表（開いた日が基準。過去にも未来にも動かせる） ----
+  function months(){ var last = FIRST; Object.keys(D).forEach(function(mk){ if(crews(mk).length && mk > last) last = mk; }); var t = addM(mOf(today), 2); if(t > last) last = t; var out = [], m = FIRST; while(m <= last && out.length < 60){ out.push(m); m = addM(m, 1); } return out; }
+  // 行は「上から何番目の班か」。月で班が変わっても同じ行（例：1〜4月の③葵 → 5月からの⑥匡・葵）
+  function rowKeys(ms){ var n = 0; ms.forEach(function(mk){ n = Math.max(n, crews(mk).length); }); var out = []; for(var i = 0; i < n; i++) out.push(i); return out; }
+  function deptOf(n){ return SALES.indexOf(n) >= 0 ? "sales" : KOJI.indexOf(n) >= 0 ? "koji" : "gyomu"; }
+  function curDept(){ return get("sch-dept") || (ME ? deptOf(ME) : "gyomu"); }
+  // 表の行：{t:"g",slot} 業務の班／{t:"s",n} 営業の人／{t:"k",n} 工事の人／{sec} 見出し
+  function rowList(ms, dp){
+    var R = [], all = dp === "all";
+    if(dp === "sales" || all){ if(all) R.push({sec:"営業"}); SALES.forEach(function(n){ R.push({t:"s", n:n}); }); }
+    if(dp === "gyomu" || all){ if(all) R.push({sec:"業務"}); rowKeys(ms).forEach(function(i){ R.push({t:"g", slot:i}); }); }
+    if(dp === "koji" || all){ if(all) R.push({sec:"工事"}); KOJI.forEach(function(n){ R.push({t:"k", n:n}); }); }
+    return R;
+  }
+  // その月のその行の「班」（営業・工事の人も班と同じ形にする）
+  function rowCrew(mk, r){ if(r.t === "g") return crews(mk)[r.slot] || null; return {k:r.t + ":" + r.n, people:r.n, car:r.t === "s" ? "営業" : "工事", kind:"", one:1}; }
+  function anyCrew(mk, k){ var m = /^([sk]):(.+)$/.exec(k); return m ? rowCrew(mk, {t:m[1], n:m[2]}) : crews(mk).filter(function(x){ return x.k === k; })[0] || null; }
+  function rowAttr(r){ return r.t === "g" ? 'data-slot="' + r.slot + '"' : 'data-row="' + r.t + ":" + esc(r.n) + '"'; }
+  function crewLabel(mk, r){
+    if(typeof r === "number") r = {t:"g", slot:r};
+    var c = rowCrew(mk, r); if(!c) return '<span class="sub">—</span>';
+    if(c.one) return '<b class="one">' + esc(c.people) + '</b><small>' + esc(c.car) + '</small>';
+    var ppl = c.people.replace(/（.*?）/g, ""), note = (c.people.match(/（(.*?)）/) || [])[1] || "";
+    return '<span class="ck">' + esc(c.k) + '</span><b>' + esc(ppl) + '</b><small>' + esc([c.car, c.kind || note].filter(Boolean).join("・")) + '</small>'; }
+  var MS = [], KS = [], starts = [], seen = 0;
+  var QUIET = /^(待機|修理・待機.*)$/;
+  // 自分の行に色を付ける（順番は変えない）
+  var ME = get("sch-me");
+  function ppl(c){ return c ? c.people.replace(/（.*?）/g, "").split(/[・,、\s]+/).filter(Boolean) : []; }
+  function isMine(c){ return !!ME && ppl(c).indexOf(ME) >= 0; }
+  function allPeople(){ var L = SALES.concat(KOJI); Object.keys(D).sort().forEach(function(mk){ crews(mk).forEach(function(c){ ppl(c).forEach(function(n){ if(L.indexOf(n) < 0) L.push(n); }); }); }); return L; }
+  function drawMe(){
+    var L = allPeople(), el = $("meBar"); if(!L.length){ el.innerHTML = ""; return; }
+    var fs = get("sch-fs") || "m";
+    var gy = L.filter(function(n){ return SALES.indexOf(n) < 0 && KOJI.indexOf(n) < 0; });
+    var og = function(t, A){ return '<optgroup label="' + t + '">' + A.map(function(n){ return '<option value="' + esc(n) + '"' + (n === ME ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</optgroup>'; };
+    el.innerHTML = '<label class="mesel">自分<select id="meSel"><option value="">（選ぶ）</option>' + og("営業", SALES) + og("業務", gy) + og("工事", KOJI) + '</select></label>' +
+      '<span class="sp"></span><span class="dps">' + DEPTS.map(function(d){ return '<button type="button" data-dp="' + d[0] + '" aria-pressed="' + (curDept() === d[0]) + '">' + d[1] + '</button>'; }).join("") + '</span><span class="fsz">文字<button type="button" data-fs="s" aria-pressed="' + (fs === "s") + '">小</button><button type="button" data-fs="m" aria-pressed="' + (fs === "m") + '">中</button><button type="button" data-fs="l" aria-pressed="' + (fs === "l") + '">大</button></span>';
+    $("meSel").onchange = function(){ var was = curDept(); ME = this.value; put("sch-me", ME); if(!get("sch-dept") || get("sch-dept") === was) put("sch-dept", ME ? deptOf(ME) : was); drawMe(); draw(); };
+    el.querySelectorAll("[data-dp]").forEach(function(b){ b.onclick = function(){ put("sch-dept", b.dataset.dp); drawMe(); draw(); }; });
+    el.querySelectorAll("[data-fs]").forEach(function(b){ b.onclick = function(){ put("sch-fs", b.dataset.fs); document.documentElement.dataset.fs = b.dataset.fs; drawMe(); draw(); }; });
+  }
+  document.documentElement.dataset.fs = get("sch-fs") || "m";
+  function nice(t){ return esc(t).replace(/（([^（）]{1,8}[市町村区])）/g, '<span class="ct">$1</span>'); }
+  function itHtml(x){ var q = QUIET.test(x.t) ; return '<div class="it' + (q ? " q" : (x.s === "決定" ? " ok" : " an")) + '">' + (x.tm ? '<span class="tm">' + esc(x.tm) + '</span>' : "") + nice(x.t) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : "") + '</div>'; }
+  // ---- 工事課の予定は「工事管理」から（ここでは直さない） ----
+  var KST = [["dan","段取り・積込み"],["hatsuri","ハツリ"],["kussaku","掘削"],["sutecon","捨てコン"],["proset","プロセット"],["haikan","配管工事"],["chukan","中間検査"],["umemodo","埋戻し"],["haikin","配筋"],["haikinq","配筋検査"],["dasetsu","コンクリート打設"],["chijo","地上部工事"],["kansei","完成検査"]];
+  var KJ = [];
+  function kojiParse(id, j){
+    var g = j.stg || {}, L = KST.map(function(a){ return {n:a[1], x:g[a[0]] || {}}; }), days = {};
+    Object.keys(g).forEach(function(k){ if(/^x_/.test(k) && g[k] && g[k].del !== "1") L.push({n:String(g[k].n || "作業"), x:g[k]}); });
+    L.forEach(function(o){ var x = o.x; if(x.skip === "1") return; var a = x.plan || (x.done === "1" ? x.d : ""); if(!a) return; var b = x.to && x.to >= a ? x.to : a, d = new Date(a + "T00:00:00"), e = new Date(b + "T00:00:00"), n = 0;
+      while(d <= e && n++ < 60){ var k = iso(d); (days[k] = days[k] || []).push(o.n); d.setDate(d.getDate() + 1); } });
+    return {id:id, name:j.name || j.site || "（名前なし）", crew:String(j.crew || "").split("・").filter(Boolean), days:days};
+  }
+  function kojiLoad(){
+    var M = {};
+    try{ (JSON.parse(get("koji-ids")) || []).forEach(function(id){ try{ var o = JSON.parse(get("koji-" + id)); if(o) M[id] = o; }catch(e){} }); }catch(e){}
+    function done(){ KJ = Object.keys(M).map(function(id){ return kojiParse(id, M[id]); }); draw(); }
+    done();
+    if(!tok || !window.ANM_SHARE || !ANM_SHARE.gh) return;
+    (async function(){ try{
+      for(var pg = 1; pg <= 10; pg++){
+        var is = await ANM_SHARE.gh("/issues?state=open&labels=" + encodeURIComponent("共有データ") + "&per_page=100&page=" + pg);
+        is.forEach(function(i){ var m = (i.title || "").match(/^共有データ：koji-(\w+)$/); if(!m) return; var b = (i.body || "").match(/```json\n([\s\S]*?)\n```/); if(!b) return;
+          var d = {}; try{ d = JSON.parse(b[1]).d || {}; }catch(e){ return; }
+          var o = {}; Object.keys(d).forEach(function(p){ var a = p.split("\t"), c = o; for(var k = 0; k < a.length - 1; k++){ if(typeof c[a[k]] !== "object") c[a[k]] = {}; c = c[a[k]]; } c[a[a.length-1]] = d[p].v; });
+          M[m[1]] = o; });
+        if(is.length < 100) break;
+      }
+      done();
+    }catch(e){} })();
+  }
+  function kojiOn(n, ds){ var L = []; KJ.forEach(function(j){ if(j.crew.indexOf(n) >= 0 && j.days[ds]) L.push({id:j.id, t:j.name + "・" + j.days[ds].join("・")}); }); return L; }
+  function kjHtml(x){ return '<div class="it kj">' + esc(x.t) + '</div>'; }
+  function tableHtml(ms, ks, forPrint){
+    // 予定のない土日・祝日は細い列にする
+    var busy = {};
+    KJ.forEach(function(j){ Object.keys(j.days).forEach(function(ds){ busy[ds] = 1; }); });
+    ms.forEach(function(mk){ var d = data(mk); items(mk).forEach(function(x){ if(!QUIET.test(x.t)) busy[x.d] = 1; }); Object.keys(d.off).forEach(function(k){ Object.keys(d.off[k] || {}).forEach(function(ds){ if(d.off[k][ds]) busy[ds] = 1; }); }); });
+    var h = '<table><thead><tr class="mh"><th class="cr">' + (forPrint ? esc(ms[0].slice(0,4) + "年" + (+ms[0].slice(5)) + "月") : "") + '</th>' + ms.map(function(mk){ var c = crews(mk).length;
+        return '<th colspan="' + daysOf(mk).length + '" class="mstart"><span>' + mk.slice(0,4) + '年' + (+mk.slice(5)) + '月' + (!c && canEdit && tok && !forPrint ? ' <button type="button" class="tb" data-mk="' + mk + '" style="min-height:24px;padding:0 8px;font-size:.8rem">前の月の班でこの月を作る</button>' : (!c ? ' <small class="sub">まだ予定なし</small>' : "")) + '</span></th>'; }).join("") + '</tr>';
+    h += '<tr class="dh"><th class="cr"></th>';
+    var cols = [];
+    ms.forEach(function(mk){ daysOf(mk).forEach(function(s, i){ var di = dayInfo(s), nr = di.rest && !busy[s] && s !== today; cols.push({s:s, mk:mk, i:i, di:di, nr:nr});
+      h += '<th class="' + di.cls + (nr ? " nr" : "") + (s === today ? " today" : "") + (i === 0 ? " mstart" : "") + (di.w === 1 && i !== 0 ? " wk" : "") + '"' + (canEdit && !forPrint ? ' data-day="' + s + '"' : "") + ' data-col="' + s + '"><span class="dn">' + (+s.slice(8)) + '</span><span class="dw">' + (nr ? WD[di.w] : '（' + WD[di.w] + '）') + '</span>' + (nr ? "" : '<small>' + esc(di.hol || di.work || "") + '</small>') + '</th>'; }); });
+    h += '</tr></thead><tbody>';
+    ks.forEach(function(r){
+      if(r.sec){ h += '<tr class="sec"><th class="cr">' + esc(r.sec) + '</th><td colspan="' + cols.length + '"></td></tr>'; return; }
+      h += '<tr><th class="cr" ' + rowAttr(r) + (canEdit && !forPrint && r.t === "g" ? ' style="cursor:pointer"' : "") + '>' + crewLabel(ms[0], r) + '</th>';
+      var IT = {};
+      cols.forEach(function(cl){
+        var mk = cl.mk, c = rowCrew(mk, r), s = cl.s, di = cl.di;
+        if(!IT[mk]) IT[mk] = items(mk);
+        var cls = (c ? di.cls : "na") + (cl.nr ? " nr" : "") + (s === today ? " td" : "") + (cl.i === 0 ? " mstart" : "") + (di.w === 1 && cl.i !== 0 ? " wk" : "") + (!forPrint && isMine(c) ? " mine" : "");
+        if(!c || cl.nr){ h += '<td class="' + cls + '"></td>'; return; }
+        var off = (data(mk).off[c.k] || {})[s], kj = r.t !== "g" ? kojiOn(r.n, s) : [];
+        var inner = (off ? '<div class="off">' + esc(off) + '</div>' : "") + IT[mk].filter(function(x){ return x.d === s && x.k === c.k; }).sort(function(a, b){ return a.o - b.o; }).map(itHtml).join("") + kj.map(kjHtml).join("");
+        h += '<td class="' + cls + (!forPrint ? (canEditRow(c.k) ? " ed" : " vw") : "") + '" data-d="' + s + '" data-k="' + esc(c.k) + '">' + (forPrint ? inner : '<div class="cc">' + inner + '</div>') + '</td>';
+      });
+      h += '</tr>';
+    });
+    return h + '</tbody></table>';
+  }
+  var dt = 0;
+  function draw(){ clearTimeout(dt); dt = setTimeout(drawNow, 30); }
+  function drawNow(){
+    var sc = $("sc"), keepX = sc.scrollLeft, keepY = sc.scrollTop, first = !seen;
+    MS = months(); KS = rowList(MS, curDept());
+    if(!KS.filter(function(r){ return !r.sec; }).length){ sc.innerHTML = '<p class="sub" style="padding:14px;margin:0">' + (tok ? "読みこみ中…" : "合い言葉が入っていないので見られません。") + '</p>'; return; }
+    sc.innerHTML = tableHtml(MS, KS);
+    starts = [].slice.call(sc.querySelectorAll("tr.dh th[data-col]")).filter(function(th){ return th.dataset.col.slice(8) === "01"; }).map(function(th){ return {mk:mOf(th.dataset.col), x:th.offsetLeft}; });
+    if(first && sc.querySelector("td")){ seen = 1; toToday(); } else { sc.scrollLeft = keepX; sc.scrollTop = keepY; }
+    var lwc = sc.querySelector("tbody th.cr"); if(lwc) sc.style.setProperty("--lw", lwc.offsetWidth + "px");
+    onScroll(true); drawMe(); fit();
+    sc.querySelectorAll(".cc").forEach(function(c){ if(c.scrollHeight > c.clientHeight + 2) c.classList.add("more"); });
+  }
+  function toToday(){ var sc = $("sc"), t = sc.querySelector('th[data-col="' + (today < FIRST + "-01" ? FIRST + "-01" : today) + '"]'); if(t){ var lw = sc.querySelector("th.cr").offsetWidth; sc.scrollLeft = Math.max(0, t.offsetLeft - lw - 8); } }
+  function visMonth(){ var sc = $("sc"), lw = (sc.querySelector("th.cr") || {offsetWidth:90}).offsetWidth, x = sc.scrollLeft + lw + 60, mk = MS[0] || FIRST; starts.forEach(function(s){ if(s.x <= x) mk = s.mk; }); return mk; }
+  var lastVis = "";
+  function onScroll(force){
+    var mk = visMonth(); if(!force && mk === lastVis) return; lastVis = mk; cur = mk;
+    $("mt").textContent = mk.slice(0,4) + "年" + (+mk.slice(5)) + "月";
+    $("sc").querySelectorAll("tbody th.cr[data-slot]").forEach(function(th){ th.innerHTML = crewLabel(mk, +th.dataset.slot); th.classList.toggle("mine", isMine(crews(mk)[+th.dataset.slot])); });
+    $("sc").querySelectorAll("tbody th.cr[data-row]").forEach(function(th){ var a = th.dataset.row.split(":"); th.classList.toggle("mine", a[1] === ME); });
+    var d = data(mk), mm = Object.keys(d.memo).sort().map(function(k){ return d.memo[k]; }).filter(Boolean);
+    $("memo").innerHTML = (mm.length || canEdit) && crews(mk).length ? '<div class="memo"><b>' + (+mk.slice(5)) + '月のメモ</b>\n' + (mm.length ? esc(mm.join("\n")) : '<span class="sub">ありません</span>') + (canEdit ? '<div class="noprint" style="margin-top:8px"><button type="button" class="tb" id="memoEd">メモを直す</button></div>' : "") + '</div>' : "";
+    if($("memoEd")) $("memoEd").onclick = editMemo;
+  }
+  $("sc").addEventListener("scroll", function(){ onScroll(false); }, {passive:true});
+  function fit(){ var sc = $("sc"), top = sc.getBoundingClientRect().top + (window.scrollY || 0); sc.style.maxHeight = Math.max(320, window.innerHeight - top - 10) + "px"; }
+  window.addEventListener("resize", fit);
+  $("tdy").onclick = toToday;
+
+  // ---- 直す（決まった人だけ） ----
+  function open(h){ $("panel").innerHTML = h; $("sheet").hidden = false; document.body.style.overflow = "hidden"; }
+  function close(){ $("sheet").hidden = true; document.body.style.overflow = ""; }
+  $("sheet").addEventListener("click", function(e){ if(e.target === $("sheet")) close(); });
+  var uid = function(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+  function pack(x){ return JSON.stringify([x.d, x.k, x.s, x.o, x.t, x.sub || "", x.tm || "", x.sid || ""]); }
+
+  function editCell(ds, k){
+    var mk = mOf(ds), cs = (canDept("gyomu") ? crews(mk) : []).concat(canDept("sales") ? SALES.map(function(n){ return rowCrew(mk, {t:"s", n:n}); }) : [], canDept("koji") ? KOJI.map(function(n){ return rowCrew(mk, {t:"k", n:n}); }) : []), d = data(mk), its = cellItems(mk, ds, k).map(function(x){ return Object.assign({}, x); }), off = (d.off[k] || {})[ds] || "";
+    var c = anyCrew(mk, k) || {people:""};
+    function row(x, i){
+      return '<div class="ei" data-i="' + i + '">' +
+        '<label>中身（現場・作業）<textarea data-f="t">' + esc(x.t) + '</textarea></label>' +
+        '<label>メモ（小さく出る）<input data-f="sub" value="' + esc(x.sub) + '"></label>' +
+        '<div class="row"><label>時間<input data-f="tm" value="' + esc(x.tm) + '" placeholder="午前・午後など"></label>' +
+        '<label>日<select data-f="d">' + daysOf(mk).map(function(s){ return '<option value="' + s + '"' + (s === x.d ? " selected" : "") + '>' + md(s) + '（' + WD[dayInfo(s).w] + '）</option>'; }).join("") + '</select></label>' +
+        '<label>班・人<select data-f="k">' + cs.map(function(cc){ return '<option value="' + esc(cc.k) + '"' + (cc.k === x.k ? " selected" : "") + '>' + esc(cc.one ? cc.people + "（" + cc.car + "）" : cc.k + " " + cc.people) + '</option>'; }).join("") + '</select></label></div>' +
+        '<div class="row"><button type="button" class="chip" data-s="案" aria-pressed="' + (x.s !== "決定") + '">案</button><button type="button" class="chip" data-s="決定" aria-pressed="' + (x.s === "決定") + '">決まり</button><span></span><button type="button" class="del" data-del>消す</button></div>' +
+        '<div class="by" data-by="' + esc(x.id || "") + '"></div></div>';
+    }
+    function paint(){
+      open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k + " " + c.people) + '</h3>' +
+        '<div class="ei"><label>この日の班のこと（ミーティング・休みなど。予定の上に小さく出る）<input data-off value="' + esc(off) + '"></label></div>' +
+        its.map(row).join("") + '<button type="button" class="add" id="addIt">＋ 予定を足す</button>' +
+        '<button type="button" class="main" id="okIt">これで決める</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="noIt">やめる</button></p>');
+      $("panel").querySelectorAll(".ei[data-i]").forEach(function(el){
+        var x = its[+el.dataset.i];
+        el.querySelectorAll("[data-f]").forEach(function(f){ f.addEventListener("input", function(){ x[f.dataset.f] = f.value; }); f.addEventListener("change", function(){ x[f.dataset.f] = f.value; }); });
+        el.querySelectorAll("[data-s]").forEach(function(b){ b.onclick = function(){ x.s = b.dataset.s; el.querySelectorAll("[data-s]").forEach(function(y){ y.setAttribute("aria-pressed", y === b); }); }; });
+        el.querySelector("[data-del]").onclick = function(){ x.gone = 1; el.style.display = "none"; };
+      });
+      $("panel").querySelector("[data-off]").addEventListener("input", function(e){ off = e.target.value; });
+      $("addIt").onclick = function(){ its.push({id:"", d:ds, k:k, s:"案", o:its.length, t:"", sub:"", tm:""}); paint(); var tas = $("panel").querySelectorAll("textarea"); if(tas.length) tas[tas.length-1].focus(); };
+      $("noIt").onclick = close;
+      $("okIt").onclick = function(){
+        var o = d.items;
+        its.forEach(function(x, i){
+          if(x.gone || !String(x.t).trim()){ if(x.id) o[x.id] = ""; return; }
+          if(!x.id) x.id = uid();
+          x.t = String(x.t).trim(); x.o = i; o[x.id] = pack(x);
+        });
+        if(!d.off[k]) d.off[k] = {};
+        d.off[k][ds] = off.trim();
+        close(); changed(mk);
+      };
+      // だれがいつ変えたか
+      if(window.ANM_SHARE) ANM_SHARE.who(KEY(mk)).then(function(w){ $("panel").querySelectorAll("[data-by]").forEach(function(el){ var r = w["items\t" + el.dataset.by]; if(r && r.t > 1) el.textContent = "最後に変えた人：" + (r.by || "") + "（" + new Date(r.t).toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}) + "）"; else if(r) el.textContent = "最初の予定表から"; }); });
+    }
+    paint();
+  }
+  function showCell(ds, k){
+    var mk = mOf(ds), c = anyCrew(mk, k) || {people:""}, off = (data(mk).off[k] || {})[ds], its = cellItems(mk, ds, k), kn = (/^[sk]:(.+)$/.exec(k) || [])[1], kj = kn ? kojiOn(kn, ds) : [];
+    open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k + " " + c.people) + '</h3>' + (off ? '<p class="sub">' + esc(off) + '</p>' : "") +
+      (its.length || kj.length ? its.map(function(x){ return '<div class="ei" style="gap:2px"><b' + (x.s === "決定" ? "" : ' style="color:var(--plan)"') + '>' + (x.tm ? esc(x.tm) + "　" : "") + esc(x.t) + '</b>' + (x.sub ? '<span class="sub">' + esc(x.sub) + '</span>' : "") + '<span class="sub">' + (x.s === "決定" ? "決まり" : "案（まだ決まっていない）") + '</span></div>'; }).join("") : '<p class="sub">予定なし</p>') +
+      kj.map(function(x){ return '<a class="ei kjl" href="./koji.html#j=' + esc(x.id) + '"><b>' + esc(x.t) + '</b><span class="sub">工事管理の工程から（押すと工事の画面へ。直すのはそちらで）</span></a>'; }).join("") +
+      (canEditRow(k) ? '<button type="button" class="main" id="toEd" style="margin-top:4px">この日の予定を直す</button>' : "") +
+      '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="vNo">閉じる</button></p>');
+    $("vNo").onclick = close;
+    if($("toEd")) $("toEd").onclick = function(){ editCell(ds, k); };
+  }
+  function editCrew(k){
+    var mk = cur, d = data(mk), c = crews(mk).filter(function(x){ return x.k === k; })[0];
+    open('<h3>班を直す（' + mk.replace("-", "年") + '月）</h3><div class="ei">' +
+      '<label>人（「・」で区切る）<input id="cP" value="' + esc(c.people) + '"></label><label>車<input id="cC" value="' + esc(c.car) + '"></label><label>使い方（検査車・検定車・待機など）<input id="cK" value="' + esc(c.kind) + '"></label></div>' +
+      '<button type="button" class="main" id="cOk">これで決める</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="cNo">やめる</button></p>');
+    $("cNo").onclick = close;
+    $("cOk").onclick = function(){ d.crews[k] = JSON.stringify([c.o, $("cC").value.trim(), $("cK").value.trim(), $("cP").value.trim()]); close(); changed(mk); };
+  }
+  function editDay(ds){
+    var mk = mOf(ds), d = data(mk);
+    open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）の日のこと</h3><div class="ei"><label>出勤日・ミーティング・午後調整など（日付の下に出る）<input id="dW" value="' + esc(d.work[ds] || "") + '"></label><label>祝日・休み<input id="dH" value="' + esc(d.hol[ds] || "") + '"></label></div>' +
+      '<button type="button" class="main" id="dOk">これで決める</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="dNo">やめる</button></p>');
+    $("dNo").onclick = close;
+    $("dOk").onclick = function(){ d.work[ds] = $("dW").value.trim(); d.hol[ds] = $("dH").value.trim(); close(); changed(mk); };
+  }
+  function editMemo(){
+    var mk = cur, d = data(mk), t = Object.keys(d.memo).sort().map(function(k){ return d.memo[k]; }).filter(Boolean).join("\n");
+    open('<h3>' + mk.replace("-", "年") + '月のメモ</h3><div class="ei"><label>決まりごと・連絡など（1行に1つ）<textarea id="mT" style="min-height:160px">' + esc(t) + '</textarea></label></div><button type="button" class="main" id="mOk">これで決める</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="mNo">やめる</button></p>');
+    $("mNo").onclick = close;
+    $("mOk").onclick = function(){ var L = $("mT").value.split("\n").map(function(x){ return x.trim(); }).filter(Boolean); Object.keys(d.memo).forEach(function(k){ d.memo[k] = ""; }); L.forEach(function(x, i){ d.memo[pad(i)] = x; }); close(); changed(mk); };
+  }
+  function makeMonth(){
+    var mk = cur, pm = addM(mk, -1), pc = crews(pm);
+    if(!pc.length){ alertMsg("前の月の班がまだ読みこめていません。少し待ってから、もう一度押してください。"); return; }
+    var d = data(mk); pc.forEach(function(c){ d.crews[c.k] = JSON.stringify([c.o, c.car, c.kind, c.people]); }); changed(mk);
+  }
+  function alertMsg(t){ $("note").innerHTML = '<div class="msg">' + esc(t) + '</div>'; }
+
+  $("sc").addEventListener("click", function(e){
+    var v = e.target.closest("td[data-d]"); if(v) return showCell(v.dataset.d, v.dataset.k);
+    if(!canEdit) return;
+    var mb = e.target.closest("button[data-mk]"); if(mb){ cur = mb.dataset.mk; return makeMonth(); }
+    var cr = e.target.closest("th[data-slot]"); if(cr){ var cc = crews(cur)[+cr.dataset.slot]; if(cc) editCrew(cc.k); return; }
+    var dy = e.target.closest("th[data-day]"); if(dy) return editDay(dy.dataset.day);
+  });
+  $("prt").onclick = function(){ var ks = rowList([cur], curDept()); $("pa").innerHTML = tableHtml([cur], ks, true); setTimeout(function(){ window.print(); }, 50); };
+  $("csv").onclick = function(){
+    var mk = cur, ds = daysOf(mk), d = data(mk), cs = rowList([mk], curDept()).filter(function(r){ return !r.sec; }).map(function(r){ var c = rowCrew(mk, r); if(c) c.r = r; return c; }).filter(Boolean);
+    var q = function(t){ return '"' + String(t).replace(/"/g, '""') + '"'; };
+    var L = [["車・人"].concat(ds.map(function(s){ var di = dayInfo(s); return md(s) + "（" + WD[di.w] + "）" + (di.hol || di.work ? " " + (di.hol || di.work) : ""); }))];
+    cs.forEach(function(c){ L.push([c.one ? c.people + "（" + c.car + "）" : c.k + " " + c.people + "（" + c.car + "）"].concat(ds.map(function(s){ var off = (d.off[c.k] || {})[s]; return (off ? off + "\n" : "") + cellItems(mk, s, c.k).map(function(x){ return (x.s === "決定" ? "" : "（案）") + (x.tm ? x.tm + " " : "") + x.t + (x.sub ? "（" + x.sub + "）" : ""); }).concat(c.r.t !== "g" ? kojiOn(c.people, s).map(function(x){ return "（工事）" + x.t; }) : []).join("\n"); }))); });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + L.map(function(r){ return r.map(q).join(","); }).join("\r\n")], {type:"text/csv"})); a.download = "予定表_" + mk.replace("-", "年") + "月.csv"; document.body.appendChild(a); a.click(); a.remove();
+  };
+
+  $("who").textContent = MYD.length ? "（" + me + "：" + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + "を直せます）" : "";
+  if(!tok) alertMsg("このスマホにはまだ合い言葉が入っていないので、予定表を見られません。メニューの「案件の合い言葉を入れる」から入れてください。");
+  kojiLoad();
+  (function(){ var m = FIRST, last = addM(mOf(today) < FIRST ? FIRST : mOf(today), 11); while(m <= last){ load(m); m = addM(m, 1); } })();
+  draw();
+
+  // ---- 予定表だけをホーム画面に（ANMとは別のアイコン） ----
+  (function(){
+    var alone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+    if(/[?&]app=1/.test(location.search) || alone) put("sch-inst", "1");
+    if(alone || get("sch-inst") === "1") return;
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), ev = null;
+    function show(t, btn){ $("inst").hidden = false; $("instT").innerHTML = t; $("instGo").hidden = !btn; fit(); }
+    if(ios) show("Safariの下の <b>共有ボタン（□に↑）</b> →「<b>ホーム画面に追加</b>」を押すと、「予定表」のアイコンができます。押すとすぐ予定表が開きます。");
+    window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); ev = e; show("ボタンを押すと、ホーム画面に「予定表」のアイコンができます。押すとすぐ予定表が開きます。", true); });
+    if(!ios) setTimeout(function(){ if(!ev && $("inst").hidden) show("Chromeの右上の <b>︙</b> →「<b>ホーム画面に追加</b>」（または「アプリをインストール」）を押すと、「予定表」のアイコンができます。"); }, 2500);
+    $("instGo").onclick = function(){ if(!ev) return; ev.prompt(); ev.userChoice.then(function(r){ if(r && r.outcome === "accepted"){ put("sch-inst", "1"); $("inst").hidden = true; } }); };
+    $("instNo").onclick = function(){ put("sch-inst", "1"); $("inst").hidden = true; fit(); };
+    window.addEventListener("appinstalled", function(){ put("sch-inst", "1"); $("inst").hidden = true; });
+  })();
+  if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+})();
+</script>
 <script src="./back.js"></script>
 </body>
 </html>

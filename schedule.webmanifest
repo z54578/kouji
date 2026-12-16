@@ -1,0 +1,29 @@
+{
+  "id": "./schedule.html",
+  "name": "ANM 予定表（試験）",
+  "short_name": "予定表(試験)",
+  "start_url": "./schedule.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ECEEEC",
+  "theme_color": "#1F3A5F",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-yotei-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-yotei-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-yotei-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
