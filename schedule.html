@@ -126,6 +126,14 @@ html[data-fs="l"] .cc{max-height:150px}
 .it.ok{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ink);font-weight:700}
 .it.an{background:#EEF4FB;border-left:4px solid var(--plan);color:#123E6E}
 @media (prefers-color-scheme: dark){.it.an{background:#1E2A3D;color:#CFE0F5}}
+/* 色のルール（誰でも塗れる）：連絡済み＝水色、売上済み＝紫 */
+.it.c1{background:#C9F1FF!important;border-left-color:#0EA5C6!important;color:#0B4A5C!important}
+.it.c2{background:#E6D9FF!important;border-left-color:#7C3AED!important;color:#3B1C7A!important}
+.cols{display:flex;gap:6px;margin-top:6px}
+.cols button{flex:1;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.cols button[data-v="1"]{background:#C9F1FF;border-color:#7DD3E8}
+.cols button[data-v="2"]{background:#E6D9FF;border-color:#B79CF2}
+.cols button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:-1px}
 .it.q{color:var(--muted);font-size:.72rem;padding:0 2px}
 .it small{display:block;color:var(--muted);font-size:.68rem;font-weight:400}
 .it .tm{font-weight:700;margin-right:3px}
@@ -204,14 +212,14 @@ html[data-fs="l"] .cc{max-height:150px}
 
   // ---- データ（月ごと） ----
   var D = {}, loaded = {}, KEY = function(mk){ return "予定表-" + mk; };
-  function blank(){ return {crews:{}, items:{}, hol:{}, work:{}, off:{}, memo:{}}; }
+  function blank(){ return {crews:{}, items:{}, hol:{}, work:{}, off:{}, memo:{}, col:{}}; }
   function norm(o){ var b = blank(); Object.keys(b).forEach(function(k){ if(o && o[k] && typeof o[k] === "object") b[k] = o[k]; }); return b; }
   function cacheGet(mk){ try{ var o = JSON.parse(get("sch-c-" + mk)); if(o) return norm(o); }catch(e){} return null; }
   function data(mk){ if(!D[mk]) D[mk] = cacheGet(mk) || blank(); return D[mk]; }
   function parse(s){ try{ var a = JSON.parse(s); return Array.isArray(a) ? a : null; }catch(e){ return null; } }
   function items(mk){
     var o = data(mk).items;
-    return Object.keys(o).map(function(id){ var a = parse(o[id]); return a ? {id:id, d:a[0], k:a[1], s:a[2] || "案", o:+a[3] || 0, t:a[4] || "", sub:a[5] || "", tm:a[6] || "", sid:a[7] || LINK.map[id] || ""} : null; }).filter(Boolean);
+    return Object.keys(o).map(function(id){ var a = parse(o[id]); return a ? {id:id, d:a[0], k:a[1], s:a[2] || "案", o:+a[3] || 0, t:a[4] || "", sub:a[5] || "", tm:a[6] || "", sid:a[7] || LINK.map[id] || "", col:(data(mk).col || {})[id] || ""} : null; }).filter(Boolean);
   }
   // 予定と漏洩検査の台帳の現場のつながり（あとから足した分。非公開の置き場「予定表-ひも付け」）
   var LINK = {map:{}};
@@ -290,7 +298,7 @@ html[data-fs="l"] .cc{max-height:150px}
     open('<h3>設定</h3>' +
       '<div class="ei"><label>自分（自分の行が黄色になります）<select id="meSel" class="fld"><option value="">（選ぶ）</option>' + og("営業", SALES) + og("業務", gy) + og("工事", KOJI) + '</select></label>' +
       '<label>文字の大きさ<span class="seg s3">' + [["s","小"],["m","中"],["l","大"]].map(function(x){ return '<button type="button" data-fs="' + x[0] + '" aria-pressed="' + (fs === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</span></label>' +
-      '<p class="sub" style="margin:0"><span class="lgk"></span>決まり　<span class="lgk an"></span>案（まだ決まっていない）</p>' +
+      '<p class="sub" style="margin:0"><span class="lgk"></span>決まり　<span class="lgk an"></span>案（まだ決まっていない）<br><span class="lgk" style="background:#C9F1FF;border-color:#0EA5C6"></span>連絡済み　<span class="lgk" style="background:#E6D9FF;border-color:#7C3AED"></span>売上済み（予定を押すと誰でも塗れます）</p>' +
       (MYD.length ? '<p class="sub" style="margin:0">' + esc(me) + 'さんは ' + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + ' を編集できます</p>' : "") + '</div>' +
       '<button type="button" class="main" id="sPrt">今見ている月を印刷</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="sNo">閉じる</button></p>');
     $("sNo").onclick = close;
@@ -300,7 +308,7 @@ html[data-fs="l"] .cc{max-height:150px}
   }
   document.documentElement.dataset.fs = get("sch-fs") || "m";
   function nice(t){ return esc(t).replace(/（([^（）]{1,8}[市町村区])）/g, '<span class="ct">$1</span>'); }
-  function itHtml(x){ var q = QUIET.test(x.t) ; return '<div class="it' + (q ? " q" : (x.s === "決定" ? " ok" : " an")) + '">' + (x.tm ? '<span class="tm">' + esc(x.tm) + '</span>' : "") + nice(x.t) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : "") + '</div>'; }
+  function itHtml(x){ var q = QUIET.test(x.t) ; return '<div class="it' + (q ? " q" : (x.s === "決定" ? " ok" : " an")) + (x.col ? " c" + x.col : "") + '">' + (x.tm ? '<span class="tm">' + esc(x.tm) + '</span>' : "") + nice(x.t) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : "") + '</div>'; }
   // ---- 工事課の予定は「工事管理」から（ここでは直さない） ----
   var KST = [["dan","段取り・積込み"],["hatsuri","ハツリ"],["kussaku","掘削"],["sutecon","捨てコン"],["proset","プロセット"],["haikan","配管工事"],["chukan","中間検査"],["umemodo","埋戻し"],["haikin","配筋"],["haikinq","配筋検査"],["dasetsu","コンクリート打設"],["chijo","地上部工事"],["kansei","完成検査"]];
   var KJ = [];
@@ -415,7 +423,7 @@ html[data-fs="l"] .cc{max-height:150px}
         '<div class="by" data-by="' + esc(x.id || "") + '"></div></div>';
     }
     function paint(){
-      open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k + " " + c.people) + '</h3>' +
+      open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k === c.people.replace(/（.*?）/g, "") ? k : k + " " + c.people) + '</h3>' +
         '<div class="ei"><label>この日の班のこと（ミーティング・休みなど。予定の上に小さく出る）<input data-off value="' + esc(off) + '"></label></div>' +
         its.map(row).join("") + '<button type="button" class="add" id="addIt">＋ 予定を追加</button>' +
         '<button type="button" class="main" id="okIt">保存</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="noIt">やめる</button></p>');
@@ -466,12 +474,15 @@ html[data-fs="l"] .cc{max-height:150px}
   function showCell(ds, k){
     var mk = mOf(ds), c = anyCrew(mk, k) || {people:""}, off = (data(mk).off[k] || {})[ds], its = cellItems(mk, ds, k), kn = (/^[sk]:(.+)$/.exec(k) || [])[1], kj = kn ? kojiOn(kn, ds) : [];
     open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k + " " + c.people) + '</h3>' + (off ? '<p class="sub">' + esc(off) + '</p>' : "") +
-      (its.length || kj.length ? its.map(function(x){ return '<div class="ei" style="gap:2px"><b' + (x.s === "決定" ? "" : ' style="color:var(--plan)"') + '>' + (x.tm ? esc(x.tm) + "　" : "") + esc(x.t) + '</b>' + (x.sub ? '<span class="sub">' + esc(x.sub) + '</span>' : "") + '<span class="sub">' + (x.s === "決定" ? "決まり" : "案（まだ決まっていない）") + '</span>' + goBtns(x) + '</div>'; }).join("") : '<p class="sub">予定なし</p>') +
+      (its.length || kj.length ? its.map(function(x){ return '<div class="ei" style="gap:2px"><b' + (x.s === "決定" ? "" : ' style="color:var(--plan)"') + '>' + (x.tm ? esc(x.tm) + "　" : "") + esc(x.t) + '</b>' + (x.sub ? '<span class="sub">' + esc(x.sub) + '</span>' : "") + '<span class="sub">' + (x.s === "決定" ? "決まり" : "案（まだ決まっていない）") + '</span>' + goBtns(x) +
+        '<div class="cols" role="group" aria-label="色">' + [["", "色なし"], ["1", "連絡済み"], ["2", "売上済み"]].map(function(c){ return '<button type="button" data-cid="' + esc(x.id) + '" data-v="' + c[0] + '" aria-pressed="' + (x.col === c[0]) + '">' + c[1] + '</button>'; }).join("") + '</div></div>'; }).join("") : '<p class="sub">予定なし</p>') +
       kj.map(function(x){ return '<a class="ei kjl" href="./koji.html#j=' + esc(x.id) + '"><b>' + esc(x.t) + '</b><span class="sub">工事管理の工程から（押すと工事の画面へ。編集はそちらで）</span></a>'; }).join("") +
       (ds === today && carOf(c) ? '<a class="main car" href="' + logUrl(carOf(c)) + '">🚗 運行日誌（' + esc(carOf(c)) + '）</a>' : '') +
       (canEditRow(k) ? '<button type="button" class="main" id="toEd" style="margin-top:4px">この日の予定を編集</button>' : "") +
       '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="vNo">閉じる</button></p>');
     $("vNo").onclick = close;
+    // 色は誰でも塗れる（編集の権限がなくても）
+    $("panel").querySelectorAll("[data-cid]").forEach(function(b){ b.onclick = function(){ var d = data(mk); if(!d.col) d.col = {}; d.col[b.dataset.cid] = b.dataset.v; changed(mk); showCell(ds, k); }; });
     if($("toEd")) $("toEd").onclick = function(){ editCell(ds, k); };
     var gs = $("panel").querySelectorAll(".gob[data-sid]:not([data-sid=''])");
     if(gs.length) sites().then(function(S){ gs.forEach(function(g){ var q = S[g.dataset.sid]; if(q && q.addr){ var a = g.querySelector("[data-q]"); a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q.addr); a.title = q.addr; } }); });
