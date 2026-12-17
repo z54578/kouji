@@ -24,9 +24,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offs
 .top{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .top .d{flex:1;min-width:0}
 .top .d{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;color:var(--ink);text-decoration:none;white-space:nowrap}
-.top .d b{font-size:1.75rem;line-height:1.15;font-weight:700;color:var(--ink)}
+.top .d b{font-size:1.65rem;line-height:1.15;font-weight:700;color:var(--ink)}
 .top .d .meta .me{font-size:inherit;line-height:inherit;color:var(--ink)}
-.top .d .meta{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;font-weight:700;color:var(--muted)}
+.top .d .meta{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.9rem;letter-spacing:-.02em;font-weight:700;color:var(--muted)}
 .top .d .chev{flex:none;margin-left:auto;font-size:1.6rem;line-height:1;color:#2F6FD6;padding-right:2px}
 .top .d b .wd{font-size:1.15rem;margin-left:1px}
 .top .nm{flex:none;max-width:40%;font-size:.9rem;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -139,7 +139,7 @@ html,body{height:100%}
     <a class="tool" href="./eigyo.html"><span class="ico" data-i="./eigyo.html"></span><b>営業記録</b></a>
   </div>
   </div>
-  <div class="ver" hidden>v302</div>
+  <div class="ver" hidden>v303</div>
 </div>
 <div class="reg" id="reg" hidden><div class="reg-in" role="dialog" aria-modal="true" aria-labelledby="regT">
   <h2 id="regT">はじめの設定</h2>
@@ -269,7 +269,7 @@ html,body{height:100%}
     if(QUIET.test(x.t) || !(x.sid || /[□◎〇回]/.test(x.t))) return "";
     var q = place(x); if(!q) return "";
     return '<div class="gob"><a target="_blank" rel="noopener" data-sid="' + esc(x.sid) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">ナビ</a>' +
-      (x.sid && /□/.test(x.t) ? '<a href="./leak.html?id=' + encodeURIComponent(x.sid) + '">記録用紙</a>' : '') + '</div>';
+      (x.sid ? (/□/.test(x.t) ? '<a href="./leak.html?id=' + encodeURIComponent(x.sid) + '">記録用紙</a>' : '<a href="./kakusha.html?id=' + encodeURIComponent(x.sid) + '">各社資料</a>') : "") + '</div>';
   }
   var SITES = null;
   function fixNav(){
@@ -280,7 +280,7 @@ html,body{height:100%}
   // 「下検：〇〇（市）□2 札幌800あ12-34」→ 見出し＋小さい札
   function tTitle(t){
     var tags = [], m = /^(下検|本検|帰り道)：/.exec(t); if(m){ tags.push(m[1]); t = t.slice(m[0].length); }
-    var c = /\s*([□◎〇回])\s*(\d+)\s*(.*)$/.exec(t); if(c){ tags.push(c[1] + c[2]); if(c[3]) tags.push(c[3]); t = t.slice(0, c.index); }
+    var c = /\s*([□◎〇回])\s*(\d+)\s*(.*)$/.exec(t); if(c && (c[3].length > 14 || /[・\/]/.test(c[3]))) c = null; if(c){ tags.push(c[1] + c[2]); if(c[3]) tags.push(c[3]); t = t.slice(0, c.index); }
     return esc(t) + (tags.length ? '<span class="tg">' + esc(tags.join("・")) + '</span>' : "");
   }
   function ppl(p){ return String(p || "").replace(/（.*?）/g, "").split(/[・,、\s]+/).filter(Boolean); }
@@ -298,16 +298,28 @@ html,body{height:100%}
     }
     var keys = ["s:" + ME, "k:" + ME], crewTxt = "", car = "", rows = [], mates = [], addM = function(L){ L.forEach(function(n){ if(n !== ME && mates.indexOf(n) < 0) mates.push(n); }); }, d = month || {crews:{}, items:{}, off:{}, hol:{}, work:{}};
     Object.keys(d.crews || {}).forEach(function(k){ var a = parse(d.crews[k]); if(!a || ppl(a[3]).indexOf(ME) < 0) return; keys.push(k);
-      crewTxt = k; addM(ppl(a[3])); var m = /(\d+)号車/.exec(a[1] || ""); if(m && !car) car = m[1] + "号車";
+      if(/^[①-⑳]$/.test(k)) crewTxt = k; addM(ppl(a[3])); var m = /(\d+)号車/.exec(a[1] || ""); if(m && !car) car = m[1] + "号車";
       if(/待機/.test((a[2] || "") + a[3])) keys.standby = 1; });
     var hol = (d.hol || {})[today], work = (d.work || {})[today];
     if(hol) rows.push({c:"off", t:hol});
     keys.forEach(function(k){ var o = ((d.off || {})[k] || {})[today]; if(o) rows.push({c:"off", t:o}); });
     var its = Object.keys(d.items || {}).map(function(id){ var a = parse(d.items[id]); return a ? {id:id, d:a[0], k:a[1], s:a[2] || "案", o:+a[3] || 0, t:a[4] || "", sub:a[5] || "", tm:a[6] || "", sid:a[7] || LINK[id] || ""} : null; })
       .filter(function(x){ return x && x.d === today && keys.indexOf(x.k) >= 0 && x.t && !(keys.standby && QUIET.test(x.t)); }).sort(function(a, b){ return a.o - b.o; });
+    // その日の車が予定に書いてあればそれを使う（12月のExcelは人ごとの行で、車が日ごとに変わる：sub＝「1号車」）
+    var CIRC = "①②③④⑤⑥⑦⑧⑨⑩";
+    its.forEach(function(x){ var m = /^(\d+)号車$/.exec(x.sub || ""); if(m){ car = m[1] + "号車"; if(+m[1] <= 10) crewTxt = CIRC.charAt(+m[1] - 1); x.sub = ""; } else if(/^(デカ|キャン|高所|A)$/.test(x.sub || "")) x.sub = ""; });
+    // 同じ日に同じ予定の人＝一緒に行く人
+    var mine = its.map(function(x){ return x.t; });
+    var near = [], far = [];
+    if(mine.length) Object.keys(d.items || {}).forEach(function(id){ var a = parse(d.items[id]); if(!a || a[0] !== today || mine.indexOf(a[4]) < 0 || keys.indexOf(a[1]) >= 0) return;
+      var who = /^[sk]:(.+)$/.exec(a[1]), L = who ? [who[1]] : ppl((parse((d.crews || {})[a[1]] || "") || [])[3]);
+      (a[5] && car && a[5] === car ? near : far).push.apply(a[5] && car && a[5] === car ? near : far, L); });
+    addM(near); addM(far);
     its.forEach(function(x){ rows.push({c:x.s === "決定" ? "" : "an", t:x.t, tm:x.tm, sub:x.sub, go:goBtns(x)}); });
     (KJ || kojiCache()).forEach(function(j){ if(j.crew.indexOf(ME) >= 0 && j.days[today]) addM(j.crew); if(j.crew.indexOf(ME) >= 0 && j.days[today]) rows.push({c:"kj", t:j.name + "・" + j.days[today].join("・")}); });
-    if(work && !rows.some(function(r){ return r.t === work; })) rows.push({c:"", t:work});
+    // 全員の予定（忘年会など）：（ ）の中が場所ならナビを出す
+    if(work && !rows.some(function(r){ return r.t === work; })){ var wp = (/[（(]([^（()）]+)[)）]\s*$/.exec(work) || [])[1];
+      rows.push({c:"", t:work, go:wp ? '<div class="gob"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(wp) + '">ナビ</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(wp + " 周辺 駐車場") + '">近くの駐車場</a></div>' : ""}); }
     // 日付の横：班・自分・一緒に行く人（例：① 桑・今・匡）
     meta.innerHTML = (crewTxt ? esc(crewTxt) + " " : "") + '<b class="me">' + esc(ME) + '</b>' + (mates.length ? "・" + mates.map(esc).join("・") : "");
     // 班の番号と車の番号が同じなら車は出さない（①＝1号車）。違うときだけボタンに車を出す

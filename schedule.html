@@ -177,7 +177,7 @@ html[data-fs="l"] .cc{max-height:150px}
 (function(){
   // 予定表：業務課の班（車・人）× 日。中身は案件と同じ非公開の置き場（共有データ「予定表-YYYY-MM」）に月ごと。
   // 1件の予定は items[id] に ["日付","班","案|決定",順番,"中身","メモ","時間"] の文字列で持つ（消したら ""）
-  var FIRST = "2027-01";
+  var FIRST = "2026-12";
   var WD = ["日","月","火","水","木","金","土"];
   // 課：営業と工事は1人1行。業務は班（車）ごと
   var SALES = ["渡", "齊", "舘", "長"], KOJI = ["英", "小", "大", "深", "上", "奈"];
@@ -265,7 +265,7 @@ html[data-fs="l"] .cc{max-height:150px}
     var num = "①②③④⑤⑥⑦⑧⑨⑩".indexOf(c.k) + 1, car = c.car.replace(/^[①-⑩]/, function(x){ return String("①②③④⑤⑥⑦⑧⑨⑩".indexOf(x) + 1); });
     if(num && car === num + "号車") car = "";
     var sub = [car, c.kind || note].filter(Boolean).join("・");
-    return '<span class="ck">' + esc(c.k) + '</span><b>' + esc(ppl) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : ""); }
+    return (c.k === ppl ? '' : '<span class="ck">' + esc(c.k) + '</span>') + '<b>' + esc(ppl) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : ""); }
   var MS = [], KS = [], starts = [], seen = 0;
   var QUIET = /^(待機|修理・待機.*)$/;
   // 自分の行に色を付ける（順番は変えない）
@@ -453,7 +453,7 @@ html[data-fs="l"] .cc{max-height:150px}
     if(QUIET.test(x.t) || !(x.sid || /[□◎〇回]/.test(x.t))) return "";
     var q = place(x); if(!q) return "";
     return '<div class="gob" data-sid="' + esc(x.sid || "") + '"><a class="gb" target="_blank" rel="noopener" data-q="' + esc(q) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">🧭 ナビ</a>' +
-      (x.sid && /□/.test(x.t) ? '<a class="gb" href="./leak.html?id=' + encodeURIComponent(x.sid) + '">📋 記録用紙</a>' : "") + '</div>';
+      (x.sid ? (/□/.test(x.t) ? '<a class="gb" href="./leak.html?id=' + encodeURIComponent(x.sid) + '">📋 記録用紙</a>' : '<a class="gb" href="./kakusha.html?id=' + encodeURIComponent(x.sid) + '">📁 各社資料</a>') : "") + '</div>';
   }
   function showCell(ds, k){
     var mk = mOf(ds), c = anyCrew(mk, k) || {people:""}, off = (data(mk).off[k] || {})[ds], its = cellItems(mk, ds, k), kn = (/^[sk]:(.+)$/.exec(k) || [])[1], kj = kn ? kojiOn(kn, ds) : [];
