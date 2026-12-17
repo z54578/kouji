@@ -125,7 +125,7 @@ img.map.big{margin-top:0;border-radius:8px}
 label.f.big input{font-size:1.4rem;min-height:52px}
 .sh-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.nowrow{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.nowrow{display:grid;grid-template-columns:1fr;gap:6px;align-items:center}
 .act.cam{cursor:pointer;white-space:nowrap}
 .pipes.ov{position:absolute;left:3px;right:3px;top:3px;z-index:2;margin:0;gap:3px;justify-content:center;flex-wrap:nowrap;align-items:stretch}
 .pipes.ov .pp{min-width:0;flex:0 1 auto;padding:1px 4px;font-size:.88rem;background:rgba(255,255,255,.92);border-color:#C9D1D5;color:#1C2326}
@@ -636,7 +636,7 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
       }
       h += '<div class="card tight">'+(myName ? '' : '<div class="dw1">'+inp("writer",r.writer,"あなたのフルネーム（最初の1回だけ）").replace('<input','<input aria-label="記入者" class="'+bad("writer")+'"')+'</div>'+msg("writer"))+
         '<div class="wk">'+(wState === "fail" ? '<span class="kl">天候</span>'+mini("weather",["晴","曇","雨","雪"],r.weather) : '')+mini("kind",["検査","資料のみ"],r.kind)+'</div>'+msg("weather")+msg("kind")+
-        '<div class="nowrow" style="margin-top:8px">'+inp("nowNo",r.nowNo,"今回No.（前回 "+(site.prevNo||"不明").replace(/^(No|№)[,.\s]*/i,"")+"）").replace('<input','<input aria-label="今回No." class="'+bad("nowNo")+'"')+'<label class="act sm cam">📷 読む<input type="file" accept="image/*" capture="environment" data-ocr="1" hidden></label></div><p class="hint" id="ocrmsg"></p>'+msg("nowNo");
+        '<div class="nowrow" style="margin-top:8px">'+inp("nowNo",r.nowNo,"今回No.（前回 "+(site.prevNo||"不明").replace(/^(No|№)[,.\s]*/i,"")+"）").replace('<input','<input aria-label="今回No." class="'+bad("nowNo")+'"')+'</div>'+msg("nowNo");
       h += '<div class="nrow"><button type="button" class="chip tk" data-tk="1" aria-pressed="'+!!r.teiki+'">定期点検</button>'+inp("note",r.note,r.noteNone ? "特記事項：なし" : "特記事項").replace('<input','<input aria-label="特記事項" class="'+bad("note")+'"')+'<label class="chk sm"><input type="checkbox" data-cb="noteNone"'+(r.noteNone?' checked':'')+'>なし</label></div>'+msg("note")+'</div>';
       if(window.ANM_PHOTO) h += ANM_PHOTO.html(site);
       if(justSent === site.id){ var ls = {}; try{ ls = JSON.parse(localStorage.getItem("leak-sent|"+site.id)) || {}; }catch(x){} var bn = '<div class="resume"><span>送信画面を開きました。前回No.を「'+esc(ls.no||"")+'」に更新しました</span>'+(ls.href ? '<a class="act sm" href="'+esc(ls.href)+'">メールをもう一度開く</a>' : '')+'</div>'+nextHtml(nextSite); h = h.replace('@@TOP@@', bn); resumed = false; }
