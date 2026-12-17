@@ -23,7 +23,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offs
 /* 上の段：日付・名前・設定 */
 .top{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .top .d{flex:1;min-width:0}
-.top .d b{display:block;font-size:1.45rem;line-height:1.2;letter-spacing:.02em}
+.top .d{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.top .d b{font-size:1.75rem;line-height:1.15;font-weight:700;color:var(--ink)}
+.top .d .meta{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;font-weight:700;color:var(--muted)}
+.top .d .chev{flex:none;margin-left:auto;font-size:1.6rem;line-height:1;color:#2F6FD6;padding-right:2px}
+.top .d b .wd{font-size:1.15rem;margin-left:1px}
 .top .nm{flex:none;max-width:40%;font-size:.9rem;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gear{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);display:grid;place-items:center;cursor:pointer;position:relative}
 .gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -37,14 +41,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offs
 .sch small{font-size:.75rem;opacity:.8;margin-left:4px}
 .sch::after{content:"›";margin-left:auto;font-size:1.6rem;line-height:1;opacity:.85}
 /* ボタン：カテゴリごとに4列 */
-.cat{display:flex;align-items:center;gap:7px;margin:12px 2px 7px;font-size:.82rem;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.cat{display:flex;align-items:center;gap:7px;margin:12px 2px 7px;font-size:.88rem;font-weight:700;color:var(--muted);letter-spacing:.04em}
 .cat::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--c)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-a.tool{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;padding:10px 2px 9px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px}
+a.tool{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:6px 0;color:var(--ink);text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}
 a.tool:active{transform:scale(.97)}
-a.tool .ico{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c)}
-a.tool .ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-a.tool b{font-size:.8rem;line-height:1.3;font-weight:700;word-break:keep-all}
+a.tool .ico{display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:var(--surface);color:var(--c)}
+a.tool .ico svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a.tool b{font-size:.86rem;line-height:1.3;font-weight:700;word-break:keep-all}
 @media (min-width:480px){a.tool b{font-size:.88rem}}
 .ver{text-align:right;margin-top:18px;font-size:.72rem;color:var(--muted)}
 /* はじめの設定・設定 */
@@ -57,16 +61,21 @@ a.tool b{font-size:.8rem;line-height:1.3;font-weight:700;word-break:keep-all}
 .reg-in .err{color:#B42318;font-size:.85rem;margin:6px 0 0;min-height:1.2em}
 .reg-in .go{width:100%;min-height:52px;margin-top:8px;border:0;border-radius:10px;background:var(--ink);color:var(--surface);font-family:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
 .reg-in .cancel{width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--muted);font-family:inherit;font-size:.95rem;cursor:pointer}
+.reg-in .vno{margin:8px 0 0;text-align:center;font-size:.8rem;color:var(--muted)}
 .reg-in .tkok{font-size:.85rem;color:#1F7A4D;font-weight:700;margin:10px 0 0}
 /* 今日の自分の予定（予定表のすぐ下。画面の残りをいっぱいに使う） */
 html,body{height:100%}
 .wrap{min-height:100%;display:flex;flex-direction:column}
 #tools{flex:none}
-.myday{flex:1 0 auto;display:flex;flex-direction:column;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.myday{flex:1 0 auto;display:flex;flex-direction:column;margin:0 0 14px;padding:14px 16px;border-radius:16px;background:var(--surface)}
 .myday[hidden]{display:none}
-.myday .h{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding-bottom:10px;border-bottom:2px solid var(--line);font-size:.95rem;color:var(--muted);font-weight:700}
+.myday .h{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:.95rem;color:var(--muted);font-weight:700}
 .myday .h b{font-size:1.3rem;color:var(--ink)}
-.myday .h a{margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;background:#2F6FD6;color:#fff;text-decoration:none;font-size:.95rem;white-space:nowrap}
+.myday .seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--bg)}
+.myday .seg button{min-height:38px;min-width:64px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-family:inherit;font-size:1.02rem;font-weight:700;cursor:pointer}
+.myday .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.15)}
+.myday .h .me{font-size:.9rem;color:var(--muted)}
+.myday .h a{margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 2px 0 10px;border-radius:0;background:transparent;border:0;color:#2F6FD6;text-decoration:none;font-size:.95rem;white-space:nowrap}
 .myday .h a small{font-size:.7rem;opacity:.85}
 .myday .its{flex:1}
 .myday .it{padding:10px 0;border-top:1px solid var(--line)}
@@ -76,6 +85,8 @@ html,body{height:100%}
 .myday .t .tx{flex:1;min-width:0}
 .myday .an .t{color:#9A5B00}
 .myday .an .t::after{content:"案";flex:none;margin-top:3px;font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 5px}
+.myday .tg{display:block;margin-top:2px;font-size:.88rem;font-weight:700;color:var(--muted)}
+.myday .tx{display:block}
 .myday .sub{margin-top:2px;font-size:.92rem;color:var(--muted)}
 .myday .off .t{color:#B42318}
 .myday .kj .t{color:#C0392B}
@@ -89,14 +100,15 @@ html,body{height:100%}
 .myday.many .gob{flex-direction:row}
 .myday.many .gob a{flex:1;min-height:42px;font-size:.92rem}
 .myday.many .carb{min-height:42px;font-size:.95rem;margin-top:6px}
+.myday .bi{width:20px;height:20px;fill:none;stroke:#2F6FD6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ver{margin-top:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="d"><b id="tDate"></b></div>
-    <span class="nm" id="meName"></span>
+    <div class="d"><b id="tDate"></b><span class="meta" id="tMeta"></span></div>
+    <span class="nm" id="meName" hidden></span>
     <button type="button" class="gear" id="gear" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div id="warn"></div>
@@ -123,7 +135,7 @@ html,body{height:100%}
     <a class="tool" href="./eigyo.html"><span class="ico" data-i="./eigyo.html"></span><b>営業記録</b></a>
   </div>
   </div>
-  <div class="ver">v300</div>
+  <div class="ver" hidden>v301</div>
 </div>
 <div class="reg" id="reg" hidden><div class="reg-in" role="dialog" aria-modal="true" aria-labelledby="regT">
   <h2 id="regT">はじめの設定</h2>
@@ -140,6 +152,7 @@ html,body{height:100%}
   <div class="err" id="regErr"></div>
   <button type="button" class="go" id="regGo">保存</button>
   <button type="button" class="cancel" id="regX" hidden>閉じる</button>
+  <p class="vno" id="regV"></p>
 </div></div>
 <script>
 (function(){
@@ -148,7 +161,7 @@ html,body{height:100%}
   // 配られたリンク（#t=…）で開かれたら合い言葉を覚える
   var hm = location.hash.match(/[#&]t=([A-Za-z0-9_]+)/); if(hm){ set("anken-token", hm[1]); history.replaceState(null, "", location.pathname + location.search); }
   // 今日の日付
-  var d = new Date(); document.getElementById("tDate").textContent = (d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土".charAt(d.getDay())+"）";
+  var d = new Date(); var w = d.getDay(); document.getElementById("tDate").innerHTML = (d.getMonth()+1)+"月"+d.getDate()+"日"+'<span class="wd" style="color:'+(w === 0 ? "#D92D20" : w === 6 ? "#2F6FD6" : "var(--muted)")+'">（'+"日月火水木金土".charAt(w)+"）</span>";
   // アイコン
   var P = {
     "./keisan.html":'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v4H8z"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
@@ -158,22 +171,22 @@ html,body{height:100%}
     "./zfile.html":'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     "./gyomu.html":'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
     "./leak-set.html":'<path d="M3.3 19a10 10 0 1 1 17.4 0"/><path d="m12 14 4-4"/><circle cx="12" cy="14" r="1.5"/>',
-    "./koji.html":'<rect x="4" y="3" width="11" height="18" rx="1.5"/><path d="M7 8h5M7 12h5M7 16h3M17 6h4M17 11h3M17 16h4"/>',
+    "./koji.html":'<path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/>',
     "./koji.html?tab=gantt":'<path d="M3 3v18h18"/><path d="M7 7h7M10 12h8M14 17h6"/>',
     "./koji.html?tab=gantt&v=crew":'<circle cx="8" cy="8" r="3"/><path d="M3 20c0-4 10-4 10 0"/><path d="M15 7h6M15 12h6M15 17h4"/>',
-    "./shobo.html":'<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5M9 13h7M9 17h5"/>',
+    "./shobo.html":'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
     "./koji.html?tab=parts":'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
     "./renraku.html":'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
     "./report.html":'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
     "./anken.html":'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
-    "./seikyu.html":'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    "./seikyu.html":'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
     "./genba.html":'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
     "./tehai.html":'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
     "./zfile.html?app=rent":'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2m10 0H9m10 0h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4A1 1 0 0 0 17.5 9H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
     "./zfile.html?app=inn":'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
     "./vehicle.html":'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H6.3a2 2 0 0 0-1.6.8L2 10.4V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
     "./kentei.html":'<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76z"/><path d="m9 12 2 2 4-4"/>',
-    "./eigyo.html":'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M8 10h8M8 14h8M8 18h5"/>',
+    "./eigyo.html":'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     "./gen-load.html":'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
     "./maint.html":'<path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/>',
     "./maint.html?app=err":'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4m0 4h.01"/>',
@@ -199,6 +212,7 @@ html,body{height:100%}
     inp.value = n || get("leak-writer"); err.textContent = ""; document.getElementById("regTk").value = "";
     document.getElementById("regTkBox").hidden = !!tk; document.getElementById("regTkOk").hidden = !tk;
     document.getElementById("regX").hidden = !n;
+    document.getElementById("regV").textContent = n ? "アプリの版：" + document.querySelector(".ver").textContent : "";
     reg.hidden = false; setTimeout(function(){ inp.focus(); }, 50);
   }
   document.getElementById("regGo").onclick = function(){
@@ -228,12 +242,13 @@ html,body{height:100%}
   var get = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
   var esc = function(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   var pad = function(n){ return ("0" + n).slice(-2); }, iso = function(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); };
-  var today = iso(new Date()), mk = today.slice(0, 7);
+  var t0 = new Date(), t1 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + 1), TD = [iso(t0), iso(t1)], sel = 0, today = TD[0], mk = today.slice(0, 7);
   var SALES = ["渡", "齊", "舘", "長"], KOJI = ["英", "小", "大", "深", "上", "奈"], QUIET = /^(待機|修理・待機.*)$/;
   var KST = [["dan","段取り・積込み"],["hatsuri","ハツリ"],["kussaku","掘削"],["sutecon","捨てコン"],["proset","プロセット"],["haikan","配管工事"],["chukan","中間検査"],["umemodo","埋戻し"],["haikin","配筋"],["haikinq","配筋検査"],["dasetsu","コンクリート打設"],["chijo","地上部工事"],["kansei","完成検査"]];
   var parse = function(t){ try{ var a = JSON.parse(t); return Array.isArray(a) ? a : null; }catch(e){ return null; } };
-  var month = null, KJ = null;
-  try{ month = JSON.parse(get("sch-c-" + mk)); }catch(e){}
+  var MON = {}, KJ = null;
+  TD.forEach(function(x){ var k = x.slice(0, 7); try{ var o = JSON.parse(get("sch-c-" + k)); if(o) MON[k] = o; }catch(e){} });
+  var month = MON[mk] || null;
   function deep(d){ var o = {}; Object.keys(d).forEach(function(p){ var a = p.split("\t"), c = o; for(var i = 0; i < a.length - 1; i++){ if(typeof c[a[i]] !== "object") c[a[i]] = {}; c = c[a[i]]; } c[a[a.length-1]] = d[p].v; }); return o; }
   function kojiParse(j){
     var g = j.stg || {}, L = KST.map(function(a){ return {n:a[1], x:g[a[0]] || {}}; }), days = {};
@@ -249,8 +264,8 @@ html,body{height:100%}
   function goBtns(x){
     if(QUIET.test(x.t) || !(x.sid || /[□◎〇回]/.test(x.t))) return "";
     var q = place(x); if(!q) return "";
-    return '<div class="gob"><a target="_blank" rel="noopener" data-sid="' + esc(x.sid) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">🧭 ナビ</a>' +
-      (x.sid && /□/.test(x.t) ? '<a href="./leak.html?id=' + encodeURIComponent(x.sid) + '">📋 記録用紙</a>' : '') + '</div>';
+    return '<div class="gob"><a target="_blank" rel="noopener" data-sid="' + esc(x.sid) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">ナビ</a>' +
+      (x.sid && /□/.test(x.t) ? '<a href="./leak.html?id=' + encodeURIComponent(x.sid) + '">記録用紙</a>' : '') + '</div>';
   }
   var SITES = null;
   function fixNav(){
@@ -258,15 +273,22 @@ html,body{height:100%}
     (SITES ? Promise.resolve(SITES) : fetch("./sites.json").then(function(r){ return r.json(); }).then(function(a){ SITES = {}; a.forEach(function(q){ SITES[q.id] = q; }); return SITES; }).catch(function(){ SITES = {}; return SITES; }))
       .then(function(S){ L.forEach(function(a){ var q = S[a.dataset.sid]; if(q && q.addr) a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q.addr); }); });
   }
+  // 「下検：〇〇（市）□2 札幌800あ12-34」→ 見出し＋小さい札
+  function tTitle(t){
+    var tags = [], m = /^(下検|本検|帰り道)：/.exec(t); if(m){ tags.push(m[1]); t = t.slice(m[0].length); }
+    var c = /\s*([□◎〇回])\s*(\d+)\s*(.*)$/.exec(t); if(c){ tags.push(c[1] + c[2]); if(c[3]) tags.push(c[3]); t = t.slice(0, c.index); }
+    return esc(t) + (tags.length ? '<span class="tg">' + esc(tags.join("・")) + '</span>' : "");
+  }
   function ppl(p){ return String(p || "").replace(/（.*?）/g, "").split(/[・,、\s]+/).filter(Boolean); }
   function names(){ var L = SALES.concat(KOJI), c = (month && month.crews) || {}; Object.keys(c).forEach(function(k){ var a = parse(c[k]); if(a) ppl(a[3]).forEach(function(n){ if(L.indexOf(n) < 0) L.push(n); }); }); return L; }
   function draw(){
-    var ME = get("sch-me");
+    var ME = get("sch-me"), today = TD[sel], month = MON[today.slice(0, 7)] || null, dd = new Date(today + "T00:00:00"), w = dd.getDay();
+    document.getElementById("tDate").innerHTML = (dd.getMonth()+1) + "月" + dd.getDate() + "日" + '<span class="wd" style="color:' + (w === 0 ? "#D92D20" : w === 6 ? "#2F6FD6" : "var(--muted)") + '">（' + "日月火水木金土".charAt(w) + "）</span>";
     box.hidden = false;
-    if(!get("anken-token")){ box.innerHTML = '<div class="h"><b>今日の予定</b><a href="./schedule.html">予定表<small>試験</small> ›</a></div><p class="none">合い言葉を入れると、ここに今日の予定が出ます</p>'; return; }
-    var head = function(t){ return '<div class="h">' + t + '<a href="./schedule.html">予定表<small>試験</small> ›</a></div>'; };
+    if(!get("anken-token")){ box.innerHTML = '<div class="h"><b>今日の予定</b><a href="./schedule.html">予定表 ›</a></div><p class="none">合い言葉を入れると、ここに今日の予定が出ます</p>'; return; }
+    var head = function(){ return '<div class="h"><span class="seg"><button type="button" data-day="0" aria-pressed="' + (sel === 0) + '">今日</button><button type="button" data-day="1" aria-pressed="' + (sel === 1) + '">明日</button></span><a href="./schedule.html">予定表 ›</a></div>'; }, meta = document.getElementById("tMeta");
     if(!ME){
-      box.innerHTML = head("<b>今日の予定</b>") + '<select id="mdMe"><option value="">自分を選ぶ（予定表の名前）</option>' + names().map(function(n){ return '<option>' + esc(n) + '</option>'; }).join("") + '</select>';
+      box.innerHTML = head() + '<select id="mdMe"><option value="">自分を選ぶ（予定表の名前）</option>' + names().map(function(n){ return '<option>' + esc(n) + '</option>'; }).join("") + '</select>';
       document.getElementById("mdMe").onchange = function(){ try{ localStorage.setItem("sch-me", this.value); }catch(e){} draw(); };
       return;
     }
@@ -281,20 +303,27 @@ html,body{height:100%}
       .filter(function(x){ return x && x.d === today && keys.indexOf(x.k) >= 0 && x.t && !(keys.standby && QUIET.test(x.t)); }).sort(function(a, b){ return a.o - b.o; });
     its.forEach(function(x){ rows.push({c:x.s === "決定" ? "" : "an", t:x.t, tm:x.tm, sub:x.sub, go:goBtns(x)}); });
     (KJ || kojiCache()).forEach(function(j){ if(j.crew.indexOf(ME) >= 0 && j.days[today]) rows.push({c:"kj", t:j.name + "・" + j.days[today].join("・")}); });
-    if(work) rows.push({c:"", t:work});
-    var carBtn = car ? '<a class="carb" href="./vehicle.html?v=' + encodeURIComponent(car) + '">🚗 運行日誌（' + esc(car) + '）</a>' : '';
-    box.innerHTML = head("<b>今日の予定</b>" + esc(ME) + (crewTxt ? "・" + esc(crewTxt) : "")) +
-      (rows.length ? '<div class="its">' + rows.map(function(r){ var cb = carBtn && (r.go || r === rows[rows.length-1]) ? carBtn : ''; if(cb) carBtn = ''; return '<div class="it ' + r.c + '"><div class="t">' + (r.tm ? '<span class="tm">' + esc(r.tm) + '</span>' : '') + '<span class="tx">' + esc(r.t) + '</span></div>' + (r.sub ? '<div class="sub">' + esc(r.sub) + '</div>' : '') + cb + (r.go || '') + '</div>'; }).join("") + '</div>'
-        : '<p class="none">' + (month ? "今日の予定はありません" : "この月の予定はまだ入っていません") + '</p>' + carBtn) +
+    if(work && !rows.some(function(r){ return r.t === work; })) rows.push({c:"", t:work});
+    meta.textContent = (crewTxt ? crewTxt + " " : "") + ME;
+    // 班の番号と車の番号が同じなら車は出さない（①＝1号車）。違うときだけボタンに車を出す
+    var cn = "①②③④⑤⑥⑦⑧⑨⑩".indexOf(crewTxt) + 1, carNo = parseInt(car, 10);
+    if(sel) car = ""; // 運行日誌は今日だけ
+    var carBtn = car ? '<a class="carb" href="./vehicle.html?v=' + encodeURIComponent(car) + '">運行日誌' + (car && cn !== carNo ? '（' + esc(car) + '）' : '') + '</a>' : '';
+    box.innerHTML = head() +
+      (rows.length ? '<div class="its">' + rows.map(function(r){ var cb = carBtn && (r.go || r === rows[rows.length-1]) ? carBtn : ''; if(cb) carBtn = ''; return '<div class="it ' + r.c + '"><div class="t">' + (r.tm ? '<span class="tm">' + esc(r.tm) + '</span>' : '') + '<span class="tx">' + tTitle(r.t) + '</span></div>' + (r.sub ? '<div class="sub">' + esc(r.sub) + '</div>' : '') + cb + (r.go || '') + '</div>'; }).join("") + '</div>'
+        : '<p class="none">' + (month ? (sel ? "明日" : "今日") + "の予定はありません" : "この月の予定はまだ入っていません") + '</p>') +
       '';
     box.classList.toggle("many", rows.length > 1);
+    [].forEach.call(box.querySelectorAll("[data-day]"), function(b){ b.onclick = function(){ sel = +b.dataset.day; draw(); }; });
     fixNav();
   }
   draw();
   // 新しい中身を読む（予定表の月と、自分が工事課なら工事管理の工程）
   if(!get("anken-token") || !window.ANM_SHARE) return;
   ANM_SHARE.who("予定表-ひも付け").then(function(d){ var o = deep(d || {}); if(o.map){ LINK = o.map; draw(); } });
-  ANM_SHARE.who("予定表-" + mk).then(function(d){ if(d && Object.keys(d).length){ month = deep(d); draw(); } });
+  TD.map(function(x){ return x.slice(0, 7); }).filter(function(k, i, a){ return a.indexOf(k) === i; }).forEach(function(k){
+    ANM_SHARE.who("予定表-" + k).then(function(d){ if(d && Object.keys(d).length){ MON[k] = deep(d); month = MON[mk] || null; draw(); } });
+  });
   if(KOJI.indexOf(get("sch-me")) >= 0) (async function(){ try{ var M = [];
     for(var pg = 1; pg <= 10; pg++){
       var is = await ANM_SHARE.gh("/issues?state=open&labels=" + encodeURIComponent("共有データ") + "&per_page=100&page=" + pg);
