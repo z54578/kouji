@@ -24,14 +24,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offs
 .top{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .top .d{flex:1;min-width:0}
 .top .d b{display:block;font-size:1.45rem;line-height:1.2;letter-spacing:.02em}
-.top .d small{display:block;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .nm{flex:none;max-width:40%;font-size:.9rem;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gear{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);display:grid;place-items:center;cursor:pointer;position:relative}
 .gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gear.dot::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#E0701B;border:2px solid var(--surface)}
 .note{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:9px 12px;border:0;border-radius:10px;background:#FFF1DE;color:#8A4600;font-family:inherit;font-size:.85rem;font-weight:700;text-align:left;cursor:pointer}
 .note::after{content:"›";margin-left:auto;font-size:1.2rem;line-height:1}
 /* 予定表 */
-.sch{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#1F3A5F,#2F6FD6);color:#fff;text-decoration:none;box-shadow:var(--shadow)}
+.sch{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#1F3A5F,#2F6FD6);color:#fff;text-decoration:none;box-shadow:var(--shadow)}
 .sch svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sch b{font-size:1.2rem}
 .sch small{font-size:.75rem;opacity:.8;margin-left:4px}
@@ -58,23 +58,56 @@ a.tool b{font-size:.8rem;line-height:1.3;font-weight:700;word-break:keep-all}
 .reg-in .go{width:100%;min-height:52px;margin-top:8px;border:0;border-radius:10px;background:var(--ink);color:var(--surface);font-family:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
 .reg-in .cancel{width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--muted);font-family:inherit;font-size:.95rem;cursor:pointer}
 .reg-in .tkok{font-size:.85rem;color:#1F7A4D;font-weight:700;margin:10px 0 0}
+/* 今日の自分の予定（予定表のすぐ下。画面の残りをいっぱいに使う） */
+html,body{height:100%}
+.wrap{min-height:100%;display:flex;flex-direction:column}
+#tools{flex:none}
+.myday{flex:1 0 auto;display:flex;flex-direction:column;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.myday[hidden]{display:none}
+.myday .h{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding-bottom:10px;border-bottom:2px solid var(--line);font-size:.95rem;color:var(--muted);font-weight:700}
+.myday .h b{font-size:1.3rem;color:var(--ink)}
+.myday .h a{margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;background:#2F6FD6;color:#fff;text-decoration:none;font-size:.95rem;white-space:nowrap}
+.myday .h a small{font-size:.7rem;opacity:.85}
+.myday .its{flex:1}
+.myday .it{padding:10px 0;border-top:1px solid var(--line)}
+.myday .it:first-child{border-top:0;padding-top:4px}
+.myday .t{display:flex;align-items:flex-start;gap:8px;font-size:1.25rem;font-weight:700;line-height:1.4}
+.myday .t .tm{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.myday .t .tx{flex:1;min-width:0}
+.myday .an .t{color:#9A5B00}
+.myday .an .t::after{content:"案";flex:none;margin-top:3px;font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 5px}
+.myday .sub{margin-top:2px;font-size:.92rem;color:var(--muted)}
+.myday .off .t{color:#B42318}
+.myday .kj .t{color:#C0392B}
+.myday .gob{display:flex;gap:8px;margin-top:6px}
+.myday .gob a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:700;font-size:.98rem;border:1px solid var(--line)}
+.myday .carb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin:8px 0 0;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:1.02rem}
+.myday .none{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);margin:0;padding:16px 0;font-size:1rem}
+.myday select{min-height:48px;margin-top:6px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:1rem}
+.myday.many .t{font-size:1.08rem}
+.myday.many .it{padding:8px 0}
+.myday.many .gob{flex-direction:row}
+.myday.many .gob a{flex:1;min-height:42px;font-size:.92rem}
+.myday.many .carb{min-height:42px;font-size:.95rem;margin-top:6px}
+.ver{margin-top:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="d"><b id="tDate"></b><small id="meName"></small></div>
+    <div class="d"><b id="tDate"></b></div>
+    <span class="nm" id="meName"></span>
     <button type="button" class="gear" id="gear" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div id="warn"></div>
-  <a class="sch" href="./schedule.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><b>予定表</b><small>試験</small></a>
+  <div class="myday" id="myday" hidden></div>
   <div id="tools">
   <div class="cat" style="--c:#2F6FD6">検査・メンテナンス</div>
   <div class="grid" style="--c:#2F6FD6">
     <a class="tool" href="./leak-set.html"><span class="ico" data-i="./leak-set.html"></span><b>漏洩検査</b></a>
     <a class="tool" href="./kentei.html"><span class="ico" data-i="./kentei.html"></span><b>検定</b></a>
     <a class="tool" href="./maint.html"><span class="ico" data-i="./maint.html"></span><b>計量器</b></a>
-    <a class="tool" style="--c:#1F9D6B" href="./vehicle.html"><span class="ico" data-i="./vehicle.html"></span><b>車両管理</b></a>
+    <a class="tool" href="./vehicle.html"><span class="ico" data-i="./vehicle.html"></span><b>車両管理</b></a>
   </div>
   <div class="cat" style="--c:#C0392B">工事</div>
   <div class="grid" style="--c:#C0392B">
@@ -90,7 +123,7 @@ a.tool b{font-size:.8rem;line-height:1.3;font-weight:700;word-break:keep-all}
     <a class="tool" href="./eigyo.html"><span class="ico" data-i="./eigyo.html"></span><b>営業記録</b></a>
   </div>
   </div>
-  <div class="ver">v299</div>
+  <div class="ver">v300</div>
 </div>
 <div class="reg" id="reg" hidden><div class="reg-in" role="dialog" aria-modal="true" aria-labelledby="regT">
   <h2 id="regT">はじめの設定</h2>
@@ -186,6 +219,91 @@ a.tool b{font-size:.8rem;line-height:1.3;font-weight:700;word-break:keep-all}
   // 前の版のメニュー設定（並べ替え・よく使う）は使わないので消す
   try{ ["anm-menu-v3","anm-menu-v1","anm-use-v2","anm-usage-v1"].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
 })();
+</script>
+<script src="./share.js"></script>
+<script>
+// 予定表の下に「今日の自分の予定」（予定表の「自分」と同じ設定 sch-me を使う）
+(function(){
+  var box = document.getElementById("myday"); if(!box) return;
+  var get = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
+  var esc = function(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var pad = function(n){ return ("0" + n).slice(-2); }, iso = function(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); };
+  var today = iso(new Date()), mk = today.slice(0, 7);
+  var SALES = ["渡", "齊", "舘", "長"], KOJI = ["英", "小", "大", "深", "上", "奈"], QUIET = /^(待機|修理・待機.*)$/;
+  var KST = [["dan","段取り・積込み"],["hatsuri","ハツリ"],["kussaku","掘削"],["sutecon","捨てコン"],["proset","プロセット"],["haikan","配管工事"],["chukan","中間検査"],["umemodo","埋戻し"],["haikin","配筋"],["haikinq","配筋検査"],["dasetsu","コンクリート打設"],["chijo","地上部工事"],["kansei","完成検査"]];
+  var parse = function(t){ try{ var a = JSON.parse(t); return Array.isArray(a) ? a : null; }catch(e){ return null; } };
+  var month = null, KJ = null;
+  try{ month = JSON.parse(get("sch-c-" + mk)); }catch(e){}
+  function deep(d){ var o = {}; Object.keys(d).forEach(function(p){ var a = p.split("\t"), c = o; for(var i = 0; i < a.length - 1; i++){ if(typeof c[a[i]] !== "object") c[a[i]] = {}; c = c[a[i]]; } c[a[a.length-1]] = d[p].v; }); return o; }
+  function kojiParse(j){
+    var g = j.stg || {}, L = KST.map(function(a){ return {n:a[1], x:g[a[0]] || {}}; }), days = {};
+    Object.keys(g).forEach(function(k){ if(/^x_/.test(k) && g[k] && g[k].del !== "1") L.push({n:String(g[k].n || "作業"), x:g[k]}); });
+    L.forEach(function(o){ var x = o.x; if(x.skip === "1") return; var a = x.plan || (x.done === "1" ? x.d : ""); if(!a) return; var b = x.to && x.to >= a ? x.to : a, d = new Date(a + "T00:00:00"), e = new Date(b + "T00:00:00"), n = 0;
+      while(d <= e && n++ < 60){ var k = iso(d); (days[k] = days[k] || []).push(o.n); d.setDate(d.getDate() + 1); } });
+    return {name:j.name || j.site || "（名前なし）", crew:String(j.crew || "").split("・").filter(Boolean), days:days};
+  }
+  function kojiCache(){ var L = []; try{ (JSON.parse(get("koji-ids")) || []).forEach(function(id){ try{ var o = JSON.parse(get("koji-" + id)); if(o) L.push(kojiParse(o)); }catch(e){} }); }catch(e){} return L; }
+  var LINK = {}; try{ var lk = JSON.parse(get("sch-link")); if(lk && lk.map) LINK = lk.map; }catch(e){}
+  function place(x){ return x.t.replace(/^(下検|本検|帰り道)：/, "").replace(/^[□◎〇回]\s*\d*\s*/, "").replace(/\s*[□◎〇回]\s*\d.*$/, "").replace(/[（(]([^）)]*)[）)]\s*$/, " $1").trim(); }
+  // 現場の予定だけ、ナビと記録用紙（予定表と同じ決まり）
+  function goBtns(x){
+    if(QUIET.test(x.t) || !(x.sid || /[□◎〇回]/.test(x.t))) return "";
+    var q = place(x); if(!q) return "";
+    return '<div class="gob"><a target="_blank" rel="noopener" data-sid="' + esc(x.sid) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">🧭 ナビ</a>' +
+      (x.sid && /□/.test(x.t) ? '<a href="./leak.html?id=' + encodeURIComponent(x.sid) + '">📋 記録用紙</a>' : '') + '</div>';
+  }
+  var SITES = null;
+  function fixNav(){
+    var L = box.querySelectorAll('a[data-sid]:not([data-sid=""])'); if(!L.length) return;
+    (SITES ? Promise.resolve(SITES) : fetch("./sites.json").then(function(r){ return r.json(); }).then(function(a){ SITES = {}; a.forEach(function(q){ SITES[q.id] = q; }); return SITES; }).catch(function(){ SITES = {}; return SITES; }))
+      .then(function(S){ L.forEach(function(a){ var q = S[a.dataset.sid]; if(q && q.addr) a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q.addr); }); });
+  }
+  function ppl(p){ return String(p || "").replace(/（.*?）/g, "").split(/[・,、\s]+/).filter(Boolean); }
+  function names(){ var L = SALES.concat(KOJI), c = (month && month.crews) || {}; Object.keys(c).forEach(function(k){ var a = parse(c[k]); if(a) ppl(a[3]).forEach(function(n){ if(L.indexOf(n) < 0) L.push(n); }); }); return L; }
+  function draw(){
+    var ME = get("sch-me");
+    box.hidden = false;
+    if(!get("anken-token")){ box.innerHTML = '<div class="h"><b>今日の予定</b><a href="./schedule.html">予定表<small>試験</small> ›</a></div><p class="none">合い言葉を入れると、ここに今日の予定が出ます</p>'; return; }
+    var head = function(t){ return '<div class="h">' + t + '<a href="./schedule.html">予定表<small>試験</small> ›</a></div>'; };
+    if(!ME){
+      box.innerHTML = head("<b>今日の予定</b>") + '<select id="mdMe"><option value="">自分を選ぶ（予定表の名前）</option>' + names().map(function(n){ return '<option>' + esc(n) + '</option>'; }).join("") + '</select>';
+      document.getElementById("mdMe").onchange = function(){ try{ localStorage.setItem("sch-me", this.value); }catch(e){} draw(); };
+      return;
+    }
+    var keys = ["s:" + ME, "k:" + ME], crewTxt = "", car = "", rows = [], d = month || {crews:{}, items:{}, off:{}, hol:{}, work:{}};
+    Object.keys(d.crews || {}).forEach(function(k){ var a = parse(d.crews[k]); if(!a || ppl(a[3]).indexOf(ME) < 0) return; keys.push(k);
+      crewTxt = k; var m = /(\d+)号車/.exec(a[1] || ""); if(m && !car) car = m[1] + "号車";
+      if(/待機/.test((a[2] || "") + a[3])) keys.standby = 1; });
+    var hol = (d.hol || {})[today], work = (d.work || {})[today];
+    if(hol) rows.push({c:"off", t:hol});
+    keys.forEach(function(k){ var o = ((d.off || {})[k] || {})[today]; if(o) rows.push({c:"off", t:o}); });
+    var its = Object.keys(d.items || {}).map(function(id){ var a = parse(d.items[id]); return a ? {id:id, d:a[0], k:a[1], s:a[2] || "案", o:+a[3] || 0, t:a[4] || "", sub:a[5] || "", tm:a[6] || "", sid:a[7] || LINK[id] || ""} : null; })
+      .filter(function(x){ return x && x.d === today && keys.indexOf(x.k) >= 0 && x.t && !(keys.standby && QUIET.test(x.t)); }).sort(function(a, b){ return a.o - b.o; });
+    its.forEach(function(x){ rows.push({c:x.s === "決定" ? "" : "an", t:x.t, tm:x.tm, sub:x.sub, go:goBtns(x)}); });
+    (KJ || kojiCache()).forEach(function(j){ if(j.crew.indexOf(ME) >= 0 && j.days[today]) rows.push({c:"kj", t:j.name + "・" + j.days[today].join("・")}); });
+    if(work) rows.push({c:"", t:work});
+    var carBtn = car ? '<a class="carb" href="./vehicle.html?v=' + encodeURIComponent(car) + '">🚗 運行日誌（' + esc(car) + '）</a>' : '';
+    box.innerHTML = head("<b>今日の予定</b>" + esc(ME) + (crewTxt ? "・" + esc(crewTxt) : "")) +
+      (rows.length ? '<div class="its">' + rows.map(function(r){ var cb = carBtn && (r.go || r === rows[rows.length-1]) ? carBtn : ''; if(cb) carBtn = ''; return '<div class="it ' + r.c + '"><div class="t">' + (r.tm ? '<span class="tm">' + esc(r.tm) + '</span>' : '') + '<span class="tx">' + esc(r.t) + '</span></div>' + (r.sub ? '<div class="sub">' + esc(r.sub) + '</div>' : '') + cb + (r.go || '') + '</div>'; }).join("") + '</div>'
+        : '<p class="none">' + (month ? "今日の予定はありません" : "この月の予定はまだ入っていません") + '</p>' + carBtn) +
+      '';
+    box.classList.toggle("many", rows.length > 1);
+    fixNav();
+  }
+  draw();
+  // 新しい中身を読む（予定表の月と、自分が工事課なら工事管理の工程）
+  if(!get("anken-token") || !window.ANM_SHARE) return;
+  ANM_SHARE.who("予定表-ひも付け").then(function(d){ var o = deep(d || {}); if(o.map){ LINK = o.map; draw(); } });
+  ANM_SHARE.who("予定表-" + mk).then(function(d){ if(d && Object.keys(d).length){ month = deep(d); draw(); } });
+  if(KOJI.indexOf(get("sch-me")) >= 0) (async function(){ try{ var M = [];
+    for(var pg = 1; pg <= 10; pg++){
+      var is = await ANM_SHARE.gh("/issues?state=open&labels=" + encodeURIComponent("共有データ") + "&per_page=100&page=" + pg);
+      is.forEach(function(i){ if(!/^共有データ：koji-\w+$/.test(i.title || "")) return; var b = (i.body || "").match(/```json\n([\s\S]*?)\n```/); if(!b) return; try{ M.push(kojiParse(deep(JSON.parse(b[1]).d || {}))); }catch(e){} });
+      if(is.length < 100) break;
+    }
+    KJ = M; draw(); }catch(e){} })();
+})();
+
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 </body>
