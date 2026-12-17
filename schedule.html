@@ -83,6 +83,8 @@ th.mstart,td.mstart{border-left:2px solid var(--ink)}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed="true"]{background:var(--focus);color:#fff}
 .seg.s3{display:inline-flex;flex:none;width:100%}
+.ib.car{display:inline-flex;align-items:center;gap:2px;background:#1F9D6B;border-color:#1F9D6B;color:#fff;text-decoration:none;white-space:nowrap}
+a.main.car{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#1F9D6B;margin-top:4px}
 .ib{flex:none;min-height:40px;min-width:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:700;cursor:pointer}
 .gear{font-size:1.1rem;position:relative}
 .gear.dot::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#E0A800}
@@ -272,10 +274,14 @@ html[data-fs="l"] .cc{max-height:150px}
   function isMine(c){ return !!ME && ppl(c).indexOf(ME) >= 0; }
   function allPeople(){ var L = SALES.concat(KOJI); Object.keys(D).sort().forEach(function(mk){ crews(mk).forEach(function(c){ ppl(c).forEach(function(n){ if(L.indexOf(n) < 0) L.push(n); }); }); }); return L; }
   // 上の帯は1行だけ：課の切りかえ・今日・設定（⚙）。自分・文字の大きさ・印刷は⚙の中
+  // 予定表の車 → 車両管理の運行日誌（例：「1号車」「10号車 ボンゴ」→ 1号車）
+  function carOf(c){ var m = /(\d+)号車/.exec(c && c.car || ""); return m ? m[1] + "号車" : ""; }
+  function myCar(){ if(!ME) return ""; var cs = crews(mOf(today)).filter(isMine); for(var i = 0; i < cs.length; i++){ var v = carOf(cs[i]); if(v) return v; } return ""; }
+  function logUrl(v){ return "./vehicle.html?v=" + encodeURIComponent(v); }
   function drawMe(){
     var el = $("meBar");
     el.innerHTML = '<div class="seg">' + DEPTS.map(function(d){ return '<button type="button" data-dp="' + d[0] + '" aria-pressed="' + (curDept() === d[0]) + '">' + d[1] + '</button>'; }).join("") + '</div>' +
-      '<button type="button" class="ib" data-act="tdy">今日</button><button type="button" class="ib gear' + (ME ? "" : " dot") + '" data-act="set" aria-label="設定（自分・文字の大きさ・印刷）">⚙</button>';
+      (myCar() ? '<a class="ib car" href="' + logUrl(myCar()) + '" title="今日の車の運行日誌">🚗 ' + esc(myCar()) + '</a>' : '') + '<button type="button" class="ib" data-act="tdy">今日</button><button type="button" class="ib gear' + (ME ? "" : " dot") + '" data-act="set" aria-label="設定（自分・文字の大きさ・印刷）">⚙</button>';
     el.querySelectorAll("[data-dp]").forEach(function(b){ b.onclick = function(){ put("sch-dept", b.dataset.dp); drawMe(); draw(); }; });
   }
   function showSet(){
@@ -454,6 +460,7 @@ html[data-fs="l"] .cc{max-height:150px}
     open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k + " " + c.people) + '</h3>' + (off ? '<p class="sub">' + esc(off) + '</p>' : "") +
       (its.length || kj.length ? its.map(function(x){ return '<div class="ei" style="gap:2px"><b' + (x.s === "決定" ? "" : ' style="color:var(--plan)"') + '>' + (x.tm ? esc(x.tm) + "　" : "") + esc(x.t) + '</b>' + (x.sub ? '<span class="sub">' + esc(x.sub) + '</span>' : "") + '<span class="sub">' + (x.s === "決定" ? "決まり" : "案（まだ決まっていない）") + '</span>' + goBtns(x) + '</div>'; }).join("") : '<p class="sub">予定なし</p>') +
       kj.map(function(x){ return '<a class="ei kjl" href="./koji.html#j=' + esc(x.id) + '"><b>' + esc(x.t) + '</b><span class="sub">工事管理の工程から（押すと工事の画面へ。編集はそちらで）</span></a>'; }).join("") +
+      (ds === today && carOf(c) ? '<a class="main car" href="' + logUrl(carOf(c)) + '">🚗 運行日誌（' + esc(carOf(c)) + '）</a>' : '') +
       (canEditRow(k) ? '<button type="button" class="main" id="toEd" style="margin-top:4px">この日の予定を編集</button>' : "") +
       '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="vNo">閉じる</button></p>');
     $("vNo").onclick = close;
@@ -494,7 +501,7 @@ html[data-fs="l"] .cc{max-height:150px}
   function doPrint(){ var ks = rowList([cur], curDept()); $("pa").innerHTML = tableHtml([cur], ks, true); setTimeout(function(){ window.print(); }, 50); }
 
   $("who").textContent = MYD.length ? "（" + me + "：" + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + "を編集できます）" : "";
-  if(!tok) alertMsg("このスマホにはまだ合い言葉が入っていないので、予定表を見られません。メニューの「案件の合い言葉を入れる」から入れてください。");
+  if(!tok) alertMsg("このスマホにはまだ合い言葉が入っていないので、予定表を見られません。ホーム画面の右上の ⚙ から入れてください。");
   kojiLoad();
   (function(){ var m = FIRST, last = addM(mOf(today) < FIRST ? FIRST : mOf(today), 11); while(m <= last){ load(m); m = addM(m, 1); } })();
   draw();

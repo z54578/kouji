@@ -1,5 +1,3 @@
-<!DOCTYPE html>
-<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
@@ -16,238 +14,83 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>ANM</title>
 <style>
-:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--focus:#1F4E8C;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--focus:#7FA8E0;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--focus:#7FA8E0;color-scheme:dark}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:16px;line-height:1.6}
-.wrap{max-width:640px;margin:0 auto;padding:24px 16px 40px}
-h1{font-size:1.7rem;margin:4px 0 4px}
-p{color:var(--muted);margin:0 0 20px;font-size:.95rem}
-a.tool{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:10px;padding:16px;margin-bottom:12px;color:var(--ink);text-decoration:none}
-a.tool b{display:block;font-size:1.15rem}
-a.tool span{font-size:.88rem;color:var(--muted)}
-a.tool svg{width:64px;height:44px}
-a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.foot{font-size:.8rem;color:var(--muted);margin-top:20px}
-.me{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:.95rem;color:var(--muted)}
-.me[hidden]{display:none}
-.me b{color:var(--ink)}
-.me button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:.85rem;cursor:pointer}
+:root{--bg:#F2F4F6;--surface:#FFFFFF;--ink:#1C2326;--muted:#5B656B;--line:#E1E5E9;--focus:#1F4E8C;--shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.06);color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#121518;--surface:#1D2125;--ink:#E8ECEE;--muted:#9AA4A9;--line:#2C3237;--focus:#7FA8E0;--shadow:none;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))}
+a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* 上の段：日付・名前・設定 */
+.top{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.top .d{flex:1;min-width:0}
+.top .d b{display:block;font-size:1.45rem;line-height:1.2;letter-spacing:.02em}
+.top .d small{display:block;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);display:grid;place-items:center;cursor:pointer;position:relative}
+.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gear.dot::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#E0701B;border:2px solid var(--surface)}
+.note{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:9px 12px;border:0;border-radius:10px;background:#FFF1DE;color:#8A4600;font-family:inherit;font-size:.85rem;font-weight:700;text-align:left;cursor:pointer}
+.note::after{content:"›";margin-left:auto;font-size:1.2rem;line-height:1}
+/* 予定表 */
+.sch{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#1F3A5F,#2F6FD6);color:#fff;text-decoration:none;box-shadow:var(--shadow)}
+.sch svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sch b{font-size:1.2rem}
+.sch small{font-size:.75rem;opacity:.8;margin-left:4px}
+.sch::after{content:"›";margin-left:auto;font-size:1.6rem;line-height:1;opacity:.85}
+/* ボタン：カテゴリごとに4列 */
+.cat{display:flex;align-items:center;gap:7px;margin:12px 2px 7px;font-size:.82rem;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.cat::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+a.tool{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;padding:10px 2px 9px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}
+a.tool:active{transform:scale(.97)}
+a.tool .ico{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c)}
+a.tool .ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a.tool b{font-size:.8rem;line-height:1.3;font-weight:700;word-break:keep-all}
+@media (min-width:480px){a.tool b{font-size:.88rem}}
+.ver{text-align:right;margin-top:18px;font-size:.72rem;color:var(--muted)}
+/* はじめの設定・設定 */
 .reg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .reg[hidden]{display:none}
-.reg-in{width:100%;max-width:420px;background:var(--surface);border-radius:12px;padding:20px}
+.reg-in{width:100%;max-width:420px;background:var(--surface);border-radius:14px;padding:20px}
 .reg-in h2{margin:0 0 6px;font-size:1.25rem}
-.reg-in p{margin:0 0 12px}
-.reg-in input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:1.3rem;padding:8px 12px}
+.reg-in p{color:var(--muted);margin:0 0 12px;font-size:.9rem}
+.reg-in input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:1.15rem;padding:8px 12px}
 .reg-in .err{color:#B42318;font-size:.85rem;margin:6px 0 0;min-height:1.2em}
 .reg-in .go{width:100%;min-height:52px;margin-top:8px;border:0;border-radius:10px;background:var(--ink);color:var(--surface);font-family:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
-.mhead{display:flex;align-items:center;gap:10px;margin:0 0 12px}.mhead .me{flex:1;margin:0}.mhead .medit{margin-left:auto}
-.medit{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:.85rem;cursor:pointer}
-.mbar{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:.85rem}
-.mbar[hidden]{display:none}
-.mbar div{display:flex;gap:8px;justify-content:flex-end}
-.mbar button{min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.5);border-radius:8px;background:transparent;color:inherit;font-family:inherit;font-size:.9rem;cursor:pointer}
-.mbar button.done{background:var(--surface);color:var(--ink);font-weight:700;border-color:var(--surface)}
-#tools.editing a.tool{position:relative;grid-template-columns:44px 1fr auto;padding:10px 10px 10px 12px;cursor:default}
-#tools.editing a.tool svg{width:44px;height:30px}
-#tools.editing a.tool span{display:none}
-#tools.editing a.tool.off{border-left-color:var(--line);background:var(--bg)}
-#tools.editing a.tool.off > svg,#tools.editing a.tool.off > div:not(.mc){opacity:.4}
-#tools.editing a.tool b{font-size:.95rem}
-.mc button.hide.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-a.tool.off{display:none}
-#tools.editing a.tool.off{display:grid}
-.mc{display:flex;gap:4px}
-.mc button{min-width:42px;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer}
-.mc button.hide{min-width:56px;font-size:.8rem}
-.mc button:disabled{opacity:.3}
-.sos{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#B42318;color:#fff;text-decoration:none;box-shadow:0 2px 0 #7A1810}
-.sos span{grid-row:1/3;font-size:2rem;line-height:1}
-.sos b{font-size:1.3rem;line-height:1.2}
-.sos small{font-size:.82rem;opacity:.92}
-.sos:active{transform:translateY(1px);box-shadow:none}
-/* 2列のコンパクト表示（並べ替え中は1列） */
-#tools:not(.editing){display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#tools:not(.editing) a.tool{grid-template-columns:1fr;justify-items:center;align-content:center;text-align:center;gap:6px;margin:0;padding:14px 8px 12px;border-left:1px solid var(--line);border-top:5px solid var(--ink);min-height:108px}
-#tools:not(.editing) a.tool svg{width:52px;height:36px}
-#tools:not(.editing) a.tool b{font-size:1.12rem;line-height:1.3;letter-spacing:.02em}
-#tools:not(.editing) a.tool span{display:none}
-#tools:not(.editing) a.tool.off{display:none}
-@media (min-width:700px){#tools:not(.editing){grid-template-columns:1fr 1fr 1fr}}
-/* 予定表 */
-.sched{background:var(--surface);border:2px solid var(--ink);border-radius:12px;margin:0 0 14px;overflow:hidden}
-.sched[hidden]{display:none}
-.sch-hd{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line)}
-.sch-hd b{flex:1;font-size:1.1rem}
-.sch-hd b small{font-weight:400;font-size:.8rem;color:var(--muted);margin-left:6px}
-.sch-hd button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
-.sch-hd button:disabled{opacity:.3}
-.sch-row{display:grid;grid-template-columns:4.6em 1fr;gap:8px;padding:8px 12px;border-top:1px solid var(--line);font-size:.92rem;line-height:1.4}
-.sch-row:first-of-type{border-top:0}
-.sch-row > span{font-weight:700;color:var(--muted);font-size:.85rem;padding-top:1px}
-.sch-row.me{background:#EEF4FF}
-.sch-row.me > span{color:#1F4E8C}
-.sch-row a{color:var(--ink);text-decoration:underline;text-decoration-color:#2F6FD6;text-underline-offset:3px}
-.sch-row i{font-style:normal;font-size:.75rem;color:var(--muted);margin-right:4px}
-.sch-it + .sch-it{margin-top:2px}
-.sch-none{padding:12px 14px;color:var(--muted);font-size:.9rem}
-.sch-team{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px 12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
-.sch-team button{min-height:30px;padding:0 8px;border:1px solid var(--line);border-radius:15px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:.78rem;cursor:pointer}
-.sch-team button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-@media (prefers-color-scheme: dark){.sch-row.me{background:#1E2A3D}.sch-row.me > span{color:#9DBDEB}}
-.today{display:flex;align-items:baseline;gap:12px;margin:0 0 10px}
-.today b{font-size:1.35rem}
-.today span{font-size:1rem;color:var(--muted)}
-.schbtn{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:16px;border-radius:12px;background:var(--surface);border:2px solid var(--ink);color:var(--ink);text-decoration:none}
-.schbtn b{font-size:1.3rem}.schbtn small{font-size:.8rem;color:var(--muted)}
-#tools:not(.editing) .mcat{grid-column:1/-1}
-.mcat{display:flex;align-items:center;gap:8px;margin:6px 0 0}
-.mcat b{display:flex;align-items:center;gap:10px;font-size:1.25rem;letter-spacing:.04em}
-.mcat b span{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:1rem}
-.mcat.empty{display:none!important}
-/* v294：探す・たたむ */
-.mfind{display:block;width:100%;box-sizing:border-box;margin:6px 0 2px;padding:12px 14px;font-size:1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
-#tools:not(.editing) .mcat{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-#tools:not(.editing) .mcat::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);margin-right:6px;transition:transform .15s}
-#tools:not(.editing) .mcat.folded::after{transform:rotate(-45deg)}
-.mcat .fc{display:none;font-size:.8rem;font-weight:400;color:var(--muted);letter-spacing:0}
-.mcat.folded .fc{display:inline}
-#tools:not(.editing) a.tool.fh,#tools:not(.editing) a.tool.sh{display:none}
-#tools.editing .mfav,#tools.editing .favt{display:none}
-.mcat.mfav{cursor:default!important}
-.mcat.mfav::after{display:none}
-#tools:not(.editing) a.tool.favt{min-height:78px;padding:10px 4px 8px}
-#tools:not(.editing) a.tool.favt b{font-size:.92rem}
-.mnone{grid-column:1/-1;color:var(--muted);text-align:center;padding:16px 0}
-#tools.editing .mcat{margin:16px 0 8px;padding:6px 0;border-bottom:2px solid var(--ink)}
-#tools.editing .mcat .mc{margin-left:auto}
-a.tool{position:relative}
-a.tool .num{position:absolute;left:8px;top:6px;font-style:normal;font-size:.72rem;font-weight:700;color:var(--muted)}
-#tools.editing a.tool .num{position:static;font-size:.8rem}
-#tools.editing a.tool{grid-template-columns:1fr;row-gap:6px;padding:10px 10px 10px 12px}
-#tools.editing a.tool .mc{grid-column:1/-1;justify-content:flex-end}
-#tools.editing .mcat .mc{grid-column:auto}
-#tools.editing a.tool svg{display:none}
-.mc select{min-height:42px;flex:1;max-width:160px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:.8rem}
-.ver{position:fixed;right:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));font-size:.72rem;color:var(--muted);background:var(--bg);padding:2px 6px;border-radius:6px;opacity:.85}
-
-/* v265：すっきりした見た目（線の太さをそろえたアイコン・カテゴリごとの色） */
-:root{--bg:#F2F4F6;--surface:#FFFFFF;--line:#E1E5E9;--shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.06)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121518;--surface:#1D2125;--line:#2C3237;--shadow:none}}
-.today b{font-size:1.5rem;letter-spacing:.02em}
-.schbtn{border:0;box-shadow:var(--shadow);border-radius:16px;background:linear-gradient(135deg,#1F3A5F,#2F6FD6);color:#fff}
-.schbtn small{color:rgba(255,255,255,.8)}
-.medit{border-radius:999px;border-color:var(--line)}
-#tools:not(.editing){gap:12px}
-#tools:not(.editing) a.tool{border:0;border-top:0;box-shadow:var(--shadow);border-radius:16px;padding:16px 8px 14px;min-height:112px;gap:10px;transition:transform .12s}
-#tools:not(.editing) a.tool:active{transform:scale(.97)}
-#tools:not(.editing) a.tool > svg{display:none}
-#tools:not(.editing) a.tool b{font-size:1.02rem;font-weight:700;letter-spacing:.02em}
-a.tool .ico{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--c,#2F6FD6) 13%,transparent);color:var(--c,#2F6FD6)}
-a.tool .ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#tools:not(.editing) a.tool span.ico{display:flex}
-#tools.editing .lb{display:none}
-#tools.editing a.tool span.ico{display:none}
-.mcat{margin:14px 0 0}
-.mcat b{font-size:1.15rem;letter-spacing:.06em;gap:10px}
-.mcat b span{width:6px;height:22px;border-radius:3px;background:var(--c,#1C2326);color:transparent;font-size:0;overflow:hidden}
-a.tool .num{display:none}
-
-/* v265：スクロールを減らす（スマホでも3列・カードを低く） */
-#tools:not(.editing){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#tools:not(.editing) a.tool{min-height:96px;padding:12px 4px 10px;gap:6px;border-radius:14px}
-#tools:not(.editing) a.tool b{font-size:.92rem;line-height:1.25;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}
-a.tool .ico{width:42px;height:42px;border-radius:12px}
-a.tool .ico svg{width:24px;height:24px}
-.mcat{margin:10px 0 0}
-@media (min-width:700px){#tools:not(.editing){grid-template-columns:repeat(4,minmax(0,1fr))}}
-
-/* v266：スクロールをさらに減らす */
-.wrap{padding-top:12px}
-.toprow{display:flex;align-items:center;gap:10px;margin:0 0 10px}
-.toprow .today{flex:1;margin:0;flex-direction:column;gap:0;min-width:0}
-.toprow .today b{font-size:1.3rem;line-height:1.2}
-.toprow .today span{font-size:.85rem}
-.toprow .schbtn{flex:none;margin:0;padding:10px 16px;gap:8px}
-.toprow .schbtn b{font-size:1.05rem}
-.mhead{margin:0 0 4px}
-.me{font-size:.85rem}
-.medit,.me button{min-height:34px}
-#tools:not(.editing){gap:7px}
-#tools:not(.editing) a.tool{min-height:84px;padding:9px 3px 8px;gap:5px;border-radius:13px}
-a.tool .ico{width:38px;height:38px;border-radius:11px}
-a.tool .ico svg{width:22px;height:22px}
-#tools:not(.editing) a.tool b{font-size:.9rem}
-.mcat{margin:8px 0 -1px}
-.mcat b{font-size:1.02rem}
-.mcat b span{height:18px;width:5px}
+.reg-in .cancel{width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--muted);font-family:inherit;font-size:.95rem;cursor:pointer}
+.reg-in .tkok{font-size:.85rem;color:#1F7A4D;font-weight:700;margin:10px 0 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="toprow"><div class="today"><b id="tDate"></b></div>
-  <a class="schbtn" href="./schedule.html"><b>予定表</b><small>試験</small></a></div>
-  <div class="mhead"><div class="me" id="me" hidden>名前：<b id="meName"></b><button type="button" id="meEdit">変える</button></div><button type="button" id="mEdit" class="medit">並べ替え</button></div>
-  <div class="mbar" id="mBar" hidden><span id="mInfo">↑↓で順番、「カテゴリ」で移す場所、「隠す」で非表示。このスマホだけの設定です</span><div><button type="button" id="mReset">最初の並びに戻す</button><button type="button" id="mDone" class="done">完了</button></div></div>
-  <div id="tools">
-  <a class="tool" href="./keisan.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true"><circle cx="24" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="16" r="8" fill="none" stroke="#2F6FD6" stroke-width="4"/></svg>
-    <div><b>計算</b><span>PC打設量・配管 切断長・泡消火 寸法・プロテクター穴の芯</span></div>
-  </a>
-  <a class="tool" href="./help.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="5" y="4" width="38" height="24" rx="3" stroke-width="2.5"/><path d="M20 10 L30 16 L20 22 Z" fill="#2F6FD6" stroke="none"/></svg>
-    <div><b>使い方（動画・説明書）</b><span>ANMアプリの使い方の動画（90秒）と説明書PDF</span></div>
-  </a>
-  <a class="tool" href="./zfile.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="24" cy="16" r="13" stroke-width="2.5"/><circle cx="24" cy="16" r="6.5" stroke-width="2.5"/></svg>
-    <div><b>工事課</b><span>材料・工具・機械の説明と棚卸し・工具クイズ</span></div>
-  </a>
-  <a class="tool" href="./gyomu.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="4" y="10" width="26" height="14" rx="1" stroke-width="2.5"/><path d="M30 14 H38 L44 20 V24 H30 Z" stroke-width="2.5"/><circle cx="12" cy="27" r="3" fill="currentColor" stroke="none"/><circle cx="37" cy="27" r="3" fill="currentColor" stroke="none"/></svg>
-    <div><b>業務課</b><span>検査機器・検査の手順</span></div>
-  </a>
-  <a class="tool" href="./koji.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="8" y="4" width="22" height="26" rx="2" stroke-width="2.5"/><path d="M13 12 H25 M13 18 H25 M13 24 H20" stroke-width="2.5"/><path d="M33 8 H44 M33 15 H41 M33 22 H44" stroke="#2F6FD6" stroke-width="3"/></svg>
-    <div><b>工事管理</b><span>工事の一覧・工程表（工事ごと／担当ごと）・部材の発注状況（みんなで共有）</span></div>
-  </a>
-  <a class="tool" href="./shobo.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M12 3 H30 L38 11 V29 H12 Z" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 3 V11 H38" stroke-width="2.5"/><path d="M18 18 H32 M18 24 H28" stroke="#C0392B" stroke-width="3"/></svg>
-    <div><b>消防申請</b><span>軽微な変更届出・変更許可申請を、入力していくだけで一式PDFに</span></div>
-  </a>
-  <a class="tool" href="./leak-set.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><ellipse cx="24" cy="18" rx="18" ry="9" stroke-width="2.5"/><path d="M24 2 V9" stroke-width="2.5"/><path d="M36 4 C38 8 38 10 36 12 C34 10 34 8 36 4 Z" fill="#2F6FD6" stroke="none"/></svg>
-    <div><b>漏洩検査</b><span>台帳（期限順の一覧）・記録（現場で記入して送信）・現場データ作成・報告書</span></div>
-  </a>
-  <a class="tool" href="./anken.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="6" y="4" width="36" height="26" rx="3" stroke-width="2.5"/><path d="M12 12 H36 M12 18 H30 M12 24 H24" stroke="#2F6FD6" stroke-width="2.5"/></svg>
-    <div><b>案件</b><span>営業で頼まれた案件を登録して、進み具合と完了を全員で共有する</span></div>
-  </a>
-  <a class="tool" href="./seikyu.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M12 3 H34 V29 L30 26 L26 29 L22 26 L18 29 L12 26 Z" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 10 H29 M17 15 H29 M17 20 H24" stroke="#2F6FD6" stroke-width="2.5"/></svg>
-    <div><b>請求書の読み取り</b><span>スキャンか写真から読み取って、現場ごとの記録に入れる</span></div>
-  </a>
-  <a class="tool" href="./tehai.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><path d="M4 5 H10 L15 22 H38 L42 10 H12" stroke-width="2.5"/><circle cx="17" cy="27" r="2.5" stroke-width="2"/><circle cx="35" cy="27" r="2.5" stroke-width="2"/><path d="M22 15 H34" stroke="#2F6FD6" stroke-width="2.5"/></svg>
-    <div><b>手配</b><span>材料注文・レンタル依頼・宿検索</span></div>
-  </a>
-  <a class="tool" href="./vehicle.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="4" y="10" width="26" height="14" rx="1" stroke-width="2.5"/><path d="M30 14 H38 L44 20 V24 H30 Z" stroke-width="2.5"/><circle cx="12" cy="27" r="3" fill="currentColor" stroke="none"/><circle cx="37" cy="27" r="3" fill="currentColor" stroke="none"/><path d="M10 17 L14 21 L22 13" stroke="#2F6FD6" stroke-width="2.5"/></svg>
-    <div><b>車両管理</b><span>運行日誌・記録・車検・月次点検・事故のとき</span></div>
-  </a>
-  <a class="tool" href="./kentei.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="8" y="3" width="20" height="26" rx="2" stroke-width="2.5"/><rect x="12" y="7" width="12" height="7" rx="1" stroke-width="2"/><path d="M28 12 H34 V24" stroke-width="2.5"/><circle cx="38" cy="22" r="6" stroke="#2F6FD6" stroke-width="2.5"/><path d="M35 22 L37.5 24.5 L41.5 19.5" stroke="#2F6FD6" stroke-width="2"/></svg>
-    <div><b>検定</b><span>計量器・ローリー・基準器 成績書・検定所</span></div>
-  </a>
-  <a class="tool" href="./eigyo.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="6" y="8" width="22" height="20" rx="2" stroke-width="2.5"/><path d="M11 22 A6 6 0 0 1 23 22" stroke-width="2"/><path d="M17 22 L20 17" stroke-width="2"/><path d="M33 12 A6 6 0 0 1 39 6 M33 18 A12 12 0 0 1 45 6" stroke="#2F6FD6" stroke-width="2.5"/></svg>
-    <div><b>営業記録</b><span>遠隔検針システム・発電機負荷試験の訪問・質疑応答・アドバイスと統計</span></div>
-  </a>
-  <a class="tool" href="./maint.html">
-    <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor"><rect x="6" y="3" width="18" height="27" rx="2" stroke-width="2.5"/><rect x="10" y="7" width="10" height="6" rx="1" stroke-width="2"/><path d="M24 12 H29 V22" stroke-width="2.5"/><path d="M34 10 V22 M28 16 H40" stroke="#2F6FD6" stroke-width="2.5"/></svg>
-    <div><b>計量器</b><span>登録の手順・エラー一覧・修理（タツノ・トキコ・トミナガ）</span></div>
-  </a>
+  <div class="top">
+    <div class="d"><b id="tDate"></b><small id="meName"></small></div>
+    <button type="button" class="gear" id="gear" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <div id="warn"></div>
+  <a class="sch" href="./schedule.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><b>予定表</b><small>試験</small></a>
+  <div id="tools">
+  <div class="cat" style="--c:#2F6FD6">検査・メンテナンス</div>
+  <div class="grid" style="--c:#2F6FD6">
+    <a class="tool" href="./leak-set.html"><span class="ico" data-i="./leak-set.html"></span><b>漏洩検査</b></a>
+    <a class="tool" href="./kentei.html"><span class="ico" data-i="./kentei.html"></span><b>検定</b></a>
+    <a class="tool" href="./maint.html"><span class="ico" data-i="./maint.html"></span><b>計量器</b></a>
+    <a class="tool" style="--c:#1F9D6B" href="./vehicle.html"><span class="ico" data-i="./vehicle.html"></span><b>車両管理</b></a>
+  </div>
+  <div class="cat" style="--c:#C0392B">工事</div>
+  <div class="grid" style="--c:#C0392B">
+    <a class="tool" href="./koji.html"><span class="ico" data-i="./koji.html"></span><b>工事管理</b></a>
+    <a class="tool" href="./shobo.html"><span class="ico" data-i="./shobo.html"></span><b>消防申請</b></a>
+    <a class="tool" href="./tehai.html"><span class="ico" data-i="./tehai.html"></span><b>手配</b></a>
+    <a class="tool" href="./keisan.html"><span class="ico" data-i="./keisan.html"></span><b>計算</b></a>
+  </div>
+  <div class="cat" style="--c:#E0701B">案件・営業</div>
+  <div class="grid" style="--c:#E0701B">
+    <a class="tool" href="./anken.html"><span class="ico" data-i="./anken.html"></span><b>案件</b></a>
+    <a class="tool" href="./seikyu.html"><span class="ico" data-i="./seikyu.html"></span><b>請求書<br>読み取り</b></a>
+    <a class="tool" href="./eigyo.html"><span class="ico" data-i="./eigyo.html"></span><b>営業記録</b></a>
+  </div>
+  </div>
+  <div class="ver">v299</div>
 </div>
 <div class="reg" id="reg" hidden><div class="reg-in" role="dialog" aria-modal="true" aria-labelledby="regT">
   <h2 id="regT">はじめの設定</h2>
@@ -260,142 +103,25 @@ a.tool .ico svg{width:22px;height:22px}
     <input id="regTk" placeholder="github_pat_ で始まる文字、または配られたリンク" autocomplete="off" autocapitalize="off" spellcheck="false">
     <p style="font-size:.85rem;margin:0">案件・営業記録・検査の共有に使います。Teams で配られたリンクをそのまま貼っても大丈夫です。あとからでも入れられます。</p>
   </div>
+  <p class="tkok" id="regTkOk" hidden>合い言葉：入っています</p>
   <div class="err" id="regErr"></div>
-  <button type="button" class="go" id="regGo">登録する</button>
+  <button type="button" class="go" id="regGo">保存</button>
+  <button type="button" class="cancel" id="regX" hidden>閉じる</button>
 </div></div>
 <script>
 (function(){
-  // ANMを最初に開いたときにフルネームを登録（記録の記入者に使う）
-  var get = function(){ try{ return localStorage.getItem("anm-name") || ""; }catch(e){ return ""; } };
-  var reg = document.getElementById("reg"), inp = document.getElementById("regName"), err = document.getElementById("regErr");
-  function show(){ var n = get(); document.getElementById("me").hidden = !n; document.getElementById("meName").textContent = n; }
-  function open(){ var old = ""; try{ old = get() || localStorage.getItem("leak-writer") || ""; }catch(e){} inp.value = old; err.textContent = ""; document.getElementById("regTkBox").hidden = !!tkOf(); reg.hidden = false; setTimeout(function(){ inp.focus(); }, 50); }
-  var tkOf = function(){ try{ return localStorage.getItem("anken-token") || ""; }catch(e){ return ""; } };
-  document.getElementById("regGo").onclick = function(){
-    var v = inp.value.trim().replace(/\s+/g," ");
-    if(v.replace(/\s/g,"").length < 2){ err.textContent = "姓と名を入れてください"; inp.focus(); return; }
-    var tk = document.getElementById("regTk").value.trim(), m = tk.match(/(github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9_]+)/);
-    if(tk && !m){ err.textContent = "合い言葉は github_pat_ で始まる文字です。わからなければ空のままで大丈夫です"; return; }
-    try{ localStorage.setItem("anm-name", v); if(m) localStorage.setItem("anken-token", m[1]); }catch(e){}
-    reg.hidden = true; show();
-  };
-  inp.onkeydown = function(e){ if(e.key === "Enter") document.getElementById("regGo").click(); };
-  document.getElementById("meEdit").onclick = open;
-  // 配られた案件のリンク（#t=…）でメニューが開かれたときも合い言葉を覚える
-  var hm = location.hash.match(/[#&]t=([A-Za-z0-9_]+)/); if(hm){ try{ localStorage.setItem("anken-token", hm[1]); }catch(e){} history.replaceState(null, "", location.pathname + location.search); }
-  show(); if(!get()) open();
-  else if(!tkOf()){ var nb = document.createElement("button"); nb.type = "button"; nb.textContent = "案件の合い言葉を入れる（案件・営業記録で使います）"; nb.style.cssText = "display:block;width:calc(100% - 24px);margin:8px 12px 0;min-height:44px;padding:8px 14px;border-radius:12px;border:1px dashed #1F4E8C;background:transparent;color:#1F4E8C;font:inherit;font-weight:700;cursor:pointer"; nb.onclick = function(){ open(); nb.remove(); }; document.body.insertBefore(nb, document.body.firstChild); }
-  // Teams・LINE などのアプリの中で開かれたら、保存が消えることを知らせる
-  var ua = navigator.userAgent || "", inApp = /Line\/|FBAN|FBAV|Instagram|MicrosoftTeams|Teams\/|TeamsMobile|GSA\//i.test(ua) || (/iPhone|iPad/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone);
-  if(inApp){ var w = document.createElement("div"); w.setAttribute("role", "alert"); w.style.cssText = "margin:8px 12px 0;padding:12px 14px;border-radius:12px;background:#FFF1DE;color:#8A4600;font-weight:700;line-height:1.6"; w.innerHTML = "このままだと名前や合い言葉が消えます。右上（または下）のメニューから「Safariで開く」を選び、ホーム画面に追加して、次からはホーム画面の「ANM」から開いてください。"; document.body.insertBefore(w, document.body.firstChild); }
-})();
-(function(){
+  var get = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
+  var set = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} };
+  // 配られたリンク（#t=…）で開かれたら合い言葉を覚える
+  var hm = location.hash.match(/[#&]t=([A-Za-z0-9_]+)/); if(hm){ set("anken-token", hm[1]); history.replaceState(null, "", location.pathname + location.search); }
   // 今日の日付
   var d = new Date(); document.getElementById("tDate").textContent = (d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土".charAt(d.getDay())+"）";
-})();
-(function(){
-  // メニュー：カテゴリごとに番号。カテゴリの順番・アプリの順番・入れるカテゴリ・非表示をスマホごとに変えられる
-  var KEY = "anm-menu-v3", box = document.getElementById("tools");
-  var all = [].slice.call(box.querySelectorAll("a.tool"));
-  var CATS = [
-    {k:"insp", n:"検査・メンテナンス", a:["./leak-set.html","./kentei.html","./maint.html"]},
-    {k:"koji", n:"工事管理", a:["./koji.html","./shobo.html","./tehai.html","./keisan.html"]},
-    {k:"sales", n:"案件・営業", a:["./anken.html","./seikyu.html","./eigyo.html"]},
-    {k:"book", n:"ハンドブック", a:["./help.html","./zfile.html","./gyomu.html","./vehicle.html"]}
-  ];
-  var hrefOf = function(a){ return a.getAttribute("href"); }, byHref = function(h){ return all.filter(function(a){ return hrefOf(a) === h; })[0]; };
-  var st = null; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
-  function fresh(){ return {cats:CATS.map(function(c){ return c.k; }), items:CATS.reduce(function(o,c){ o[c.k] = c.a.slice(); return o; }, {}), hidden:[], fold:[]}; }
-  if(!st || !st.cats) st = fresh();
-  if(!st.fold) st.fold = [];
-  // v294：「手配」「計算」のカテゴリはなし（ボタン1つずつにして工事管理へ）
-  st.cats = st.cats.filter(function(k){ return CATS.some(function(c){ return c.k === k; }); });
-  // 新しく増えたアプリ・カテゴリを足す、なくなったものを消す
-  // v291：工事管理は「検査・メンテナンス」の次に入れる
-  if(st.cats.indexOf("koji") < 0){ var ii = st.cats.indexOf("insp"); st.cats.splice(ii < 0 ? st.cats.length : ii + 1, 0, "koji"); st.items.koji = []; }
-  CATS.forEach(function(c){ if(st.cats.indexOf(c.k) < 0){ st.cats.push(c.k); st.items[c.k] = []; } });
-  var placed = {}; st.cats.forEach(function(k){ st.items[k] = (st.items[k]||[]).filter(function(h){ if(placed[h] || !byHref(h)) return false; placed[h] = 1; return true; }); });
-  CATS.forEach(function(c){ c.a.forEach(function(h){ if(!placed[h] && byHref(h)){ st.items[c.k].push(h); placed[h] = 1; } }); });
-  all.forEach(function(a){ var h = hrefOf(a); if(!placed[h]){ st.items[st.cats[0]].push(h); placed[h] = 1; } });
-  // v228：報告書作成を「検定・検査」へ（前の版で「計算」に入ってしまった分を1回だけ移す）
-  try{ if(!localStorage.getItem("anm-mig-report") && byHref("./report.html") && st.items.insp){
-    st.cats.forEach(function(k){ st.items[k] = st.items[k].filter(function(h){ return h !== "./report.html"; }); });
-    var li = st.items.insp.indexOf("./leak-set.html"); st.items.insp.splice(li < 0 ? 0 : li+1, 0, "./report.html");
-    localStorage.setItem("anm-mig-report","1"); try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
-  } }catch(e){}
-  // v265：車両管理を「ハンドブック」へ（1回だけ移す）
-  try{ if(!localStorage.getItem("anm-mig-vehicle") && byHref("./vehicle.html") && st.items.book){
-    st.cats.forEach(function(k){ st.items[k] = st.items[k].filter(function(h){ return h !== "./vehicle.html"; }); });
-    var ci = st.items.book.indexOf("./checklist.html"); st.items.book.splice(ci < 0 ? st.items.book.length : ci, 0, "./vehicle.html");
-    localStorage.setItem("anm-mig-vehicle","1"); try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
-  } }catch(e){}
-  var editing = false;
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
-  var nameOf = function(k){ return (CATS.filter(function(c){ return c.k === k; })[0] || {n:k}).n; };
-  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
-  function render(){
-    all.forEach(function(a){ var c = a.querySelector(".mc"); if(c) c.remove(); var n = a.querySelector(".num"); if(n) n.remove(); });
-    box.querySelectorAll(".mcat").forEach(function(x){ x.remove(); });
-    st.cats.forEach(function(k, ci){
-      var hd = document.createElement("div"); hd.className = "mcat";
-      var fold = !editing && !q && st.fold.indexOf(k) >= 0; hd.classList.toggle("folded", fold); hd.dataset.k = k;
-      hd.innerHTML = '<b><span>'+(ci+1)+'</span>'+esc(nameOf(k))+' <i class="fc">（'+st.items[k].filter(function(h){ return st.hidden.indexOf(h) < 0 && byHref(h); }).length+'）</i></b>'+(editing ? '<div class="mc"><button type="button" data-cu'+(ci === 0 ? ' disabled' : '')+' aria-label="カテゴリを上へ">↑</button><button type="button" data-cd'+(ci === st.cats.length-1 ? ' disabled' : '')+' aria-label="カテゴリを下へ">↓</button></div>' : '');
-      box.appendChild(hd);
-      if(editing){ hd.querySelector("[data-cu]").onclick = function(){ mv(st.cats, ci, -1); }; hd.querySelector("[data-cd]").onclick = function(){ mv(st.cats, ci, 1); }; }
-      var list = st.items[k], vis = 0;
-      list.forEach(function(h, i){
-        var a = byHref(h); if(!a) return; var off = st.hidden.indexOf(h) >= 0; a.classList.toggle("off", off); box.appendChild(a);
-        var miss = !editing && q && norm(a.textContent).indexOf(q) < 0; a.classList.toggle("sh", !!miss); a.classList.toggle("fh", fold);
-        if(!off && !miss) vis++;
-        if(editing){
-          var c = document.createElement("div"); c.className = "mc";
-          c.innerHTML = '<button type="button" data-up'+(i === 0 ? ' disabled' : '')+' aria-label="上へ">↑</button><button type="button" data-down'+(i === list.length-1 ? ' disabled' : '')+' aria-label="下へ">↓</button>'+
-            '<select data-cat aria-label="カテゴリ">'+st.cats.map(function(k2, j){ return '<option value="'+k2+'"'+(k2 === k ? ' selected' : '')+'>'+(j+1)+' '+esc(nameOf(k2))+'</option>'; }).join("")+'</select>'+
-            '<button type="button" class="hide'+(off ? ' on' : '')+'" data-hide>'+(off ? '表示' : '隠す')+'</button>';
-          a.appendChild(c);
-          c.querySelector("[data-up]").onclick = function(e){ e.preventDefault(); mv(list, i, -1); };
-          c.querySelector("[data-down]").onclick = function(e){ e.preventDefault(); mv(list, i, 1); };
-          c.querySelector("[data-cat]").onclick = function(e){ e.preventDefault(); e.stopPropagation(); };
-          c.querySelector("[data-cat]").onchange = function(e){ var to = e.target.value; list.splice(i,1); st.items[to].push(h); save(); render(); };
-          c.querySelector("[data-hide]").onclick = function(e){ e.preventDefault(); var x = st.hidden.indexOf(h); if(x >= 0) st.hidden.splice(x,1); else st.hidden.push(h); save(); render(); };
-        }
-      });
-      if(!editing && !vis) hd.classList.add("empty");
-    });
-    box.querySelectorAll(".mnone").forEach(function(x){ x.remove(); });
-    if(q && !box.querySelector("a.tool:not(.sh):not(.off):not(.favt)")){ var no = document.createElement("p"); no.className = "mnone"; no.textContent = "見つかりません"; box.appendChild(no); }
-    box.classList.toggle("editing", editing);
-    setTimeout(favs, 0);
-    document.getElementById("mBar").hidden = !editing; document.getElementById("mEdit").hidden = editing;
-  }
-  // v294：「よく使う」はなし（前の記録も消す）
-  try{ localStorage.removeItem("anm-use-v2"); }catch(e){}
-  function favs(){}
-  var q = "", norm = function(t){ return String(t || "").normalize("NFKC").toLowerCase().replace(/\s+/g, ""); };
-  box.addEventListener("click", function(e){
-    var hd = e.target.closest(".mcat"); if(hd && !editing && hd.dataset.k && !e.target.closest(".mc")){ var k = hd.dataset.k, i = st.fold.indexOf(k); if(i >= 0) st.fold.splice(i, 1); else st.fold.push(k); save(); render(); return; }
-  });
-  function mv(arr, i, d){ var j = i + d; if(j < 0 || j >= arr.length) return; var x = arr.splice(i,1)[0]; arr.splice(j,0,x); save(); render(); }
-  box.addEventListener("click", function(e){ if(editing && e.target.closest("a.tool") && !e.target.closest("select")) e.preventDefault(); });
-  document.getElementById("mEdit").onclick = function(){ editing = true; render(); };
-  document.getElementById("mDone").onclick = function(){ editing = false; render(); window.scrollTo(0,0); };
-  document.getElementById("mReset").onclick = function(){ st = fresh(); save(); render(); };
-  try{ localStorage.removeItem("anm-usage-v1"); localStorage.removeItem("anm-menu-v1"); }catch(e){}
-  render();
-})();
-if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
-</script>
-<div class="ver">v298</div>
-
-<script>
-(function(){
-  // v265：アイコンを線の太さがそろったものに、カテゴリごとに色を付ける
+  // アイコン
   var P = {
     "./keisan.html":'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v4H8z"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
     "./cut.html":'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
     "./foam-set.html":'<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/>',
     "./sump-hole.html":'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
-    "./help.html":'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>',
     "./zfile.html":'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     "./gyomu.html":'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
     "./leak-set.html":'<path d="M3.3 19a10 10 0 1 1 17.4 0"/><path d="m12 14 4-4"/><circle cx="12" cy="14" r="1.5"/>',
@@ -423,26 +149,44 @@ if("serviceWorker" in navigator){ window.addEventListener("load", function(){ na
     "./tool-quiz.html":'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
     "./checklist.html":'<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>'
   };
-  // 3列で読みやすいところで改行する
-  var BR = {"請求書の読み取り":["請求書の","読み取り"],"遠隔検針システム":["遠隔検針","システム"],"発電機負荷試験":["発電機","負荷試験"],"使い方（動画・説明書）":["使い方","動画・説明書"],"展開図・部品表":["展開図","部品表"],"プロテクター 穴の芯":["プロテクター","穴の芯"],"チェックリスト":["チェック","リスト"]};
-  var COL = {insp:"#2F6FD6", koji:"#C0392B", sales:"#E0701B", prep:"#1F9D6B", calc:"#7A5AF8", book:"#5E6B74"};
-  var NAME = {"検査・メンテナンス":"insp","工事管理":"koji","案件・営業":"sales","手配":"prep","計算":"calc","ハンドブック":"book"};
-  var box = document.getElementById("tools"); if(!box) return;
-  function paint(){
-    var c = "#2F6FD6";
-    [].slice.call(box.children).forEach(function(el){
-      if(el.classList.contains("mcat")){ var n = (el.textContent||"").replace(/^\s*\d+/,"").replace(/[↑↓].*$/,"").trim(); var k = Object.keys(NAME).filter(function(x){ return n.indexOf(x) === 0; })[0]; c = COL[NAME[k]] || "#5E6B74"; el.style.setProperty("--c", c); return; }
-      if(el.tagName !== "A" || el.classList.contains("favt")) return;
-      el.style.setProperty("--c", c);
-      var bb = el.querySelector("b"); if(bb && !bb.querySelector(".lb")){ var L = BR[(bb.textContent||"").trim()]; if(L) bb.innerHTML = L.map(function(x){ return x.replace(/[&<>]/g,""); }).join('<br class="lb">'); }
-      if(!el.querySelector(".ico")){ var h = el.getAttribute("href"), p = P[h]; if(!p) return;
-        var s = document.createElement("span"); s.className = "ico"; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'; el.insertBefore(s, el.firstChild); }
-    });
+  [].forEach.call(document.querySelectorAll(".ico[data-i]"), function(s){ var p = P[s.dataset.i]; if(p) s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'; });
+  // 名前と合い言葉（はじめの設定／⚙ で編集）
+  var reg = document.getElementById("reg"), inp = document.getElementById("regName"), err = document.getElementById("regErr"), warn = document.getElementById("warn");
+  function show(){
+    var n = get("anm-name"), tk = get("anken-token");
+    document.getElementById("meName").textContent = n;
+    document.getElementById("gear").classList.toggle("dot", !tk);
+    warn.innerHTML = n && !tk ? '<button type="button" class="note" id="tkNote">案件の合い言葉を入れてください</button>' : "";
+    var b = document.getElementById("tkNote"); if(b) b.onclick = open;
   }
-  paint();
-  new MutationObserver(function(){ obs.disconnect(); paint(); obs.observe(box, {childList:true}); }).observe(box, {childList:true});
-  var obs = { disconnect:function(){}, observe:function(){} };
+  function open(){
+    var n = get("anm-name"), tk = get("anken-token");
+    document.getElementById("regT").textContent = n ? "設定" : "はじめの設定";
+    reg.querySelector("p").hidden = !!n;
+    inp.value = n || get("leak-writer"); err.textContent = ""; document.getElementById("regTk").value = "";
+    document.getElementById("regTkBox").hidden = !!tk; document.getElementById("regTkOk").hidden = !tk;
+    document.getElementById("regX").hidden = !n;
+    reg.hidden = false; setTimeout(function(){ inp.focus(); }, 50);
+  }
+  document.getElementById("regGo").onclick = function(){
+    var v = inp.value.trim().replace(/\s+/g," ");
+    if(v.replace(/\s/g,"").length < 2){ err.textContent = "姓と名を入れてください"; inp.focus(); return; }
+    var tk = document.getElementById("regTk").value.trim(), m = tk.match(/(github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9_]+)/);
+    if(tk && !m){ err.textContent = "合い言葉は github_pat_ で始まる文字です。わからなければ空のままで大丈夫です"; return; }
+    set("anm-name", v); if(m) set("anken-token", m[1]);
+    reg.hidden = true; show();
+  };
+  document.getElementById("regX").onclick = function(){ reg.hidden = true; };
+  inp.onkeydown = function(e){ if(e.key === "Enter") document.getElementById("regGo").click(); };
+  document.getElementById("gear").onclick = open;
+  show(); if(!get("anm-name")) open();
+  // Teams・LINE などのアプリの中で開かれたら、保存が消えることを知らせる
+  var ua = navigator.userAgent || "", inApp = /Line\/|FBAN|FBAV|Instagram|MicrosoftTeams|Teams\/|TeamsMobile|GSA\//i.test(ua) || (/iPhone|iPad/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone);
+  if(inApp){ var w = document.createElement("div"); w.setAttribute("role", "alert"); w.style.cssText = "margin:8px 12px 0;padding:12px 14px;border-radius:12px;background:#FFF1DE;color:#8A4600;font-weight:700;line-height:1.6"; w.innerHTML = "このままだと名前や合い言葉が消えます。右上（または下）のメニューから「Safariで開く」を選び、ホーム画面に追加して、次からはホーム画面の「ANM」から開いてください。"; document.body.insertBefore(w, document.body.firstChild); }
+  // 前の版のメニュー設定（並べ替え・よく使う）は使わないので消す
+  try{ ["anm-menu-v3","anm-menu-v1","anm-use-v2","anm-usage-v1"].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
 })();
+if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 </body>
 </html>
