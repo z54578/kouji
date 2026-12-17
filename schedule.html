@@ -448,12 +448,20 @@ html[data-fs="l"] .cc{max-height:150px}
   var SITES = null;
   function sites(){ if(SITES) return Promise.resolve(SITES); return fetch("./sites.json").then(function(r){ return r.json(); }).then(function(a){ SITES = {}; a.forEach(function(q){ SITES[q.id] = q; }); return SITES; }).catch(function(){ SITES = {}; return SITES; }); }
   function place(x){ return x.t.replace(/^(下検|本検|帰り道)：/, "").replace(/^[□◎〇回]\s*\d*\s*/, "").replace(/\s*[□◎〇回]\s*\d.*$/, "").replace(/[（(]([^）)]*)[）)]\s*$/, " $1").trim(); }
+  // 1つの予定に台帳の現場が何か所もあるとき（sid を「;」でつなぐ）：ボタンを現場ごとに出す
+  function sidList(s){ return String(s || "").split(";").filter(Boolean); }
+  function sidLabels(L){
+    var nm = L.map(function(id){ return id.replace(/\|$/, "").replace("|", " "); }), p = nm[0] || "";
+    nm.forEach(function(n){ while(p && n.indexOf(p) !== 0) p = p.slice(0, -1); });
+    return nm.map(function(n){ return n.slice(p.length).trim() || "本社"; });
+  }
   function goBtns(x){
     // 現場の予定だけ（「桑も同乗」「練習」「点検」などのメモには出さない）
     if(QUIET.test(x.t) || !(x.sid || /[□◎〇回]/.test(x.t))) return "";
     var q = place(x); if(!q) return "";
-    return '<div class="gob" data-sid="' + esc(x.sid || "") + '"><a class="gb" target="_blank" rel="noopener" data-q="' + esc(q) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">🧭 ナビ</a>' +
-      (x.sid ? (/□/.test(x.t) ? '<a class="gb" href="./leak.html?id=' + encodeURIComponent(x.sid) + '">📋 記録用紙</a>' : '<a class="gb" href="./kakusha.html?id=' + encodeURIComponent(x.sid) + '">📁 各社資料</a>') : "") + '</div>';
+    var L = sidList(x.sid), lab = sidLabels(L), rec = /□/.test(x.t), many = L.length > 1;
+    return '<div class="gob" data-sid="' + esc(L[0] || "") + '"' + (many ? ' style="flex-wrap:wrap"' : '') + '><a class="gb" target="_blank" rel="noopener" data-q="' + esc(q) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">🧭 ナビ</a>' +
+      L.map(function(id, i){ return '<a class="gb" href="./' + (rec ? 'leak' : 'kakusha') + '.html?id=' + encodeURIComponent(id) + '">' + (rec ? '📋 記録用紙' : '📁 各社資料') + (many ? ' ' + esc(lab[i]) : '') + '</a>'; }).join("") + '</div>';
   }
   function showCell(ds, k){
     var mk = mOf(ds), c = anyCrew(mk, k) || {people:""}, off = (data(mk).off[k] || {})[ds], its = cellItems(mk, ds, k), kn = (/^[sk]:(.+)$/.exec(k) || [])[1], kj = kn ? kojiOn(kn, ds) : [];

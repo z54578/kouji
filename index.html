@@ -95,6 +95,9 @@ html,body{height:100%}
 .myday .off .t{color:#B42318}
 .myday .kj .t{color:#C0392B}
 .myday .gob{display:flex;gap:8px;margin-top:6px}
+.myday .gob.many{display:grid;grid-template-columns:1fr 1fr}
+.myday .gob.many a:first-child{grid-column:1/-1}
+.myday .gob.many a{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
 .myday .gob a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:700;font-size:.98rem;border:1px solid var(--line)}
 .myday .carb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin:8px 0 0;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:1.02rem}
 .myday .none{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);margin:0;padding:16px 0;font-size:1rem}
@@ -139,7 +142,7 @@ html,body{height:100%}
     <a class="tool" href="./eigyo.html"><span class="ico" data-i="./eigyo.html"></span><b>営業記録</b></a>
   </div>
   </div>
-  <div class="ver" hidden>v304</div>
+  <div class="ver" hidden>v305</div>
 </div>
 <div class="reg" id="reg" hidden><div class="reg-in" role="dialog" aria-modal="true" aria-labelledby="regT">
   <h2 id="regT">はじめの設定</h2>
@@ -264,12 +267,20 @@ html,body{height:100%}
   function kojiCache(){ var L = []; try{ (JSON.parse(get("koji-ids")) || []).forEach(function(id){ try{ var o = JSON.parse(get("koji-" + id)); if(o) L.push(kojiParse(o)); }catch(e){} }); }catch(e){} return L; }
   var LINK = {}; try{ var lk = JSON.parse(get("sch-link")); if(lk && lk.map) LINK = lk.map; }catch(e){}
   function place(x){ return x.t.replace(/^(下検|本検|帰り道)：/, "").replace(/^[□◎〇回]\s*\d*\s*/, "").replace(/\s*[□◎〇回]\s*\d.*$/, "").replace(/[（(]([^）)]*)[）)]\s*$/, " $1").trim(); }
+  // 1つの予定に台帳の現場が何か所もあるとき（sid を「;」でつなぐ）：ボタンを現場ごとに出す
+  function sidList(s){ return String(s || "").split(";").filter(Boolean); }
+  function sidLabels(L){
+    var nm = L.map(function(id){ return id.replace(/\|$/, "").replace("|", " "); }), p = nm[0] || "";
+    nm.forEach(function(n){ while(p && n.indexOf(p) !== 0) p = p.slice(0, -1); });
+    return nm.map(function(n){ return n.slice(p.length).trim() || "本社"; });
+  }
   // 現場の予定だけ、ナビと記録用紙（予定表と同じ決まり）
   function goBtns(x){
     if(QUIET.test(x.t) || !(x.sid || /[□◎〇回]/.test(x.t))) return "";
     var q = place(x); if(!q) return "";
-    return '<div class="gob"><a target="_blank" rel="noopener" data-sid="' + esc(x.sid) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">ナビ</a>' +
-      (x.sid ? (/□/.test(x.t) ? '<a href="./leak.html?id=' + encodeURIComponent(x.sid) + '">記録用紙</a>' : '<a href="./kakusha.html?id=' + encodeURIComponent(x.sid) + '">各社資料</a>') : "") + '</div>';
+    var L = sidList(x.sid), lab = sidLabels(L), rec = /□/.test(x.t), many = L.length > 1;
+    return '<div class="gob' + (many ? ' many' : '') + '"><a target="_blank" rel="noopener" data-sid="' + esc(L[0] || "") + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">ナビ</a>' +
+      L.map(function(id, i){ return '<a href="./' + (rec ? 'leak' : 'kakusha') + '.html?id=' + encodeURIComponent(id) + '">' + (rec ? '記録用紙' : '各社資料') + (many ? ' ' + esc(lab[i]) : '') + '</a>'; }).join("") + '</div>';
   }
   var SITES = null;
   function fixNav(){
