@@ -180,7 +180,7 @@ html[data-fs="l"] .cc{max-height:150px}
   var FIRST = "2026-12";
   var WD = ["日","月","火","水","木","金","土"];
   // 課：営業と工事は1人1行。業務は班（車）ごと
-  var SALES = ["渡", "齊", "舘", "長"], KOJI = ["英", "小", "大", "深", "上", "奈"];
+  var SALES = ["渡", "齊", "舘"], KOJI = ["英", "小", "大", "深", "上", "奈"];
   var DEPTS = [["sales", "営業"], ["gyomu", "業務"], ["koji", "工事"], ["all", "全部"]];
   var $ = function(id){ return document.getElementById(id); };
   var get = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
@@ -190,7 +190,7 @@ html[data-fs="l"] .cc{max-height:150px}
   // 直せる人と、直せる課（メニューで入れた名前の頭で見分ける）
   // 上から見て、最初に当たった決まりだけを使う
   var PERM = [[/^(渡邊|渡邉|渡辺)/, ["sales","gyomu","koji"]], [/^(齊藤|齋藤|斉藤|斎藤)/, ["sales","gyomu","koji"]], [/^松谷/, ["sales","gyomu","koji"]], [/^谷内/, ["sales","gyomu","koji"]],
-    [/^袴田/, ["gyomu"]], [/^[舘館]/, ["sales"]], [/^長/, ["sales"]]];
+    [/^袴田/, ["gyomu"]], [/^[舘館]/, ["sales"]]];
   var MYD = (function(){ var n = me.replace(/[\s　]/g, ""), L = []; if(n) PERM.some(function(p){ if(p[0].test(n)){ L = p[1].slice(); return true; } return false; }); return L; })();
   function canDept(d){ return MYD.indexOf(d) >= 0; }
   var canEdit = canDept("gyomu");   // 業務の班・日のこと・メモ・月を作る
