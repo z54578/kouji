@@ -300,9 +300,10 @@ html[data-fs="l"] .cc{max-height:150px}
       '<label>文字の大きさ<span class="seg s3">' + [["s","小"],["m","中"],["l","大"]].map(function(x){ return '<button type="button" data-fs="' + x[0] + '" aria-pressed="' + (fs === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</span></label>' +
       '<p class="sub" style="margin:0"><span class="lgk"></span>決まり　<span class="lgk an"></span>案（まだ決まっていない）<br><span class="lgk" style="background:#C9F1FF;border-color:#0EA5C6"></span>連絡済み　<span class="lgk" style="background:#E6D9FF;border-color:#7C3AED"></span>売上済み（予定を押すと誰でも塗れます）</p>' +
       (MYD.length ? '<p class="sub" style="margin:0">' + esc(me) + 'さんは ' + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + ' を編集できます</p>' : "") + '</div>' +
-      '<button type="button" class="main" id="sPrt">今見ている月を印刷</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="sNo">閉じる</button></p>');
+      '<button type="button" class="main" id="sBill" style="margin-bottom:6px">売上の付け忘れを見る</button><button type="button" class="main" id="sPrt">今見ている月を印刷</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="sNo">閉じる</button></p>');
     $("sNo").onclick = close;
     $("sPrt").onclick = function(){ close(); doPrint(); };
+    $("sBill").onclick = showBill;
     $("meSel").onchange = function(){ var was = curDept(); ME = this.value; put("sch-me", ME); if(!get("sch-dept") || get("sch-dept") === was) put("sch-dept", ME ? deptOf(ME) : was); drawMe(); draw(); };
     $("panel").querySelectorAll("[data-fs]").forEach(function(b){ b.onclick = function(){ put("sch-fs", b.dataset.fs); document.documentElement.dataset.fs = b.dataset.fs; $("panel").querySelectorAll("[data-fs]").forEach(function(y){ y.setAttribute("aria-pressed", y === b); }); draw(); }; });
   }
@@ -403,6 +404,26 @@ html[data-fs="l"] .cc{max-height:150px}
   $("meBar").addEventListener("click", function(e){ var b = e.target.closest("[data-act]"); if(!b) return; if(b.dataset.act === "tdy") toToday(); else if(b.dataset.act === "set") showSet(); else doPrint(); });
 
   // ---- 直す（決まった人だけ） ----
+  // 終わった現場の予定で、まだ「売上済み」になっていないもの（先月から昨日まで）。同じ日の同じ現場は1つにまとめる
+  function billList(){
+    var from = addM(mOf(today), -1) + "-01", G = {}, L = [];
+    Object.keys(D).forEach(function(mk){ items(mk).forEach(function(x){
+      if(x.d < from || x.d >= today || x.s !== "決定" || QUIET.test(x.t) || x.col === "2" || !(x.sid || /[□◎〇回]/.test(x.t))) return;
+      var key = x.d + "|" + x.t, g = G[key]; if(!g){ g = G[key] = {d:x.d, t:x.t, mk:mk, ids:[], who:[], k:x.k, col:x.col}; L.push(g); }
+      g.ids.push(x.id); var c = anyCrew(mk, x.k); (c ? ppl(c) : [x.k]).forEach(function(n){ if(g.who.indexOf(n) < 0) g.who.push(n); });
+    }); });
+    return L.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  }
+  function showBill(){
+    var L = billList();
+    open('<h3>売上の付け忘れ</h3><p class="sub" style="margin:0 0 8px">先月から昨日までの現場で、まだ「売上済み」になっていない予定です（' + L.length + '件）</p>' +
+      (L.length ? L.map(function(g, i){ return '<div class="ei"><b>' + md(g.d) + '（' + WD[dayInfo(g.d).w] + '）　' + esc(g.t) + '</b><span class="sub">' + esc(g.who.join("・")) + (g.col === "1" ? '　連絡済み' : '') + '</span>' +
+        '<div class="cols"><button type="button" data-bi="' + i + '" data-v="2">売上済みにする</button><button type="button" data-bo="' + i + '">予定を見る</button></div></div>'; }).join("") : '<p class="sub">付け忘れはありません</p>') +
+      '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="bNo">閉じる</button></p>');
+    $("bNo").onclick = close;
+    $("panel").querySelectorAll("[data-bi]").forEach(function(b){ b.onclick = function(){ var g = L[+b.dataset.bi], d = data(g.mk); if(!d.col) d.col = {}; g.ids.forEach(function(id){ d.col[id] = "2"; }); changed(g.mk); showBill(); }; });
+    $("panel").querySelectorAll("[data-bo]").forEach(function(b){ b.onclick = function(){ var g = L[+b.dataset.bo]; showCell(g.d, g.k); }; });
+  }
   function open(h){ $("panel").innerHTML = h; $("sheet").hidden = false; document.body.style.overflow = "hidden"; }
   function close(){ $("sheet").hidden = true; document.body.style.overflow = ""; }
   $("sheet").addEventListener("click", function(e){ if(e.target === $("sheet")) close(); });

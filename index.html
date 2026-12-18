@@ -94,6 +94,16 @@ html,body{height:100%}
 .myday .sub{margin-top:2px;font-size:.92rem;color:var(--muted)}
 .myday .it.c1 .tx::after{content:"連絡済み";display:inline-block;margin-left:6px;vertical-align:2px;font-size:.72rem;padding:1px 7px;border-radius:999px;background:#C9F1FF;color:#0B4A5C}
 .myday .it.c2 .tx::after{content:"売上済み";display:inline-block;margin-left:6px;vertical-align:2px;font-size:.72rem;padding:1px 7px;border-radius:999px;background:#E6D9FF;color:#3B1C7A}
+.myday .chg{display:block;width:100%;margin:2px 0 8px;padding:10px 12px;border:0;border-radius:10px;background:#FEE4E2;color:#B42318;font-family:inherit;font-size:.95rem;font-weight:700;text-align:left;cursor:pointer}
+.myday .chg u{float:right;text-decoration:none;background:#B42318;color:#fff;border-radius:999px;padding:1px 10px;font-size:.85rem}
+.myday .it.nw .tx::before{content:"変更";display:inline-block;margin-right:6px;vertical-align:2px;font-size:.72rem;padding:1px 7px;border-radius:999px;background:#B42318;color:#fff}
+.myday .wx{display:flex;align-items:center;gap:10px;margin:2px 0 6px;padding:8px 12px;border-radius:10px;background:var(--bg)}
+.myday .wx[hidden]{display:none}
+.myday .wx .wi{font-size:1.6rem;line-height:1}
+.myday .wx .wt{display:flex;flex-direction:column;min-width:0}
+.myday .wx b{font-size:.95rem}
+.myday .wx small{font-size:.8rem;color:var(--muted)}
+.myday .wx em{font-style:normal;color:#B42318;font-weight:700}
 .myday .off .t{color:#B42318}
 .myday .kj .t{color:#C0392B}
 .myday .gob{display:flex;gap:8px;margin-top:6px}
@@ -144,7 +154,7 @@ html,body{height:100%}
     <a class="tool" href="./eigyo.html"><span class="ico" data-i="./eigyo.html"></span><b>営業記録</b></a>
   </div>
   </div>
-  <div class="ver" hidden>v306</div>
+  <div class="ver" hidden>v307</div>
 </div>
 <div class="reg" id="reg" hidden><div class="reg-in" role="dialog" aria-modal="true" aria-labelledby="regT">
   <h2 id="regT">はじめの設定</h2>
@@ -298,6 +308,28 @@ html,body{height:100%}
   }
   function ppl(p){ return String(p || "").replace(/（.*?）/g, "").split(/[・,、\s]+/).filter(Boolean); }
   function names(){ var L = SALES.concat(KOJI), c = (month && month.crews) || {}; Object.keys(c).forEach(function(k){ var a = parse(c[k]); if(a) ppl(a[3]).forEach(function(n){ if(L.indexOf(n) < 0) L.push(n); }); }); return L; }
+  var setL = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }, FRESH = {};
+  // ---- 現場の天気（市町村ごとの場所の表 muni-geo.json ＋ open-meteo の予報。登録いらず） ----
+  var GEO = null, WXC = {};
+  function sitesP(){ return SITES ? Promise.resolve(SITES) : fetch("./sites.json").then(function(r){ return r.json(); }).then(function(a){ SITES = {}; a.forEach(function(q){ SITES[q.id] = q; }); return SITES; }).catch(function(){ SITES = {}; return SITES; }); }
+  function geoP(){ return GEO ? Promise.resolve(GEO) : fetch("./muni-geo.json").then(function(r){ return r.json(); }).then(function(g){ GEO = g; return g; }).catch(function(){ GEO = {}; return GEO; }); }
+  function muniOf(a){ a = String(a || "").replace(/^[〒\d\-\s　]*/, "").replace(/^北海道/, "").trim(); var m = /^(.+?郡)?(.+?(?:市|町|村))/.exec(a); return m ? m[2] : ""; }
+  function wxName(c){ return c === 0 ? ["☀️","晴れ"] : c <= 2 ? ["🌤","晴れ時々くもり"] : c === 3 ? ["☁️","くもり"] : c <= 48 ? ["🌫","霧"] : c <= 57 ? ["🌦","霧雨"] : c <= 67 ? ["🌧","雨"] : c <= 77 ? ["❄️","雪"] : c <= 82 ? ["🌦","にわか雨"] : c <= 86 ? ["🌨","にわか雪"] : ["⛈","雷"]; }
+  function wxFill(sid, day, tag){
+    var el = document.getElementById("wx"); if(!el || !sid) return;
+    Promise.all([sitesP(), geoP()]).then(function(r){
+      var q = r[0][sid], mu = q ? muniOf(q.addr) : "", g = r[1][mu] || (/^西区|^〒/.test(mu) ? r[1]["札幌市"] : null); if(!g) return;
+      var key = g.join(",");
+      WXC[key] = WXC[key] || fetch("https://api.open-meteo.com/v1/forecast?latitude=" + g[0] + "&longitude=" + g[1] + "&daily=weathercode,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=3").then(function(r){ return r.json(); }).catch(function(){ delete WXC[key]; return null; });
+      WXC[key].then(function(w){
+        el = document.getElementById("wx"); if(!el || el.dataset.tag !== tag || !w || !w.daily) return;
+        var i = (w.daily.time || []).indexOf(day); if(i < 0) return;
+        var n = wxName(w.daily.weathercode[i]), lo = Math.round(w.daily.temperature_2m_min[i]), hi = Math.round(w.daily.temperature_2m_max[i]), sn = w.daily.snowfall_sum[i] || 0, pp = w.daily.precipitation_probability_max ? w.daily.precipitation_probability_max[i] : null;
+        el.innerHTML = '<span class="wi">' + n[0] + '</span><span class="wt"><b>' + esc(mu) + '　' + n[1] + '　' + lo + '〜' + hi + '℃</b><small>' + (sn >= 0.5 ? '雪 ' + Math.round(sn) + 'cm　' : '') + (pp != null ? '降水 ' + pp + '%' : '') + (lo <= 0 ? '　<em>路面凍結に注意</em>' : '') + '</small></span>';
+        el.hidden = false;
+      });
+    });
+  }
   function draw(){
     var ME = get("sch-me"), today = TD[sel], month = MON[today.slice(0, 7)] || null, dd = new Date(today + "T00:00:00"), w = dd.getDay();
     document.getElementById("tDate").innerHTML = (dd.getMonth()+1) + "月" + dd.getDate() + "日" + '<span class="wd" style="color:' + (w === 0 ? "#D92D20" : w === 6 ? "#2F6FD6" : "var(--muted)") + '">（' + "日月火水木金土".charAt(w) + "）</span>";
@@ -328,7 +360,12 @@ html,body{height:100%}
       var who = /^[sk]:(.+)$/.exec(a[1]), L = who ? [who[1]] : ppl((parse((d.crews || {})[a[1]] || "") || [])[3]);
       (a[5] && car && a[5] === car ? near : far).push.apply(a[5] && car && a[5] === car ? near : far, L); });
     addM(near); addM(far);
-    its.forEach(function(x){ rows.push({c:(x.s === "決定" ? "" : "an") + (x.col ? " c" + x.col : ""), t:x.t, tm:x.tm, sub:x.sub, go:goBtns(x)}); });
+    // 予定が変わったら目立たせる（前に見たときの中身と比べる。新しい中身を読んでから）
+    var sig = its.map(function(x){ return x.t + (x.tm ? "@" + x.tm : ""); }), ck = "md-seen-" + ME + "-" + today, prev = null, nw = [], gone = 0;
+    try{ prev = JSON.parse(get(ck)); }catch(e){}
+    if(FRESH[today.slice(0, 7)]){ if(!prev) setL(ck, JSON.stringify(sig)); else { nw = sig.filter(function(x){ return prev.indexOf(x) < 0; }); gone = prev.filter(function(x){ return sig.indexOf(x) < 0; }).length; } }
+    var chg = nw.length + gone > 0;
+    its.forEach(function(x, i){ rows.push({c:(x.s === "決定" ? "" : "an") + (x.col ? " c" + x.col : "") + (nw.indexOf(sig[i]) >= 0 ? " nw" : ""), t:x.t, tm:x.tm, sub:x.sub, go:goBtns(x)}); });
     (KJ || kojiCache()).forEach(function(j){ if(j.crew.indexOf(ME) >= 0 && j.days[today]) addM(j.crew); if(j.crew.indexOf(ME) >= 0 && j.days[today]) rows.push({c:"kj", t:j.name + "・" + j.days[today].join("・")}); });
     // 全員の予定（忘年会など）：（ ）の中が場所ならナビを出す
     if(work && !rows.some(function(r){ return r.t === work; })){ var wp = (/[（(]([^（()）]+)[)）]\s*$/.exec(work) || [])[1];
@@ -339,20 +376,23 @@ html,body{height:100%}
     var cn = "①②③④⑤⑥⑦⑧⑨⑩".indexOf(crewTxt) + 1, carNo = parseInt(car, 10);
     if(sel) car = ""; // 運行日誌は今日だけ
     var carBtn = car ? '<a class="carb" href="./vehicle.html?v=' + encodeURIComponent(car) + '">運行日誌' + (car && cn !== carNo ? '（' + esc(car) + '）' : '') + '</a>' : '';
-    box.innerHTML = head() +
+    var wsid = (its.filter(function(x){ return x.sid; })[0] || {}).sid || "", wtag = ME + today;
+    box.innerHTML = head() + (chg ? '<button type="button" class="chg" id="mdChg">予定が変わりました' + (gone > nw.length ? '（取り消し ' + (gone - nw.length) + '件）' : '') + '　<u>見た</u></button>' : '') +
+      (wsid ? '<div class="wx" id="wx" hidden data-tag="' + esc(wtag) + '"></div>' : '') +
       (rows.length ? '<div class="its">' + rows.map(function(r){ var cb = carBtn && (r.go || r === rows[rows.length-1]) ? carBtn : ''; if(cb) carBtn = ''; return '<div class="it ' + r.c + '"><div class="t">' + (r.tm ? '<span class="tm">' + esc(r.tm) + '</span>' : '') + '<span class="tx">' + tTitle(r.t) + '</span></div>' + (r.sub ? '<div class="sub">' + esc(r.sub) + '</div>' : '') + cb + (r.go || '') + '</div>'; }).join("") + '</div>'
         : '<p class="none">' + (month ? (sel ? "明日" : "今日") + "の予定はありません" : "この月の予定はまだ入っていません") + '</p>') +
       '';
     box.classList.toggle("many", rows.length > 1);
     [].forEach.call(box.querySelectorAll("[data-day]"), function(b){ b.onclick = function(){ sel = +b.dataset.day; draw(); }; });
-    fixNav();
+    var cb = document.getElementById("mdChg"); if(cb) cb.onclick = function(){ setL(ck, JSON.stringify(sig)); draw(); };
+    fixNav(); wxFill(wsid.split(";")[0], today, wtag);
   }
   draw();
   // 新しい中身を読む（予定表の月と、自分が工事課なら工事管理の工程）
   if(!get("anken-token") || !window.ANM_SHARE) return;
   ANM_SHARE.who("予定表-ひも付け").then(function(d){ var o = deep(d || {}); if(o.map){ LINK = o.map; draw(); } });
   TD.map(function(x){ return x.slice(0, 7); }).filter(function(k, i, a){ return a.indexOf(k) === i; }).forEach(function(k){
-    ANM_SHARE.who("予定表-" + k).then(function(d){ if(d && Object.keys(d).length){ MON[k] = deep(d); month = MON[mk] || null; draw(); } });
+    ANM_SHARE.who("予定表-" + k).then(function(d){ FRESH[k] = 1; if(d && Object.keys(d).length){ MON[k] = deep(d); month = MON[mk] || null; } draw(); });
   });
   if(KOJI.indexOf(get("sch-me")) >= 0) (async function(){ try{ var M = [];
     for(var pg = 1; pg <= 10; pg++){
