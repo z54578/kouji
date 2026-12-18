@@ -154,7 +154,7 @@ html,body{height:100%}
     <a class="tool" href="./eigyo.html"><span class="ico" data-i="./eigyo.html"></span><b>営業記録</b></a>
   </div>
   </div>
-  <div class="ver" hidden>v307</div>
+  <div class="ver" hidden>v308</div>
 </div>
 <div class="reg" id="reg" hidden><div class="reg-in" role="dialog" aria-modal="true" aria-labelledby="regT">
   <h2 id="regT">はじめの設定</h2>
@@ -315,10 +315,19 @@ html,body{height:100%}
   function geoP(){ return GEO ? Promise.resolve(GEO) : fetch("./muni-geo.json").then(function(r){ return r.json(); }).then(function(g){ GEO = g; return g; }).catch(function(){ GEO = {}; return GEO; }); }
   function muniOf(a){ a = String(a || "").replace(/^[〒\d\-\s　]*/, "").replace(/^北海道/, "").trim(); var m = /^(.+?郡)?(.+?(?:市|町|村))/.exec(a); return m ? m[2] : ""; }
   function wxName(c){ return c === 0 ? ["☀️","晴れ"] : c <= 2 ? ["🌤","晴れ時々くもり"] : c === 3 ? ["☁️","くもり"] : c <= 48 ? ["🌫","霧"] : c <= 57 ? ["🌦","霧雨"] : c <= 67 ? ["🌧","雨"] : c <= 77 ? ["❄️","雪"] : c <= 82 ? ["🌦","にわか雨"] : c <= 86 ? ["🌨","にわか雪"] : ["⛈","雷"]; }
-  function wxFill(sid, day, tag){
-    var el = document.getElementById("wx"); if(!el || !sid) return;
+  // 文の中の市町村の名前から場所を出す（例：「川田商会（白老）」→白老町、「すすきの」→札幌市）
+  var WXA = {"SUSUKINO":"札幌市", "すすきの":"札幌市", "ススキノ":"札幌市", "薄野":"札幌市"};
+  function muniInText(t, G){
+    var best = ""; Object.keys(WXA).forEach(function(k){ if(String(t).indexOf(k) >= 0) best = WXA[k]; }); if(best) return best;
+    Object.keys(G).forEach(function(k){ var b = k.replace(/(市|町|村)$/, ""); if(b.length >= 2 && String(t).indexOf(b) >= 0 && b.length > best.replace(/(市|町|村)$/, "").length) best = k; });
+    return best;
+  }
+  function wxFill(sid, day, tag, text, dflt){
+    var el = document.getElementById("wx"); if(!el || !(sid || text)) return;
     Promise.all([sitesP(), geoP()]).then(function(r){
-      var q = r[0][sid], mu = q ? muniOf(q.addr) : "", g = r[1][mu] || (/^西区|^〒/.test(mu) ? r[1]["札幌市"] : null); if(!g) return;
+      var q = sid ? r[0][sid] : null, mu = q ? muniOf(q.addr) : "";
+      if(!r[1][mu]) mu = (/^西区|^〒/.test(mu) ? "札幌市" : "") || muniInText(text || "", r[1]) || dflt || "";
+      var g = r[1][mu]; if(!g) return;
       var key = g.join(",");
       WXC[key] = WXC[key] || fetch("https://api.open-meteo.com/v1/forecast?latitude=" + g[0] + "&longitude=" + g[1] + "&daily=weathercode,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=3").then(function(r){ return r.json(); }).catch(function(){ delete WXC[key]; return null; });
       WXC[key].then(function(w){
@@ -376,16 +385,17 @@ html,body{height:100%}
     var cn = "①②③④⑤⑥⑦⑧⑨⑩".indexOf(crewTxt) + 1, carNo = parseInt(car, 10);
     if(sel) car = ""; // 運行日誌は今日だけ
     var carBtn = car ? '<a class="carb" href="./vehicle.html?v=' + encodeURIComponent(car) + '">運行日誌' + (car && cn !== carNo ? '（' + esc(car) + '）' : '') + '</a>' : '';
-    var wsid = (its.filter(function(x){ return x.sid; })[0] || {}).sid || "", wtag = ME + today;
+    // 天気の場所：台帳とつながった現場 → 予定の文の中の市町村 → 全員の予定（忘年会など）は札幌
+    var wsid = (its.filter(function(x){ return x.sid; })[0] || {}).sid || "", wtag = ME + today, wtext = its.map(function(x){ return x.t; }).join(" ") + " " + (work || ""), wdef = work && !its.length ? "札幌市" : "";
     box.innerHTML = head() + (chg ? '<button type="button" class="chg" id="mdChg">予定が変わりました' + (gone > nw.length ? '（取り消し ' + (gone - nw.length) + '件）' : '') + '　<u>見た</u></button>' : '') +
-      (wsid ? '<div class="wx" id="wx" hidden data-tag="' + esc(wtag) + '"></div>' : '') +
+      (rows.length ? '<div class="wx" id="wx" hidden data-tag="' + esc(wtag) + '"></div>' : '') +
       (rows.length ? '<div class="its">' + rows.map(function(r){ var cb = carBtn && (r.go || r === rows[rows.length-1]) ? carBtn : ''; if(cb) carBtn = ''; return '<div class="it ' + r.c + '"><div class="t">' + (r.tm ? '<span class="tm">' + esc(r.tm) + '</span>' : '') + '<span class="tx">' + tTitle(r.t) + '</span></div>' + (r.sub ? '<div class="sub">' + esc(r.sub) + '</div>' : '') + cb + (r.go || '') + '</div>'; }).join("") + '</div>'
         : '<p class="none">' + (month ? (sel ? "明日" : "今日") + "の予定はありません" : "この月の予定はまだ入っていません") + '</p>') +
       '';
     box.classList.toggle("many", rows.length > 1);
     [].forEach.call(box.querySelectorAll("[data-day]"), function(b){ b.onclick = function(){ sel = +b.dataset.day; draw(); }; });
     var cb = document.getElementById("mdChg"); if(cb) cb.onclick = function(){ setL(ck, JSON.stringify(sig)); draw(); };
-    fixNav(); wxFill(wsid.split(";")[0], today, wtag);
+    fixNav(); wxFill(wsid.split(";")[0], today, wtag, wtext, wdef);
   }
   draw();
   // 新しい中身を読む（予定表の月と、自分が工事課なら工事管理の工程）
