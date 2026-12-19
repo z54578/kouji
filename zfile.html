@@ -45,6 +45,10 @@ h1{font-size:1.5rem;line-height:1.25;margin:4px 0 12px}
 .search{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:1.05rem;padding:0 14px}
 .cats{display:flex;gap:6px;overflow-x:auto;margin:10px 0 14px;padding-bottom:2px}
 .chip{flex:none;min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;font-family:inherit;font-size:.92rem;font-weight:700;padding:0 14px;cursor:pointer}
+.near{margin:0 0 14px}.nearbtn{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--sel);color:var(--sel-ink);font-family:inherit;font-size:1.05rem;font-weight:700;cursor:pointer}
+#nearList .nhead{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;font-weight:700}#nearList .nhead button{border:0;background:none;color:var(--muted);font-family:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer}#nearList .list{margin-bottom:6px}#nearList .km{display:inline-block;margin-left:6px;padding:0 8px;border-radius:10px;background:var(--sel);color:var(--sel-ink);font-size:.8rem;font-weight:700}#nearList .nmsg{margin:10px 2px;color:var(--muted)}
+.near2{margin-top:12px}.near2 span{display:block;font-size:.9rem;font-weight:700;color:var(--muted);margin-bottom:6px}.near2b{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.n2{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:700;font-size:.95rem;text-align:center;padding:0 4px;white-space:nowrap;letter-spacing:-.02em}.n2.hc{font-size:.8rem}
+.tod{display:flex;align-items:center;gap:8px;margin:4px 0 12px}.tod span{font-size:.9rem;font-weight:700;color:var(--muted);margin-right:2px}
 .chip[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
 .list{display:grid;gap:8px}
 details{background:var(--surface);border:1px solid var(--line);border-radius:10px}
@@ -206,6 +210,13 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
 .app-order #invbtn,.app-order #inspbtn,.app-order #shaken,.app-order #nInsp{display:none!important}
 .app-veh #invbtn,.app-veh #cartbtn,.app-veh #nCart,.app-veh .grps,.app-veh .recent{display:none!important}
 .app-rent .toolbar,.app-rent #shaken,.app-rent #cartbtn,.app-rent .bnav,.app-rent .grps,.app-rent .recent,
+.app-gas .toolbar,.app-gas #shaken,.app-gas #cartbtn,.app-gas .bnav,.app-gas .grps,.app-gas .recent,.app-gas .foot,.app-gas .cats,.app-hc .toolbar,.app-hc #shaken,.app-hc #cartbtn,.app-hc .bnav,.app-hc .grps,.app-hc .recent,.app-hc .foot,.app-hc .cats,.app-gas #q,.app-hc #q{display:none!important}
+.tod[hidden],.near[hidden]{display:none!important}
+.app-gas .act2,.app-hc .act2{display:block}.app-gas .act2 .pbtn,.app-hc .act2 .pbtn{display:flex;width:100%;box-sizing:border-box;justify-content:center;white-space:nowrap}
+.app-gas #list{display:none!important}
+.gs{display:block;padding:14px;border:1px solid var(--line);border-left:5px solid var(--gc,#B87A22);border-radius:10px;background:var(--surface);margin-bottom:10px}.gs b{display:block;font-size:1.1rem}.gs .gsub{display:block;color:var(--muted);font-size:.92rem;margin:2px 0 10px}.gs .act2{display:flex;gap:8px}.gs .pbtn{flex:1;justify-content:center}.osm{font-size:.75rem;color:var(--muted);margin:6px 2px}
+.nmemo{margin:8px 2px 0;font-size:.9rem;color:var(--muted)}
+.app-meal .toolbar,.app-meal #shaken,.app-meal #cartbtn,.app-meal .bnav,.app-meal .grps,.app-meal .recent,.app-meal .foot{display:none!important}
 .app-inn .toolbar,.app-inn #shaken,.app-inn #cartbtn,.app-inn .bnav,.app-inn .grps,.app-inn .recent{display:none!important}
 </style>
 <script src="./genba.js"></script>
@@ -221,6 +232,8 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   <div class="recent" id="recent" hidden></div>
   <div class="grps" id="grps" role="group" aria-label="大きな分類"></div>
   <div class="cats" id="cats" role="group" aria-label="種類で絞り込む"></div>
+  <div class="tod" id="tod" hidden role="group" aria-label="昼・夜で絞り込む"><span>時間</span><button type="button" class="chip" data-tod="" aria-pressed="true">全部</button><button type="button" class="chip" data-tod="昼" aria-pressed="false">昼</button><button type="button" class="chip" data-tod="夜" aria-pressed="false">夜</button></div>
+  <div class="near" id="near" hidden><button type="button" class="nearbtn" id="nearBtn">📍 現在地に近い店</button><div id="nearList"></div></div>
   <div class="list" id="list"></div>
   <button class="cartbtn" id="cartbtn" type="button" hidden>カート 0</button>
   <nav class="bnav" aria-label="よく使う操作">
@@ -283,6 +296,9 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     truck: sv('<rect x="4" y="10" width="26" height="14" rx="1" stroke-width="2.5"/><path d="M30 14 H38 L44 20 V24 H30 Z" stroke-width="2.5"/><circle cx="12" cy="27" r="3" fill="currentColor" stroke="none"/><circle cx="37" cy="27" r="3" fill="currentColor" stroke="none"/>'),
     truckS: sv('<rect x="4" y="10" width="26" height="14" rx="1" fill="#B9C0C4" stroke="#555B5E" stroke-width="1.5"/><path d="M30 14 H38 L44 20 V24 H30 Z" fill="#B9C0C4" stroke="#555B5E" stroke-width="1.5"/><circle cx="12" cy="27" r="3" fill="#333" stroke="none"/><circle cx="37" cy="27" r="3" fill="#333" stroke="none"/>'),
     truckW: sv('<rect x="4" y="10" width="26" height="14" rx="1" fill="#FFFFFF" stroke="#555B5E" stroke-width="1.5"/><path d="M30 14 H38 L44 20 V24 H30 Z" fill="#FFFFFF" stroke="#555B5E" stroke-width="1.5"/><circle cx="12" cy="27" r="3" fill="#333" stroke="none"/><circle cx="37" cy="27" r="3" fill="#333" stroke="none"/>'),
+    gas: sv('<path d="M10 28 V6 H26 V28 Z" stroke-width="2.5"/><path d="M14 10 H22 V15 H14 Z" stroke-width="2"/><path d="M26 12 L32 15 V24 C32 26 35 26 35 24 V12 L31 8" stroke-width="2.2" stroke-linecap="round"/><path d="M7 28 H29" stroke-width="2.5"/>'),
+    hc: sv('<path d="M6 14 L24 5 L42 14" stroke-width="2.5"/><path d="M10 13 V28 H38 V13" stroke-width="2.5"/><path d="M19 28 V20 H29 V28" stroke-width="2"/>'),
+    meal: sv('<path d="M6 15 H42 C42 24 34 29 24 29 C14 29 6 24 6 15 Z" stroke-width="2.5"/><path d="M17 11 C17 8 19 7 19 4 M24 11 C24 8 26 7 26 4 M31 11 C31 8 33 7 33 4" stroke-width="2" stroke-linecap="round"/>'),
     inn: sv('<path d="M6 28 V14 L24 4 L42 14 V28 Z" stroke-width="2.5"/><path d="M18 28 V19 H30 V28" stroke-width="2.5"/><path d="M12 16 H16 M32 16 H36" stroke-width="2"/>'),
     pipe: sv('<rect x="2" y="10" width="44" height="12" rx="2" stroke-width="2.5"/><path d="M8 10 V22 M40 10 V22" stroke-width="2"/>'),
     canWB: sv('<rect x="4" y="8" width="18" height="22" rx="2" fill="#FFFFFF" stroke="#8A9499" stroke-width="2"/><rect x="8" y="4" width="10" height="5" rx="1" fill="#8A9499" stroke="none"/><rect x="26" y="8" width="18" height="22" rx="2" fill="#2F6FD6" stroke="#1E4E9E" stroke-width="2"/><rect x="30" y="4" width="10" height="5" rx="1" fill="#1E4E9E" stroke="none"/>'),
@@ -745,6 +761,36 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
      spec:[["品番","273015"],["寸法","770×480×405mm"],["質量","65kg"],["オイルタンク","4L"],["切削油の銘柄",null],["チェーザの型番（サイズごと）",null]],
      insp:["切削油の量・汚れ","タンク・フィルターの切粉","チャックの爪の摩耗","チェーザの欠け","電源コードの傷","非常停止・スイッチ"],
      parts:null, from:null, order:null},
+    {c:"ホームセンター", ic:IC.hc, open:true, n:"ホームセンター（全部）", s:"近くのホームセンターをまとめて探す", custom:"<div class=\"act2\"><a class=\"pbtn\" href=\"https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%BC%E3%83%A0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC\" target=\"_blank\" rel=\"noopener\">📍 近くのホームセンターを探す</a></div><p class=\"nmemo\">ホーマック・コメリ・ジョイフルエーケー・カインズなどがまとめて出ます。</p>"},
+    {c:"ホームセンター", ic:IC.hc, open:true, n:"DCM（ホーマック）", s:"道内で一番多い", custom:"<div class=\"act2\"><a class=\"pbtn\" href=\"https://www.google.com/maps/search/?api=1&query=DCM%20%E3%83%9B%E3%83%BC%E3%83%9E%E3%83%83%E3%82%AF\" target=\"_blank\" rel=\"noopener\">📍 近くのDCMを探す</a></div>"},
+    {c:"ホームセンター", ic:IC.hc, open:true, n:"コメリ", s:"町や村にも多い", custom:"<div class=\"act2\"><a class=\"pbtn\" href=\"https://www.google.com/maps/search/?api=1&query=%E3%82%B3%E3%83%A1%E3%83%AA\" target=\"_blank\" rel=\"noopener\">📍 近くのコメリを探す</a></div>"},
+    {c:"ホームセンター", ic:IC.hc, open:true, n:"ジョイフルエーケー", s:"札幌・苫小牧などの大型店", custom:"<div class=\"act2\"><a class=\"pbtn\" href=\"https://www.google.com/maps/search/?api=1&query=%E3%82%B8%E3%83%A7%E3%82%A4%E3%83%95%E3%83%AB%E3%82%A8%E3%83%BC%E3%82%B1%E3%83%BC\" target=\"_blank\" rel=\"noopener\">📍 近くのジョイフルエーケーを探す</a></div>"},
+    {c:"ホームセンター", ic:IC.hc, open:true, n:"カインズ", s:"大型店", custom:"<div class=\"act2\"><a class=\"pbtn\" href=\"https://www.google.com/maps/search/?api=1&query=%E3%82%AB%E3%82%A4%E3%83%B3%E3%82%BA\" target=\"_blank\" rel=\"noopener\">📍 近くのカインズを探す</a></div>"},
+    {c:["食堂","札幌・道央"], ic:IC.meal, n:"牛太郎", s:"札幌市北区・昼・夜・デカ盛り・1,000円以内", shop:{ll:[43.085163,141.346268], t:"昼夜", pt:"デカ盛り・1,000円以内", hours:"11:00〜21:00（火・水・木休み）", tel:"011-737-0141", addr:"北海道札幌市北区北20条西3-1-22", near:"札幌市北区", note:"駐車場あり"}},
+    {c:["食堂","札幌・道央"], ic:IC.meal, n:"定食屋 六宝亭", s:"札幌市北区・昼・夜・デカ盛り", shop:{ll:[43.087688,141.343735], t:"昼夜", pt:"デカ盛り", hours:"昼11:30〜14:30・夜17:00〜22:00（日曜休み）", tel:"011-738-8807", addr:"北海道札幌市北区北22条西4丁目1-17", near:"札幌市北区", note:"駐車場あり"}},
+    {c:["食堂","札幌・道央"], ic:IC.meal, n:"未来亭", s:"岩見沢・昼・夜・デカ盛り（カツカレー1,000円）", shop:{ll:[43.197876,141.777725], t:"昼夜", pt:"デカ盛り（カツカレー1,000円）", hours:"11:00〜20:00", tel:"", addr:"北海道岩見沢市鳩が丘1丁目6-14", near:"岩見沢", note:"駐車場あり。満車でも路上で待たない（近所から苦情）。現金のみ"}},
+    {c:["食堂","札幌・道央"], ic:IC.meal, n:"喫茶マリン", s:"滝川・昼だけ・デカ盛り", shop:{ll:[43.572723,141.891693], t:"昼", pt:"デカ盛り", hours:"10:00〜16:00（日曜休み）", tel:"", addr:"北海道滝川市泉町1丁目13-37", near:"滝川", note:"駐車場あり"}},
+    {c:["食堂","札幌・道央"], ic:IC.meal, n:"食事処 藤", s:"深川・昼・夜・デカ盛り天丼 770円（数年前の値段）", shop:{ll:[43.714634,142.028549], t:"昼夜", pt:"デカ盛り天丼 770円（数年前の値段）", hours:"11:00〜20:30（不定休）", tel:"0164-22-6699", addr:"北海道深川市西町4-17", near:"深川", note:"駐車場あり"}},
+    {c:["食堂","千歳・苫小牧"], ic:IC.meal, n:"定食 あじ亭", s:"千歳・昼・夜・定食が全部550円・ご飯おかわり無料", shop:{ll:[42.83358,141.667709], t:"昼夜", pt:"定食が全部550円・ご飯おかわり無料", hours:"昼・夜", tel:"0123-22-3093", addr:"北海道千歳市東郊2-14-11", near:"千歳", note:"駐車場は行く前に確認"}},
+    {c:["食堂","千歳・苫小牧"], ic:IC.meal, n:"炭火焼肉 金剛園 末広亭", s:"千歳・昼だけ・スタミナ定食 999円", shop:{ll:[42.829952,141.655334], t:"昼", pt:"スタミナ定食 999円", hours:"昼（ランチ）", tel:"", addr:"北海道千歳市末広3-1-2", near:"千歳", note:"駐車場が広い。昼は行列"}},
+    {c:["食堂","千歳・苫小牧"], ic:IC.meal, n:"とかち食堂", s:"苫小牧・昼・夜・デカ盛り・1,000円以内", shop:{ll:[42.628273,141.530716], t:"昼夜", pt:"デカ盛り・1,000円以内", hours:"昼12:00〜15:00・夜18:00〜21:00（日曜の夜休み）", tel:"0144-72-8090", addr:"北海道苫小牧市柏木町6丁目1-23", near:"苫小牧", note:"駐車場あり"}},
+    {c:["食堂","千歳・苫小牧"], ic:IC.meal, n:"花まさ", s:"苫小牧・昼だけ・超大盛りの町中華・1,000円前後", shop:{ll:[42.65266,141.630051], t:"昼", pt:"超大盛りの町中華・1,000円前後", hours:"11:30〜14:30（月・火休み）", tel:"0144-57-8703", addr:"北海道苫小牧市柳町4丁目16-14", near:"苫小牧", note:"駐車場あり"}},
+    {c:["食堂","室蘭・登別"], ic:IC.meal, n:"つるつる屋", s:"登別市若草町（室蘭寄り）・昼・夜・カレーラーメン 900円・大盛りあり", shop:{ll:[42.37162,141.058411], t:"昼夜", pt:"カレーラーメン 900円・大盛りあり", hours:"11:00〜15:00・16:30〜21:00（火曜休み。月曜も休みの情報あり）", tel:"0143-87-2889", addr:"北海道登別市若草町2丁目22-6", near:"登別市若草町", note:"駐車場13台（店の裏にも）。現金のみ"}},
+    {c:["食堂","旭川・道北"], ic:IC.meal, n:"食堂くもりのち", s:"旭川市神楽・昼だけ・デカ盛り（大盛り+100円）", shop:{ll:[43.757156,142.349701], t:"昼", pt:"デカ盛り（大盛り+100円）", hours:"火〜金 10:30〜17:30", tel:"", addr:"北海道旭川市神楽5条8丁目1-3", near:"旭川市神楽", note:"駐車場あり。ご飯がなくなると終わり。混む"}},
+    {c:["食堂","旭川・道北"], ic:IC.meal, n:"金次郎食堂", s:"旭川市春光・昼だけ・とんかつ定食が激安・ソフトドリンク無料", shop:{ll:[43.811852,142.367645], t:"昼", pt:"とんかつ定食が激安・ソフトドリンク無料", hours:"11:00〜15:00（火曜休み）", tel:"0166-59-0733", addr:"北海道旭川市春光7条9丁目5-25", near:"旭川市春光", note:"駐車場あり"}},
+    {c:["食堂","旭川・道北"], ic:IC.meal, n:"やきとり大衆酒場 玉ちゃん", s:"名寄・夜だけ・焼き鳥1本80円ほどの大衆酒場", shop:{ll:[44.351063,142.458878], t:"夜", pt:"焼き鳥（もつ・精肉）1本80円ほど", hours:"16:30〜21:00（水曜休み。ほかに不定休あり）", tel:"01654-2-0102", addr:"〒096-0013 北海道名寄市西3条南5丁目 プラザビル1階", near:"名寄市", note:"店の駐車場はない（近くに停める）。PayPay使える。前の名前は「やきとり 玉ちゃん」"}},
+    {c:["食堂","函館"], ic:IC.meal, n:"みなと食堂", s:"函館市港町・昼だけ・大盛り・1,000円以内", shop:{ll:[41.81081,140.714249], t:"昼", pt:"大盛り・1,000円以内", hours:"11:00〜14:30（月曜休み）", tel:"0138-42-0526", addr:"北海道函館市港町3丁目14-10", near:"函館市港町", note:"駐車場あり"}},
+    {c:["食堂","函館"], ic:IC.meal, n:"定食おそうざい うれしや", s:"函館市宮前町・昼・夜・650円定食（数年前の値段）", shop:{ll:[41.789829,140.736176], t:"昼夜", pt:"650円定食（数年前の値段）", hours:"12:00〜15:00・17:00〜20:00（日・祝休み）", tel:"0138-42-2644", addr:"北海道函館市宮前町19-4", near:"函館市宮前町", note:"駐車場あり"}},
+    {c:["食堂","帯広"], ic:IC.meal, n:"お食事処 北の勝", s:"帯広市西17条・昼だけ・日替わりワンコイン", shop:{ll:[42.914772,143.169495], t:"昼", pt:"日替わりワンコイン", hours:"昼", tel:"", addr:"北海道帯広市西17条南3丁目11-8", near:"帯広市西17条", note:"店の前に駐車場"}},
+    {c:["食堂","釧路"], ic:IC.meal, n:"定食ガッツ", s:"釧路市愛国東・夜だけ・デカ盛り・1,000円前後", shop:{ll:[43.012596,144.387848], t:"夜", pt:"デカ盛り・1,000円前後", hours:"17:00〜23:00（土日休み）", tel:"0154-37-3324", addr:"北海道釧路市愛国東4-24-10", near:"釧路市愛国東", note:"駐車場5台（店の裏）"}},
+    {c:["食堂","釧路"], ic:IC.meal, n:"ひなた食堂", s:"釧路市光陽町・昼だけ・ご飯大盛り無料・平均800円", shop:{ll:[43.003258,144.390488], t:"昼", pt:"ご飯大盛り無料・平均800円", hours:"11:30〜18:00（火曜休み）", tel:"", addr:"", near:"釧路市光陽町", note:"駐車場3台（店の裏）"}},
+    {c:["食堂","網走"], ic:IC.meal, n:"食堂 manma", s:"網走市北2条西・昼だけ・ランチ 600円〜", shop:{ll:[44.023533,144.262222], t:"昼", pt:"ランチ 600円〜", hours:"火〜日 11:00〜15:00（月曜休み）", tel:"0152-61-4828", addr:"北海道網走市北2条西3丁目3 オホーツク文化交流センター内", near:"網走市北2条西", note:"駐車場200台"}},
+    {c:["食堂","チェーン"], ic:IC.meal, n:"ごはんどき", s:"マルハン（パチンコ店）の中の食堂・1,000円以下", shop:{chain:true, pt:"マルハン（パチンコ店）の中の食堂・1,000円以下", where:"岩見沢・旭川西・千歳・室蘭・岩内・静内・中標津など", note:"マルハンの広い駐車場が使える。現金のみ"}},
+    {c:["食堂","チェーン"], ic:IC.meal, n:"やよい軒", s:"ご飯おかわり自由・朝定食430円〜・990円の定食あり", shop:{chain:true, pt:"ご飯おかわり自由・朝定食430円〜・990円の定食あり", where:"札幌・恵庭・苫小牧など", note:"アプリで100円引きクーポンあり"}},
+    {c:["食堂","チェーン"], ic:IC.meal, n:"ラーメン山岡家", s:"24時間営業の店が多い", shop:{chain:true, pt:"24時間営業の店が多い", where:"全道の国道沿い", note:"駐車場が広い。夜遅く・朝早くに"}},
+    {c:["食堂","チェーン"], ic:IC.meal, n:"松屋・すき家・吉野家", s:"牛丼など500円前後から", shop:{chain:true, pt:"牛丼など500円前後から", where:"全道", note:"郊外の店は駐車場あり"}},
+    {c:["食堂","チェーン"], ic:IC.meal, n:"ハセガワストア", s:"やきとり弁当", shop:{chain:true, pt:"やきとり弁当", where:"函館", note:"駐車場がある店：鍛治・中道・昭和・湯の川など"}},
+    {c:["食堂","チェーン"], ic:IC.meal, n:"味の大王", s:"カレーラーメン発祥の店", shop:{chain:true, pt:"カレーラーメン発祥の店", where:"苫小牧・室蘭・登別", note:"苫小牧の総本店は国道36号沿いで駐車場が広い"}},
     {c:["宿","函館"], ic:IC.inn, n:"ホテルきらら", s:"函館（函館市桔梗）・3食付き・ユニットバス付の部屋を選ぶ", inn:{area:"函館", meals:"3食付き（日替わり。3食の値段は電話で確認）・2食付きなら1名 7,700円〜（和室バス付）・予約は「ユニットバス付」の部屋で（バスなしの部屋もある）・駐車場無料（2026年12月調べ。料金は日や部屋で変わる）", tel:"0138-47-7771", addr:"〒041-0801 北海道函館市桔梗1丁目26-1", near:"函館市桔梗"}},
     {c:["宿","函館"], ic:IC.inn, n:"ききょう旅館", s:"函館方面（北斗市七重浜）・2食付き", inn:{area:"函館方面", meals:"2食付き", tel:"", addr:"〒049-0111 北海道北斗市七重浜4丁目28-20", near:"北斗市 七重浜"}},
     {c:["宿","静内・浦河"], ic:IC.inn, n:"三石旅館", s:"静内・浦河方面（新ひだか町三石）・3食付き", inn:{area:"静内・浦河方面", meals:"3食付き", tel:"", addr:"〒059-3107 北海道日高郡新ひだか町三石旭町18", near:"新ひだか町 三石"}},
@@ -1339,6 +1385,21 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     var subject = "【レンタル依頼】"+name+" "+jd(st)+"〜 "+g("site");
     return "mailto:"+(RENT_TO.mail||"")+"?"+(TEAM_CC.length ? "cc="+TEAM_CC.join(",")+"&" : "")+"subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
   }
+  function shopHtml(m){
+    var I = m.shop;
+    if(I.chain) return '<div class="sec place"><h3>安さ・量</h3><p>'+esc(I.pt)+'</p></div>'+
+      '<div class="sec"><h3>ある場所</h3><p>'+esc(I.where)+'</p></div>'+
+      '<div class="sec"><h3>メモ</h3><p>'+esc(I.note)+'</p></div>'+
+      '<div class="act2"><a class="pbtn" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m.n.split("・")[0])+'" target="_blank" rel="noopener">近くの店を探す</a></div>';
+    var q = I.addr || (m.n+" "+(I.near||""));
+    return '<div class="sec place"><h3>安さ・量</h3><p>'+esc(I.pt)+'</p></div>'+
+      '<div class="sec"><h3>営業時間</h3><p>'+esc(I.hours)+'</p></div>'+
+      '<div class="sec"><h3>駐車場・メモ</h3><p>'+esc(I.note)+'</p></div>'+
+      '<div class="sec"><h3>電話</h3><p>'+(I.tel ? esc(I.tel) : TODO)+'</p></div>'+
+      '<div class="sec"><h3>住所</h3><p>'+(I.addr ? esc(I.addr) : "地図で「"+esc(m.n)+"」を探します")+'</p></div>'+
+      '<div class="act2">'+(I.tel ? '<a class="pbtn" href="tel:'+I.tel.replace(/[^0-9+]/g,"")+'">電話する</a>' : '<span class="pbtn dis">電話番号が未登録</span>')+
+      '<a class="pbtn ghostb" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)+'" target="_blank" rel="noopener">ナビ</a></div>';
+  }
   function innHtml(m){
     var I = m.inn, q = I.addr || (m.n+" "+(I.near||""));
     return '<div class="sec place"><h3>地域・食事</h3><p>'+esc(I.area)+'　'+esc(I.meals)+'</p></div>'+
@@ -1413,18 +1474,19 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   ];
   // アプリの切り出し：?app=rent（レンタル依頼）・inn（宿検索）・veh（車両管理）。何もなければハンドブック（切り出した分は出さない）
   var APP = (location.search.match(/[?&]app=([a-z]+)/) || [])[1] || "";
-  var APPS = {rent:{t:"レンタル依頼", g:"prep", cats:["レンタル"], lead:"機械を選んで、借りる日・現場を入れると片桐機械へのレンタル依頼メールができます。"}, inn:{t:"宿検索", g:"prep", cats:["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"], lead:"地域を選ぶと宿が出ます。電話・地図をすぐ開けます。朝食・料金は予約のときに確かめてください。緑色の宿は2食付き・3食付きです。"}, order:{t:"材料注文", g:"mat", groups:["材料","地下タンク","保安用品"], lead:"材料を選んでカートに入れ、注文・見積のメールを作ります。"}, veh:{t:"車両管理（工事課）", g:"veh", cats:["車両"], lead:"工事課の車両の説明・記録と月次点検。", back:"./vehicle.html", backT:"← 車両管理に戻る"}};
-  var OUT = ["レンタル","宿","車両"].concat(["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"]);
+  var APPS = {rent:{t:"レンタル依頼", g:"prep", cats:["レンタル"], lead:"機械を選んで、借りる日・現場を入れると片桐機械へのレンタル依頼メールができます。"}, gas:{t:"ガソリンスタンド", kind:"スタンド", g:"prep", cats:["スタンド"], lead:"ボタンを押すと、今いる場所から近いENEOSとアポロステーション（出光・シェル）を3つ出します。"}, hc:{t:"ホームセンター", kind:"ホームセンター", g:"prep", cats:["ホームセンター"], lead:"ボタンを押すと、地図アプリで今いる場所の近くの店が出ます。"}, meal:{t:"定食屋", kind:"食堂", g:"prep", cats:["札幌・道央", "千歳・苫小牧", "室蘭・登別", "旭川・道北", "函館", "帯広", "釧路", "網走", "チェーン"], lead:"安くて量が多い店だけ。ほとんど駐車場のある店です（ない店はメモに書いています）。緑色はデカ盛り・ワンコイン級。営業時間は変わるので、行く前に電話で確かめてください。"}, inn:{t:"宿検索", kind:"宿", g:"prep", cats:["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"], lead:"地域を選ぶと宿が出ます。電話・地図をすぐ開けます。朝食・料金は予約のときに確かめてください。緑色の宿は2食付き・3食付きです。"}, order:{t:"材料注文", g:"mat", groups:["材料","地下タンク","保安用品"], lead:"材料を選んでカートに入れ、注文・見積のメールを作ります。"}, veh:{t:"車両管理（工事課）", g:"veh", cats:["車両"], lead:"工事課の車両の説明・記録と月次点検。", back:"./vehicle.html", backT:"← 車両管理に戻る"}};
+  var OUT = ["レンタル","宿","車両","食堂","スタンド","ホームセンター"].concat(["札幌・道央", "千歳・苫小牧", "室蘭・登別", "旭川・道北", "函館", "帯広", "釧路", "網走", "チェーン"]).concat(["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"]);
   (function(){
     var A = APPS[APP];
     if(A && A.groups){ A.cats = []; GROUPS.forEach(function(g){ if(A.groups.indexOf(g.k) >= 0) A.cats = A.cats.concat(g.cats); }); }
-    var keep = function(m){ var cs = Array.isArray(m.c) ? m.c : [m.c]; return A ? cs.some(function(c){ return A.cats.indexOf(c) >= 0; }) : !cs.every(function(c){ return OUT.indexOf(c) >= 0; }); };
+    var keep = function(m){ var cs = Array.isArray(m.c) ? m.c : [m.c]; return A ? (!A.kind || cs[0] === A.kind) && cs.some(function(c){ return A.cats.indexOf(c) >= 0; }) : !cs.every(function(c){ return OUT.indexOf(c) >= 0; }); };
     M = M.filter(keep);
     if(A && A.groups){ GROUPS = GROUPS.filter(function(g){ return A.groups.indexOf(g.k) >= 0; }); CATS = A.cats.slice(); if(A.cats.indexOf(cur) < 0) cur = A.cats[0]; }
     else if(A){ GROUPS = [{k:A.t, g:A.g, d:"", cats:A.cats}]; CATS = A.cats.slice(); cur = A.cats[0]; }
     else { GROUPS = GROUPS.filter(function(g){ return g.cats.some(function(c){ return OUT.indexOf(c) < 0; }); }).map(function(g){ return {k:g.k, g:g.g, d:g.d, cats:g.cats.filter(function(c){ return OUT.indexOf(c) < 0; })}; }); CATS = CATS.filter(function(c){ return OUT.indexOf(c) < 0; }); if(OUT.indexOf(cur) >= 0) cur = GROUPS[0].cats[0]; }
     document.documentElement.classList.add(A ? "app-"+APP : "hb");
     var h1 = document.querySelector("h1"), ld = document.querySelector(".lead2");
+    if(APP === "meal"){ var qm = document.getElementById("q"); if(qm){ qm.placeholder = "店の名前・町の名前で探す"; qm.setAttribute("aria-label","定食屋を探す"); } }
     if(APP === "inn"){ var qi = document.getElementById("q"); if(qi){ qi.placeholder = "宿の名前・町の名前で探す"; qi.setAttribute("aria-label","宿を探す"); } }
     if(A){ var qz = document.getElementById("quizbtn"); if(qz) qz.remove(); }
     if(A){ h1.textContent = A.t; document.title = A.t; if(ld) ld.textContent = A.lead; var bk = document.querySelector("a.back"); if(bk && A.back){ bk.href = A.back; bk.textContent = A.backT; } }
@@ -1443,9 +1505,75 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     box.querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){ cur = b.dataset.c; drawCats(); drawList(); }); });
   }
   var FAV = []; try{ FAV = JSON.parse(localStorage.getItem("hb-fav-v1")) || []; }catch(e){}
+  // 定食屋：昼・夜で絞り込む（チェーンはいつも出す）
+  var tod = "";
+  (function(){ var tb = document.getElementById("tod"); if(!tb || APP !== "meal") return; tb.hidden = false;
+    tb.querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){ tod = b.dataset.tod; tb.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); drawList(); }); }); })();
+  // ガソリンスタンド：近くのENEOS・アポロ（出光・シェル）を3つ。店の場所はOpenStreetMapから（押したときだけ）
+  (function(){ var nb = document.getElementById("near"); if(!nb || APP !== "gas") return; nb.hidden = false;
+    var btn = document.getElementById("nearBtn"), out = document.getElementById("nearList");
+    btn.textContent = "📍 近くのスタンドを探す";
+    function km(a, b){ var r = Math.PI/180, d1 = (b[0]-a[0])*r, d2 = (b[1]-a[1])*r, x = Math.sin(d1/2)*Math.sin(d1/2) + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(d2/2)*Math.sin(d2/2); return 6371*2*Math.atan2(Math.sqrt(x), Math.sqrt(1-x)); }
+    function brandOf(t){ var x = [t.brand, t.name, t.operator, t["brand:en"], t["name:en"]].join(" ");
+      if(/ENEOS|エネオス|JOMO|ジョモ|ゼネラル|エッソ|モービル/i.test(x)) return "ENEOS";
+      if(/apollo|アポロ|出光|idemitsu|シェル|shell/i.test(x)) return "アポロ";
+      return ""; }
+    function q(me, r){ return '[out:json][timeout:20];nwr["amenity"="fuel"](around:'+r+','+me[0]+','+me[1]+');out center tags;'; }
+    function find(me, r){
+      return fetch("https://overpass-api.de/api/interpreter", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:"data="+encodeURIComponent(q(me, r))})
+        .then(function(res){ if(!res.ok) throw new Error(res.status); return res.json(); })
+        .then(function(j){ return (j.elements||[]).map(function(e){ var t = e.tags||{}, b = brandOf(t), ll = e.lat ? [e.lat, e.lon] : (e.center ? [e.center.lat, e.center.lon] : null); return b && ll ? {b:b, t:t, ll:ll, d:km(me, ll)} : null; }).filter(Boolean).sort(function(a, b){ return a.d - b.d; }); });
+    }
+    function draw(me, list){
+      var c = list.slice(0, 3);
+      if(!c.length){ out.innerHTML = '<p class="nmsg">近くにENEOS・アポロが見つかりませんでした。</p>'; return; }
+      out.innerHTML = '<div class="nhead"><span>近い順</span><button type="button" id="nearClose">閉じる</button></div>'+
+        c.map(function(x){ var t = x.t, d = x.d < 10 ? x.d.toFixed(1) : Math.round(x.d);
+          var nm = (t.name && !/^(エネオス|ENEOS|apollostation|アポロステーション|出光|シェル|昭和シェル)$/i.test(t.name)) ? t.name : (x.b === "ENEOS" ? "ENEOS" : "アポロステーション");
+          var sub = (t.operator ? t.operator+"・" : "") + (x.b === "アポロ" && /出光|idemitsu|シェル|shell/i.test([t.brand,t.name].join(" ")) ? "旧表示："+(t.brand||t.name)+"・" : "") + (t["opening_hours"] === "24/7" ? "24時間・" : "");
+          return '<div class="gs"><b>⛽ '+esc(nm)+'<span class="km">約'+d+'km</span></b><span class="gsub">'+esc((x.b === "ENEOS" ? "ENEOS" : "アポロ")+"・"+sub.replace(/・$/, ""))+'</span>'+
+            '<div class="act2"><a class="pbtn" href="https://www.google.com/maps/dir/?api=1&destination='+x.ll[0]+','+x.ll[1]+'" target="_blank" rel="noopener">ナビ</a></div></div>'; }).join("")+
+        '<p class="osm">店の場所：© OpenStreetMap の協力者。閉店や名前の変更が反映されていないことがあります。</p>';
+      document.getElementById("nearClose").onclick = function(){ out.innerHTML = ""; };
+    }
+    btn.addEventListener("click", function(){
+      if(!navigator.geolocation){ out.innerHTML = '<p class="nmsg">この端末では現在地が使えません。</p>'; return; }
+      out.innerHTML = '<p class="nmsg">現在地を調べています…</p>';
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var me = [pos.coords.latitude, pos.coords.longitude];
+        out.innerHTML = '<p class="nmsg">近くのスタンドを探しています…</p>';
+        find(me, 15000).then(function(l){ return l.length >= 3 ? l : find(me, 60000); }).then(function(l){ draw(me, l); })
+          .catch(function(){ out.innerHTML = '<p class="nmsg">スタンドの情報が取れませんでした。電波のよい所で、もう一度押してください。</p>'; });
+      }, function(){ out.innerHTML = '<p class="nmsg">現在地が分かりませんでした。位置情報をオンにして、もう一度押してください。</p>'; }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
+    });
+    // 手配のメニューから来たときは、すぐ探す
+    if(/[?&]go=1/.test(location.search)) btn.click();
+  })();
+  // 定食屋：現在地に近い店を3軒（押したときだけ位置情報を使う）
+  (function(){ var nb = document.getElementById("near"); if(!nb || APP !== "meal") return; nb.hidden = false;
+    var btn = document.getElementById("nearBtn"), out = document.getElementById("nearList");
+    function km(a, b){ var r = Math.PI/180, d1 = (b[0]-a[0])*r, d2 = (b[1]-a[1])*r, x = Math.sin(d1/2)*Math.sin(d1/2) + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(d2/2)*Math.sin(d2/2); return 6371*2*Math.atan2(Math.sqrt(x), Math.sqrt(1-x)); }
+    function show(pos){
+      var me = [pos.coords.latitude, pos.coords.longitude];
+      var c = M.filter(function(m){ return m.shop && m.shop.ll && !(tod && m.shop.t && m.shop.t.indexOf(tod) < 0); })
+        .map(function(m){ return {m:m, d:km(me, m.shop.ll)}; }).sort(function(a, b){ return a.d - b.d; }).slice(0, 3);
+      if(!c.length){ out.innerHTML = '<p class="nmsg">近くに登録された店がありません。</p>'; return; }
+      out.innerHTML = '<div class="nhead"><span>近い順'+(tod ? '（'+tod+'に開いている店）' : '')+'</span><button type="button" id="nearClose">閉じる</button></div><div class="list">'+
+        c.map(function(x){ var d = x.d < 10 ? x.d.toFixed(1) : Math.round(x.d); return itemHtml(x.m).replace('</b>', '</b><span class="km">約'+d+'km</span>'); }).join("")+'</div>'+
+        (c[0].d > 30 ? '<p class="nmsg">一番近い店でも'+Math.round(c[0].d)+'kmあります。「チェーン」の「近くの店を探す」も使ってください。</p>' : '');
+      foldSecs(out);
+      document.getElementById("nearClose").onclick = function(){ out.innerHTML = ""; };
+    }
+    btn.addEventListener("click", function(){
+      if(!navigator.geolocation){ out.innerHTML = '<p class="nmsg">この端末では現在地が使えません。</p>'; return; }
+      out.innerHTML = '<p class="nmsg">現在地を調べています…</p>';
+      navigator.geolocation.getCurrentPosition(show, function(){ out.innerHTML = '<p class="nmsg">現在地が分かりませんでした。位置情報をオンにして、もう一度押してください。</p>'; }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
+    });
+  })();
   function drawList(){
     var key = q.trim().toLowerCase();
     var items = M.filter(function(m){
+      if(tod && m.shop && m.shop.t && m.shop.t.indexOf(tod) < 0) return false;
       if(!key){ var cs = Array.isArray(m.c) ? m.c : [m.c]; return cs.indexOf(cur) >= 0; }
       return (m.n + m.s + (m.use||'') + (m.custom||'')).toLowerCase().indexOf(key) >= 0;
     });
@@ -1508,6 +1636,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
         return '<details><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+(vval(m.n,"車番") ? '・'+esc(vval(m.n,"車番")) : '')+(function(){ var n = daysTo(m.n); return n !== null && n <= 60 ? '・<span style="color:var(--warn);font-weight:700">'+(n<0 ? '車検切れ' : '車検あと'+n+'日')+'</span>' : ''; })()+(m.eq ? '・積んでいる機械と工具' : '')+'</span></div></summary><div class="body">'+
           '<h3 class="ig" style="margin-top:0">車両の記録</h3>'+vehHtml(v)+eq+'</div></details>';
       }
+      if(m.shop) return '<details'+(/デカ盛り|ワンコイン|550円|大盛り/.test(m.shop.pt) ? ' class="meal2"' : '')+'><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+'</span></div></summary><div class="body">'+shopHtml(m)+'</div></details>';
       if(m.inn) return '<details'+(/[23]食付き/.test(m.inn.meals) ? ' class="meal2"' : '')+'><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+'</span></div></summary><div class="body">'+innHtml(m)+'</div></details>';
       if(m.rent) return '<details><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+'</span></div></summary><div class="body">'+rentHtml(m)+'</div></details>';
       if(m.custom) return '<details'+(m.open && cur === m.c && !q.trim() ? ' open' : '')+'><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+'</span></div></summary><div class="body">'+m.custom+'</div></details>';

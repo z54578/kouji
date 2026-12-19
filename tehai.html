@@ -15,6 +15,14 @@ h1{margin:8px 0 12px;font-size:1.6rem}
 .list a{display:block;padding:18px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .list b{display:block;font-size:1.2rem;margin-bottom:4px}
 .list span{font-size:.9rem;color:var(--muted)}
+.gs{padding:12px 14px;border:1px solid var(--line);border-left:5px solid #B87A22;border-radius:12px;background:var(--surface);margin-bottom:8px}
+.gs b{display:block;font-size:1.05rem}.gs .gsub{display:block;font-size:.88rem;color:var(--muted);margin:2px 0 8px}
+.gs .nav{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#1C2326;color:#fff;text-decoration:none;font-weight:700}
+@media (prefers-color-scheme: dark){.gs .nav{background:#E8ECEE;color:#161A1C}}
+.list .km,.km{display:inline-block;margin-left:6px;padding:0 8px;border-radius:10px;background:#1C2326;color:#fff;font-size:.8rem;font-weight:700}
+@media (prefers-color-scheme: dark){.list .km,.km{background:#E8ECEE;color:#161A1C}}
+.nmsg{margin:4px 2px 8px;color:var(--muted)}.osm{font-size:.75rem;color:var(--muted);margin:2px 2px 4px}
+.nhead{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;font-weight:700}.nhead button{border:0;background:none;color:var(--muted);font-family:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -24,8 +32,56 @@ h1{margin:8px 0 12px;font-size:1.6rem}
     <a href="./zfile.html?app=order"><b>材料注文</b><span>材料をカートに入れて、注文・見積のメールを作る</span></a>
     <a href="./zfile.html?app=rent"><b>レンタル依頼</b><span>コンプレッサー・ユニックなどを片桐機械に依頼するメールを作る</span></a>
     <a href="./zfile.html?app=inn"><b>宿検索</b><span>地域ごとの宿の一覧。電話・地図</span></a>
+    <a href="./zfile.html?app=gas&amp;go=1" id="gasCard"><b>📍 近くのスタンドを探す</b><span>ENEOS・アポロを近い順に3つ。ナビ付き</span></a>
+    <div id="gasOut" hidden></div>
+    <a href="./zfile.html?app=hc"><b>ホームセンター</b><span>近くのホーマック・コメリなどを地図で探す</span></a>
+    <a href="./zfile.html?app=meal"><b>定食屋</b><span>安くて量が多い店（デカ盛り・ワンコイン）。全道・チェーン店も</span></a>
   </div>
 </div>
+<script>
+// 手配メニュー：押したらその場で近くのENEOS・アポロを3つ出す（店の場所はOpenStreetMapから）
+(function(){
+  var card = document.getElementById("gasCard"), out = document.getElementById("gasOut");
+  if(!card || !out) return;
+  var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  function km(a, b){ var r = Math.PI/180, d1 = (b[0]-a[0])*r, d2 = (b[1]-a[1])*r, x = Math.sin(d1/2)*Math.sin(d1/2) + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(d2/2)*Math.sin(d2/2); return 6371*2*Math.atan2(Math.sqrt(x), Math.sqrt(1-x)); }
+  function brandOf(t){ var x = [t.brand, t.name, t.operator, t["brand:en"], t["name:en"]].join(" ");
+    if(/ENEOS|エネオス|JOMO|ジョモ|ゼネラル|エッソ|モービル/i.test(x)) return "ENEOS";
+    if(/apollo|アポロ|出光|idemitsu|シェル|shell/i.test(x)) return "アポロ";
+    return ""; }
+  function find(me, r){
+    var q = '[out:json][timeout:20];nwr["amenity"="fuel"](around:'+r+','+me[0]+','+me[1]+');out center tags;';
+    return fetch("https://overpass-api.de/api/interpreter", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:"data="+encodeURIComponent(q)})
+      .then(function(res){ if(!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function(j){ return (j.elements||[]).map(function(e){ var t = e.tags||{}, b = brandOf(t), ll = e.lat ? [e.lat, e.lon] : (e.center ? [e.center.lat, e.center.lon] : null); return b && ll ? {b:b, t:t, ll:ll, d:km(me, ll)} : null; }).filter(Boolean).sort(function(a, b){ return a.d - b.d; }); });
+  }
+  function msg(s){ out.hidden = false; out.innerHTML = '<p class="nmsg">'+s+'</p>'; }
+  function draw(list){
+    var c = list.slice(0, 3);
+    if(!c.length){ msg("近くにENEOS・アポロが見つかりませんでした。"); return; }
+    out.hidden = false;
+    out.innerHTML = '<div class="nhead"><span>近い順</span><button type="button" id="gasClose">閉じる</button></div>'+
+      c.map(function(x){ var t = x.t, d = x.d < 10 ? x.d.toFixed(1) : Math.round(x.d);
+        var nm = (t.name && !/^(エネオス|ENEOS|apollostation|アポロステーション|出光|シェル|昭和シェル)$/i.test(t.name)) ? t.name : (x.b === "ENEOS" ? "ENEOS" : "アポロステーション");
+        var sub = [x.b, t.operator, (x.b === "アポロ" && /出光|idemitsu|シェル|shell/i.test([t.brand,t.name].join(" ")) ? "旧表示："+(t.brand||t.name) : ""), (t.opening_hours === "24/7" ? "24時間" : "")].filter(Boolean).join("・");
+        return '<div class="gs"><b>⛽ '+esc(nm)+'<span class="km">約'+d+'km</span></b><span class="gsub">'+esc(sub)+'</span>'+
+          '<a class="nav" href="https://www.google.com/maps/dir/?api=1&destination='+x.ll[0]+','+x.ll[1]+'" target="_blank" rel="noopener">ナビ</a></div>'; }).join("")+
+      '<p class="osm">店の場所：© OpenStreetMap の協力者。閉店や名前の変更が反映されていないことがあります。</p>';
+    document.getElementById("gasClose").onclick = function(){ out.hidden = true; out.innerHTML = ""; };
+  }
+  card.addEventListener("click", function(ev){
+    if(!navigator.geolocation || !window.fetch) return; // 使えない端末は今までどおりページへ
+    ev.preventDefault();
+    msg("現在地を調べています…");
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var me = [pos.coords.latitude, pos.coords.longitude];
+      msg("近くのスタンドを探しています…");
+      find(me, 15000).then(function(l){ return l.length >= 3 ? l : find(me, 60000); }).then(draw)
+        .catch(function(){ msg("スタンドの情報が取れませんでした。電波のよい所で、もう一度押してください。"); });
+    }, function(){ msg("現在地が分かりませんでした。位置情報をオンにして、もう一度押してください。"); }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
+  });
+})();
+</script>
 <script src="./back.js"></script>
 </body>
 </html>
