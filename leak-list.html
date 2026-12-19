@@ -59,10 +59,11 @@ input.bad,textarea.bad{border-color:var(--err);background:var(--err-soft)}
 .chk input{width:24px;height:24px;min-height:0}
 input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
-.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.sum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
-.sum b{display:block;font-size:1.6rem;line-height:1.2}
-.sum span{font-size:.8rem;color:var(--muted)}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px minmax(0,1.2fr) 38px;gap:6px;margin-top:8px}
+.sum .arw{font-size:1.6rem;font-weight:700;padding:0}.sum .arw:disabled{opacity:.3;cursor:default}
+.sum div,.sum button{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;font-family:inherit;color:var(--ink);cursor:pointer}
+.sum b{display:block;font-size:1.4rem;line-height:1.2}
+.sum span{font-size:.75rem;color:var(--muted);display:block;line-height:1.3}.sum small{display:block;font-size:.7rem}
 .sum .o{border-color:var(--err)} .sum .o b{color:var(--err)}
 .sum .n{border-color:var(--info)} .sum .n b{color:var(--info)}
 .mh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 6px;font-weight:700}
@@ -131,6 +132,19 @@ table.ht th.o{color:#B42318}
 .cutsw a{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--ink,#1C2326);background:var(--surface,#fff);text-decoration:none;font-weight:700;font-size:.92rem;border-left:1px solid var(--line,#B4BCC0)}
 .cutsw a:first-child{border-left:0}
 .cutsw a[aria-current="page"]{background:var(--ink,#1C2326);color:var(--surface,#fff)}
+.drum-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.drum-box{background:var(--surface,#fff);color:var(--ink,#161A1C);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+.drum-t{font-weight:700;text-align:center;margin-bottom:8px}
+.drum-w{position:relative;height:220px}
+.drum-l{height:220px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.drum-l::-webkit-scrollbar{display:none}
+.drum-pad{height:88px}
+.drum-it{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:1.05rem;color:var(--muted,#6B7378);cursor:pointer}
+.drum-it.on{color:var(--ink,#161A1C);font-weight:700;font-size:1.2rem}
+.drum-bar{position:absolute;left:0;right:0;top:88px;height:44px;border-top:2px solid #1F4E8C;border-bottom:2px solid #1F4E8C;pointer-events:none;border-radius:4px}
+.drum-b{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:12px}
+.drum-b button{min-height:48px;border-radius:10px;border:1px solid var(--line,#D5DADD);background:var(--surface,#fff);color:var(--ink,#161A1C);font-family:inherit;font-weight:700;font-size:1rem}
+.drum-b .drum-ok{background:#1F4E8C;border-color:#1F4E8C;color:#fff}
+.hint{font-size:.8rem;color:var(--muted);margin:6px 2px 0}
 </style>
 <script src="./genba.js"></script>
 </head>
@@ -142,6 +156,7 @@ table.ht th.o{color:#B42318}
   <h1>漏洩検査 台帳</h1>
   <p class="lead">現場をタップすると記録用紙が開きます。</p>
   <div class="sum" id="sum"></div>
+  <p class="hint">‹ › で月を送れます。月のボタンを長押しすると、好きな月を選べます。</p>
   <div class="kinds" id="kinds" role="group" aria-label="種類"><button type="button" data-k="tank" aria-pressed="true">地下タンク</button><button type="button" data-k="meter" aria-pressed="false">計量器検定</button><button type="button" data-k="lorry" aria-pressed="false">ローリー</button></div>
   <div class="views" id="views" role="group" aria-label="見かた"><button type="button" data-v="month" aria-pressed="true">月で見る</button><button type="button" data-v="area" aria-pressed="false">地域で見る</button><button type="button" data-v="table" aria-pressed="false">表で見る</button></div>
   <div class="chips" id="areas" style="margin-top:10px"></div>
@@ -190,10 +205,36 @@ table.ht th.o{color:#B42318}
     if(mo < 1 || mo > 12) return null;
     return dd ? new Date(y, mo-1, dd) : new Date(y, mo, 0);
   }
+  // 月のボタンを長押しすると、ドラムロールで好きな月を選べる
+  function drumPick(cur, label, done){
+    var MAX = 72, H = 44;
+    var ov = document.createElement("div"); ov.className = "drum-ov";
+    var items = ""; for(var i = 1; i <= MAX; i++) items += '<div class="drum-it" data-i="'+i+'">'+label(i)+'</div>';
+    ov.innerHTML = '<div class="drum-box" role="dialog" aria-label="月を選ぶ"><div class="drum-t">月を選ぶ</div><div class="drum-w"><div class="drum-bar"></div><div class="drum-l"><div class="drum-pad"></div>'+items+'<div class="drum-pad"></div></div></div><div class="drum-b"><button type="button" class="drum-c">やめる</button><button type="button" class="drum-ok">この月にする</button></div></div>';
+    document.body.appendChild(ov);
+    var L = ov.querySelector(".drum-l"), sel = cur;
+    function mark(){ sel = Math.min(MAX, Math.max(1, Math.round(L.scrollTop / H) + 1)); L.querySelectorAll(".drum-it").forEach(function(e){ e.classList.toggle("on", +e.dataset.i === sel); }); }
+    L.scrollTop = (cur - 1) * H; mark();
+    L.addEventListener("scroll", mark);
+    L.addEventListener("click", function(e){ var t = e.target.closest(".drum-it"); if(t) L.scrollTo({top:(+t.dataset.i - 1) * H, behavior:"smooth"}); });
+    function close(){ ov.remove(); }
+    ov.querySelector(".drum-c").onclick = close;
+    ov.addEventListener("click", function(e){ if(e.target === ov) close(); });
+    ov.querySelector(".drum-ok").onclick = function(){ mark(); close(); done(sel); };
+  }
+  // 長押しを見分ける（長押しのあとの「押した」は無視する）
+  function longPress(el, fn){
+    var t = 0, fired = false;
+    el.addEventListener("pointerdown", function(){ fired = false; clearTimeout(t); t = setTimeout(function(){ fired = true; fn(); }, 450); });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ el.addEventListener(ev, function(){ clearTimeout(t); }); });
+    el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    el.addEventListener("click", function(e){ if(fired){ e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
+  }
   function earliest(arr){ var ds = arr.filter(Boolean); if(!ds.length) return null; return new Date(Math.min.apply(null, ds)); }
-  var view = "month", hsel = "すべて", tsel = "すべて", cell = null;
+  var view = "month", hsel = "すべて", tsel = "すべて", cell = null, off = 1; // off：「次の月」ボタンで見ている月
   try{ var sv = JSON.parse(localStorage.getItem("leak-list-view")) || {}; if(sv.view) view = sv.view; }catch(e){}
-  function mkey(s){ var c = cls(s.due); if(!s.due) return "不明"; if(c === "o") return "切れ"; var k = ym(s.due) - (ty*12+tm); return k > 11 ? "先" : "m"+k; }
+  // fine：月で見る一覧では、1年より先も月ごとに分ける（表で見るは1年先までと「1年先」）
+  function mkey(s, fine){ var c = cls(s.due); if(!s.due) return "不明"; if(c === "o") return "切れ"; var k = ym(s.due) - (ty*12+tm); return (k > 11 && !fine) ? "先" : "m"+k; }
   function mlabel(k){ if(k === "不明") return kind === "tank" ? "期限不明（前回の日付なし）" : "期限不明（期限が書かれていない）"; if(k === "切れ") return "期限切れ"; if(k === "先") return "1年より先"; var n = +k.slice(1), d = new Date(ty, tm+n, 1); return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+(n===0 ? "（今月）" : n===1 ? "（来月）" : ""); }
   var MKEYS = ["切れ"].concat([0,1,2,3,4,5,6,7,8,9,10,11].map(function(n){ return "m"+n; })).concat(["先","不明"]);
   function card(s){
@@ -220,17 +261,29 @@ table.ht th.o{color:#B42318}
     var base = pool.filter(function(s){ return !key || (s.site+s.fac+s.addr).indexOf(key) >= 0; });
     var all0 = all; all = pool;
     var over = all.filter(function(s){ return s.due && cls(s.due) === "o"; }).length, cur = all.filter(function(s){ return cls(s.due) === "n"; }).length;
-    var nx = all.filter(function(s){ return s.due && ym(s.due) === ty*12+tm+1; }).length;
-    document.getElementById("sum").innerHTML = '<div class="o"><b>'+over+'</b><span>期限切れ</span></div><div class="n"><b>'+cur+'</b><span>今月が期限</span></div><div><b>'+nx+'</b><span>来月が期限</span></div>';
+    // 来月・再来月・3か月後も数を出す。押すと、その月の一覧を開く
+    var ahead = all.filter(function(s){ return s.due && ym(s.due) === ty*12+tm+off; }).length;
+    var mn = function(n){ var d = new Date(ty, tm+n, 1); return (d.getMonth()+1)+"月"+(d.getFullYear() !== ty ? " "+d.getFullYear() : ""); };
+    var rel = off === 1 ? "来月" : off === 2 ? "再来月" : off+"か月後";
+    document.getElementById("sum").innerHTML = '<button type="button" class="o" data-m="切れ"><b>'+over+'</b><span>期限切れ</span></button><button type="button" class="n" data-m="m0"><b>'+cur+'</b><span>今月<small>'+mn(0)+'</small></span></button>'+
+      '<button type="button" class="arw" id="mprev" aria-label="前の月"'+(off <= 1 ? ' disabled' : '')+'>‹</button>'+
+      '<button type="button" data-m="m'+off+'"><b>'+ahead+'</b><span>'+rel+'<small>'+mn(off)+'</small></span></button>'+
+      '<button type="button" class="arw" id="mnext" aria-label="次の月">›</button>';
+    document.getElementById("mprev").onclick = function(){ if(off > 1){ off--; draw(); } };
+    document.getElementById("mnext").onclick = function(){ off++; draw(); };
+    var mb = document.querySelector('#sum [data-m="m'+off+'"]');
+    if(mb) longPress(mb, function(){ drumPick(off, function(i){ var d = new Date(ty, tm+i, 1); return d.getFullYear()+"年"+(d.getMonth()+1)+"月（"+(i === 1 ? "来月" : i === 2 ? "再来月" : i+"か月後")+"）"; }, function(n){ off = n; draw(); var d = document.querySelector('details[data-mk="m'+n+'"]'); if(d){ d.open = true; d.scrollIntoView({behavior:"smooth", block:"start"}); } }); });
     all = all0;
     document.querySelectorAll("[data-v]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.v === view); });
     var areas = document.getElementById("areas"), tbl = document.getElementById("tbl"), out = document.getElementById("list"), h = "";
     areas.innerHTML = ""; tbl.innerHTML = "";
     if(view === "month"){
-      MKEYS.forEach(function(k){
-        var xs = base.filter(function(s){ return mkey(s) === k; }); if(!xs.length) return;
+      var mx2 = 11; base.forEach(function(s){ var k = mkey(s, true); if(/^m\d+$/.test(k)) mx2 = Math.max(mx2, +k.slice(1)); });
+      var FK = ["切れ"]; for(var i = 0; i <= mx2; i++) FK.push("m"+i); FK.push("不明");
+      FK.forEach(function(k){
+        var xs = base.filter(function(s){ return mkey(s, true) === k; }); if(!xs.length) return;
         var open = key || k === "m0" || k === "切れ";
-        h += '<details class="mg '+(k==="切れ" ? "o" : k==="m0" ? "n" : "")+'"'+(open && k !== "切れ" ? " open" : "")+'><summary>'+mlabel(k)+'<span>'+xs.length+'件</span></summary>'+byHou(xs)+'</details>';
+        h += '<details class="mg '+(k==="切れ" ? "o" : k==="m0" ? "n" : "")+'" data-mk="'+k+'"'+(open && k !== "切れ" ? " open" : "")+'><summary>'+mlabel(k)+'<span>'+xs.length+'件</span></summary>'+byHou(xs)+'</details>';
       });
     } else if(view === "area"){
       var cnt = {}; base.forEach(function(s){ cnt[s.hou] = (cnt[s.hou]||0)+1; });
@@ -254,6 +307,11 @@ table.ht th.o{color:#B42318}
       if(cell){ var xs2 = base.filter(function(s){ return s.hou === cell[0] && mkey(s) === cell[1]; }); h = '<div class="hh">'+cell[0]+'・'+mlabel(cell[1])+'<span>'+xs2.length+'件</span></div>'+xs2.map(card).join(""); }
     }
     out.innerHTML = h || (view === "table" ? "" : '<p class="lead" style="margin-top:16px">該当する現場がありません。</p>');
+    document.querySelectorAll("#sum [data-m]").forEach(function(b){ b.onclick = function(){
+      if(view !== "month"){ view = "month"; draw(); }
+      var d = document.querySelector('details[data-mk="'+b.dataset.m+'"]');
+      if(d){ d.open = true; d.scrollIntoView({behavior:"smooth", block:"start"}); }
+    }; });
     areas.querySelectorAll("[data-h]").forEach(function(b){ b.onclick = function(){ hsel = b.dataset.h; tsel = "すべて"; draw(); }; });
     areas.querySelectorAll("[data-t]").forEach(function(b){ b.onclick = function(){ tsel = b.dataset.t; draw(); }; });
     tbl.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ var p = b.dataset.c.split("|"); cell = (cell && cell[0]===p[0] && cell[1]===p[1]) ? null : p; draw(); if(cell) document.getElementById("list").scrollIntoView({behavior:"smooth", block:"start"}); }; });

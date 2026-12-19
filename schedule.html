@@ -278,6 +278,8 @@ html[data-fs="l"] .cc{max-height:150px}
   var QUIET = /^(待機|修理・待機.*)$/;
   // 自分の行に色を付ける（順番は変えない）
   var ME = get("sch-me");
+  // トップの⚙で「自分」を選び直してから戻ってきたときは読み直す
+  window.addEventListener("pageshow", function(){ if(get("sch-me") !== ME) location.reload(); });
   function ppl(c){ return c ? c.people.replace(/（.*?）/g, "").split(/[・,、\s]+/).filter(Boolean) : []; }
   function isMine(c){ return !!ME && ppl(c).indexOf(ME) >= 0; }
   function allPeople(){ var L = SALES.concat(KOJI); Object.keys(D).sort().forEach(function(mk){ crews(mk).forEach(function(c){ ppl(c).forEach(function(n){ if(L.indexOf(n) < 0) L.push(n); }); }); }); return L; }

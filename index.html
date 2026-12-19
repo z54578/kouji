@@ -154,7 +154,7 @@ html,body{height:100%}
     <a class="tool" href="./eigyo.html"><span class="ico" data-i="./eigyo.html"></span><b>営業記録</b></a>
   </div>
   </div>
-  <div class="ver" hidden>v321</div>
+  <div class="ver" hidden>v322</div>
 </div>
 <div class="reg" id="reg" hidden><div class="reg-in" role="dialog" aria-modal="true" aria-labelledby="regT">
   <h2 id="regT">はじめの設定</h2>
@@ -162,6 +162,11 @@ html,body{height:100%}
   <label for="regName" style="font-weight:700">名前（フルネーム）</label>
   <input id="regName" placeholder="例：鎌田 直樹" autocomplete="name">
   <p style="font-size:.85rem;margin:0">記録の「記入者」や案件の「受けた人」に入ります。</p>
+  <div id="regMeBox">
+    <label for="regMe" style="font-weight:700;display:block;margin-top:10px">予定表の自分</label>
+    <select id="regMe" style="width:100%;min-height:44px;font:inherit;font-size:1rem;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--surface);color:var(--ink)"></select>
+    <p style="font-size:.85rem;margin:0">トップの「今日の予定」と、予定表で黄色になる自分の行に使います。</p>
+  </div>
   <div id="regTkBox">
     <label for="regTk" style="font-weight:700;display:block;margin-top:10px">案件の合い言葉（あれば）</label>
     <input id="regTk" placeholder="github_pat_ で始まる文字、または配られたリンク" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -232,6 +237,11 @@ html,body{height:100%}
     document.getElementById("regTkBox").hidden = !!tk; document.getElementById("regTkOk").hidden = !tk;
     document.getElementById("regX").hidden = !n;
     document.getElementById("regV").textContent = n ? "アプリの版：" + document.querySelector(".ver").textContent : "";
+    // 予定表の自分（予定表の⚙と同じ設定 sch-me）
+    var nm = (window.ANM_MYDAY && window.ANM_MYDAY.names()) || [], cur = get("sch-me");
+    if(cur && nm.indexOf(cur) < 0) nm = [cur].concat(nm);
+    document.getElementById("regMeBox").hidden = !nm.length;
+    document.getElementById("regMe").innerHTML = '<option value="">（選ばない）</option>' + nm.map(function(x){ return '<option' + (x === cur ? " selected" : "") + '>' + String(x).replace(/[&<>"]/g, "") + '</option>'; }).join("");
     reg.hidden = false; setTimeout(function(){ inp.focus(); }, 50);
   }
   document.getElementById("regGo").onclick = function(){
@@ -240,6 +250,8 @@ html,body{height:100%}
     var tk = document.getElementById("regTk").value.trim(), m = tk.match(/(github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9_]+)/);
     if(tk && !m){ err.textContent = "合い言葉は github_pat_ で始まる文字です。わからなければ空のままで大丈夫です"; return; }
     set("anm-name", v); if(m) set("anken-token", m[1]);
+    var me2 = document.getElementById("regMe").value, me1 = get("sch-me");
+    if(!document.getElementById("regMeBox").hidden && me2 !== me1){ try{ localStorage.setItem("sch-me", me2); }catch(e){} reg.hidden = true; location.reload(); return; }
     reg.hidden = true; show();
   };
   document.getElementById("regX").onclick = function(){ reg.hidden = true; };
@@ -398,6 +410,12 @@ html,body{height:100%}
     fixNav(); wxFill(wsid.split(";")[0], today, wtag, wtext, wdef);
   }
   draw();
+  // ⚙ の設定から名前の一覧を使えるように
+  window.ANM_MYDAY = {names: names};
+  // 予定表の⚙で「自分」を選び直してから戻ってきたとき、前の人のまま残らないように読み直す
+  var me0 = get("sch-me");
+  window.addEventListener("pageshow", function(){ if(get("sch-me") !== me0) location.reload(); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && get("sch-me") !== me0) location.reload(); });
   // 新しい中身を読む（予定表の月と、自分が工事課なら工事管理の工程）
   if(!get("anken-token") || !window.ANM_SHARE) return;
   ANM_SHARE.who("予定表-ひも付け").then(function(d){ var o = deep(d || {}); if(o.map){ LINK = o.map; draw(); } });
