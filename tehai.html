@@ -23,6 +23,7 @@ h1{margin:8px 0 12px;font-size:1.6rem}
 @media (prefers-color-scheme: dark){.list .km,.km{background:#E8ECEE;color:#161A1C}}
 .nmsg{margin:4px 2px 8px;color:var(--muted)}.osm{font-size:.75rem;color:var(--muted);margin:2px 2px 4px}
 .nhead{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;font-weight:700}.nhead button{border:0;background:none;color:var(--muted);font-family:inherit;text-decoration:underline;cursor:pointer}
+.mb2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}.mb2 a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;text-decoration:none;font-size:.9rem;padding:0 6px}
 </style>
 </head>
 <body>
@@ -34,53 +35,83 @@ h1{margin:8px 0 12px;font-size:1.6rem}
     <a href="./zfile.html?app=inn"><b>宿検索</b><span>地域ごとの宿の一覧。電話・地図</span></a>
     <a href="./zfile.html?app=gas&amp;go=1" id="gasCard"><b>📍 近くのスタンドを探す</b><span>ENEOS・アポロを近い順に3つ。ナビ付き</span></a>
     <div id="gasOut" hidden></div>
-    <a href="./zfile.html?app=hc"><b>ホームセンター</b><span>近くのホーマック・コメリなどを地図で探す</span></a>
+    <a href="./zfile.html?app=hc&amp;go=1" id="hcCard"><b>📍 近くのホームセンターを探す</b><span>DCM・コメリ・ジョイフルエーケー・カインズ・ビバホームを近い順に3つ。ナビ付き</span></a>
+    <div id="hcOut" hidden></div>
     <a href="./zfile.html?app=meal"><b>定食屋</b><span>安くて量が多い店（デカ盛り・ワンコイン）。全道・チェーン店も</span></a>
   </div>
 </div>
 <script>
-// 手配メニュー：押したらその場で近くのENEOS・アポロを3つ出す（店の場所はOpenStreetMapから）
-(function(){
-  var card = document.getElementById("gasCard"), out = document.getElementById("gasOut");
-  if(!card || !out) return;
+// 近くのスタンド・ホームセンターを3つ出す（店の場所はOpenStreetMapから。押したときだけ現在地を使う）
+var NEAR = {
+  gas: {word:"スタンド", ic:"⛽", tag:'["amenity"="fuel"]', none:"近くにENEOS・アポロが見つかりませんでした。",
+    brandOf: function(x){ if(/ENEOS|エネオス|JOMO|ジョモ|ゼネラル|エッソ|モービル/i.test(x)) return "ENEOS"; if(/apollo|アポロ|出光|idemitsu|シェル|shell/i.test(x)) return "アポロ"; return ""; },
+    plain: /^(エネオス|ENEOS|apollostation|アポロステーション|出光|シェル|昭和シェル)$/i,
+    nameOf: function(b){ return b === "ENEOS" ? "ENEOS" : "アポロステーション"; },
+    old: function(b, t){ return b === "アポロ" && /出光|idemitsu|シェル|shell/i.test([t.brand,t.name].join(" ")) ? "旧表示："+(t.brand||t.name) : ""; },
+    maps: [["ENEOS","ENEOS"],["アポロ","アポロステーション"]]},
+  hc: {word:"ホームセンター", ic:"🏠", tag:'["shop"~"^(doityourself|hardware)$"]', none:"近くにホームセンターが見つかりませんでした。",
+    brandOf: function(x){ if(/DCM|ホーマック|homac/i.test(x)) return "DCM"; if(/コメリ|komeri/i.test(x)) return "コメリ"; if(/ジョイフル|joyful/i.test(x)) return "ジョイフルエーケー"; if(/カインズ|cainz/i.test(x)) return "カインズ"; if(/ビバホーム|vivahome|viva home/i.test(x)) return "ビバホーム"; return ""; },
+    plain: /^(DCM|ホーマック|コメリ|カインズ|CAINZ|ビバホーム)$/i,
+    nameOf: function(b){ return b; },
+    old: function(b, t){ return b === "DCM" && /ホーマック/.test([t.brand,t.name].join(" ")) ? "旧ホーマック" : ""; },
+    maps: [["ホームセンター","ホームセンター"],["ビバホーム","ビバホーム"]]}
+};
+var OVS = ["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+// サーバーが混んでいることがあるので、全部に同時に聞いて一番早い答えを使う
+function ov(qs){
+  return new Promise(function(ok, ng){
+    var left = OVS.length, done = false, acs = [];
+    var tm = setTimeout(function(){ if(!done){ done = true; acs.forEach(function(a){ try{ a.abort(); }catch(e){} }); ng(new Error("timeout")); } }, 45000);
+    OVS.forEach(function(u){
+      var ac = window.AbortController ? new AbortController() : null; if(ac) acs.push(ac);
+      fetch(u, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:"data="+encodeURIComponent(qs), signal: ac ? ac.signal : undefined})
+        .then(function(res){ if(!res.ok) throw new Error(res.status); return res.text(); })
+        .then(function(tx){ var j = JSON.parse(tx); if(!j || !j.elements) throw new Error("bad");
+          if(!done){ done = true; clearTimeout(tm); acs.forEach(function(a){ if(a !== ac) try{ a.abort(); }catch(e){} }); ok(j); } })
+        .catch(function(){ if(--left === 0 && !done){ done = true; clearTimeout(tm); ng(new Error("all")); } });
+    });
+  });
+}
+function nearSetup(kind, btn, out, onStart){
+  var C = NEAR[kind];
   var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   function km(a, b){ var r = Math.PI/180, d1 = (b[0]-a[0])*r, d2 = (b[1]-a[1])*r, x = Math.sin(d1/2)*Math.sin(d1/2) + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(d2/2)*Math.sin(d2/2); return 6371*2*Math.atan2(Math.sqrt(x), Math.sqrt(1-x)); }
-  function brandOf(t){ var x = [t.brand, t.name, t.operator, t["brand:en"], t["name:en"]].join(" ");
-    if(/ENEOS|エネオス|JOMO|ジョモ|ゼネラル|エッソ|モービル/i.test(x)) return "ENEOS";
-    if(/apollo|アポロ|出光|idemitsu|シェル|shell/i.test(x)) return "アポロ";
-    return ""; }
-  function find(me, r){
-    var q = '[out:json][timeout:20];nwr["amenity"="fuel"](around:'+r+','+me[0]+','+me[1]+');out center tags;';
-    return fetch("https://overpass-api.de/api/interpreter", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:"data="+encodeURIComponent(q)})
-      .then(function(res){ if(!res.ok) throw new Error(res.status); return res.json(); })
-      .then(function(j){ return (j.elements||[]).map(function(e){ var t = e.tags||{}, b = brandOf(t), ll = e.lat ? [e.lat, e.lon] : (e.center ? [e.center.lat, e.center.lon] : null); return b && ll ? {b:b, t:t, ll:ll, d:km(me, ll)} : null; }).filter(Boolean).sort(function(a, b){ return a.d - b.d; }); });
+  function mapsBtns(me){
+    var at = me ? "/@"+me[0]+","+me[1]+",13z" : "";
+    return '<div class="mb2">'+C.maps.map(function(m){ return '<a href="https://www.google.com/maps/search/'+encodeURIComponent(m[1])+at+'" target="_blank" rel="noopener">地図で'+m[0]+'を探す</a>'; }).join("")+'</div>';
   }
-  function msg(s){ out.hidden = false; out.innerHTML = '<p class="nmsg">'+s+'</p>'; }
+  function find(me, r){
+    var q = '[out:json][timeout:20];nwr'+C.tag+'(around:'+r+','+me[0]+','+me[1]+');out center tags;';
+    return ov(q).then(function(j){ return (j.elements||[]).map(function(e){ var t = e.tags||{}, b = C.brandOf([t.brand, t.name, t.operator, t["brand:en"], t["name:en"], t["brand:ja"], t["name:ja"]].join(" ")), ll = e.lat ? [e.lat, e.lon] : (e.center ? [e.center.lat, e.center.lon] : null); return b && ll ? {b:b, t:t, ll:ll, d:km(me, ll)} : null; }).filter(Boolean).sort(function(a, b){ return a.d - b.d; }); });
+  }
+  function msg(s, extra){ out.hidden = false; out.innerHTML = '<p class="nmsg">'+s+'</p>'+(extra||""); }
   function draw(list){
     var c = list.slice(0, 3);
-    if(!c.length){ msg("近くにENEOS・アポロが見つかりませんでした。"); return; }
+    if(!c.length){ msg(C.none, mapsBtns(null)); return; }
     out.hidden = false;
-    out.innerHTML = '<div class="nhead"><span>近い順</span><button type="button" id="gasClose">閉じる</button></div>'+
+    out.innerHTML = '<div class="nhead"><span>近い順</span><button type="button" class="nclose">閉じる</button></div>'+
       c.map(function(x){ var t = x.t, d = x.d < 10 ? x.d.toFixed(1) : Math.round(x.d);
-        var nm = (t.name && !/^(エネオス|ENEOS|apollostation|アポロステーション|出光|シェル|昭和シェル)$/i.test(t.name)) ? t.name : (x.b === "ENEOS" ? "ENEOS" : "アポロステーション");
-        var sub = [x.b, t.operator, (x.b === "アポロ" && /出光|idemitsu|シェル|shell/i.test([t.brand,t.name].join(" ")) ? "旧表示："+(t.brand||t.name) : ""), (t.opening_hours === "24/7" ? "24時間" : "")].filter(Boolean).join("・");
-        return '<div class="gs"><b>⛽ '+esc(nm)+'<span class="km">約'+d+'km</span></b><span class="gsub">'+esc(sub)+'</span>'+
+        var nm = (t.name && !C.plain.test(t.name)) ? t.name : C.nameOf(x.b);
+        var sub = [x.b, t.operator, C.old(x.b, t), (t.opening_hours === "24/7" ? "24時間" : "")].filter(Boolean).filter(function(v, i, a){ return a.indexOf(v) === i; }).join("・");
+        return '<div class="gs"><b>'+C.ic+' '+esc(nm)+'<span class="km">約'+d+'km</span></b><span class="gsub">'+esc(sub)+'</span>'+
           '<a class="nav" href="https://www.google.com/maps/dir/?api=1&destination='+x.ll[0]+','+x.ll[1]+'" target="_blank" rel="noopener">ナビ</a></div>'; }).join("")+
       '<p class="osm">店の場所：© OpenStreetMap の協力者。閉店や名前の変更が反映されていないことがあります。</p>';
-    document.getElementById("gasClose").onclick = function(){ out.hidden = true; out.innerHTML = ""; };
+    out.querySelector(".nclose").onclick = function(){ out.innerHTML = ""; if(out.id !== "nearList") out.hidden = true; };
   }
-  card.addEventListener("click", function(ev){
-    if(!navigator.geolocation || !window.fetch) return; // 使えない端末は今までどおりページへ
-    ev.preventDefault();
+  btn.addEventListener("click", function(ev){
+    if(!navigator.geolocation || !window.fetch){ if(onStart) return; msg("この端末では現在地が使えません。", mapsBtns(null)); return; }
+    if(ev && onStart) ev.preventDefault();
     msg("現在地を調べています…");
     navigator.geolocation.getCurrentPosition(function(pos){
       var me = [pos.coords.latitude, pos.coords.longitude];
-      msg("近くのスタンドを探しています…");
-      find(me, 15000).then(function(l){ return l.length >= 3 ? l : find(me, 60000); }).then(draw)
-        .catch(function(){ msg("スタンドの情報が取れませんでした。電波のよい所で、もう一度押してください。"); });
-    }, function(){ msg("現在地が分かりませんでした。位置情報をオンにして、もう一度押してください。"); }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
+      msg("近くの"+C.word+"を探しています…（混んでいると30秒ほどかかります）");
+      find(me, 15000).then(function(l){ return l.length >= 3 ? l : find(me, 60000).catch(function(){ return l; }); }).then(draw)
+        .catch(function(){ msg(C.word+"の情報が今は取れませんでした（地図のサーバーが混んでいます）。少し待ってもう一度押すか、下のボタンで地図アプリから探してください。", mapsBtns(me)); });
+    }, function(){ msg("現在地が分かりませんでした。位置情報をオンにして、もう一度押してください。", mapsBtns(null)); }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
   });
-})();
+}
+nearSetup("gas", document.getElementById("gasCard"), document.getElementById("gasOut"), true);
+nearSetup("hc", document.getElementById("hcCard"), document.getElementById("hcOut"), true);
 </script>
 <script src="./back.js"></script>
 </body>
