@@ -48,6 +48,9 @@ h1{font-size:1.5rem;line-height:1.25;margin:4px 0 12px}
 .chip[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
 .list{display:grid;gap:8px}
 details{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+/* 宿検索：2食付きの宿はうすい緑 */
+details.meal2{background:#EAF5E6}
+@media (prefers-color-scheme: dark){details.meal2{background:#22301F}}
 summary{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary svg{width:56px;height:38px}
@@ -1409,7 +1412,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   ];
   // アプリの切り出し：?app=rent（レンタル依頼）・inn（宿検索）・veh（車両管理）。何もなければハンドブック（切り出した分は出さない）
   var APP = (location.search.match(/[?&]app=([a-z]+)/) || [])[1] || "";
-  var APPS = {rent:{t:"レンタル依頼", g:"prep", cats:["レンタル"], lead:"機械を選んで、借りる日・現場を入れると片桐機械へのレンタル依頼メールができます。"}, inn:{t:"宿検索", g:"prep", cats:["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"], lead:"地域を選ぶと宿が出ます。電話・地図をすぐ開けます。朝食・料金は予約のときに確かめてください。"}, order:{t:"材料注文", g:"mat", groups:["材料","地下タンク","保安用品"], lead:"材料を選んでカートに入れ、注文・見積のメールを作ります。"}, veh:{t:"車両管理（工事課）", g:"veh", cats:["車両"], lead:"工事課の車両の説明・記録と月次点検。", back:"./vehicle.html", backT:"← 車両管理に戻る"}};
+  var APPS = {rent:{t:"レンタル依頼", g:"prep", cats:["レンタル"], lead:"機械を選んで、借りる日・現場を入れると片桐機械へのレンタル依頼メールができます。"}, inn:{t:"宿検索", g:"prep", cats:["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"], lead:"地域を選ぶと宿が出ます。電話・地図をすぐ開けます。朝食・料金は予約のときに確かめてください。緑色の宿は2食付きです。"}, order:{t:"材料注文", g:"mat", groups:["材料","地下タンク","保安用品"], lead:"材料を選んでカートに入れ、注文・見積のメールを作ります。"}, veh:{t:"車両管理（工事課）", g:"veh", cats:["車両"], lead:"工事課の車両の説明・記録と月次点検。", back:"./vehicle.html", backT:"← 車両管理に戻る"}};
   var OUT = ["レンタル","宿","車両"].concat(["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"]);
   (function(){
     var A = APPS[APP];
@@ -1504,7 +1507,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
         return '<details><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+(vval(m.n,"車番") ? '・'+esc(vval(m.n,"車番")) : '')+(function(){ var n = daysTo(m.n); return n !== null && n <= 60 ? '・<span style="color:var(--warn);font-weight:700">'+(n<0 ? '車検切れ' : '車検あと'+n+'日')+'</span>' : ''; })()+(m.eq ? '・積んでいる機械と工具' : '')+'</span></div></summary><div class="body">'+
           '<h3 class="ig" style="margin-top:0">車両の記録</h3>'+vehHtml(v)+eq+'</div></details>';
       }
-      if(m.inn) return '<details><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+'</span></div></summary><div class="body">'+innHtml(m)+'</div></details>';
+      if(m.inn) return '<details'+(/2食付き/.test(m.inn.meals) ? ' class="meal2"' : '')+'><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+'</span></div></summary><div class="body">'+innHtml(m)+'</div></details>';
       if(m.rent) return '<details><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+'</span></div></summary><div class="body">'+rentHtml(m)+'</div></details>';
       if(m.custom) return '<details'+(m.open && cur === m.c && !q.trim() ? ' open' : '')+'><summary>'+m.ic+'<div><b>'+esc(m.n)+'</b><span>'+esc(m.s)+'</span></div></summary><div class="body">'+m.custom+'</div></details>';
       var W = m.warn || [];
