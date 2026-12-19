@@ -1,10 +1,20 @@
 // どの画面にも、上に「← 戻る　画面の名前　メニュー」の1本を出す（ホーム画面から開くとブラウザの戻るがないため）
 (function(){
   if(/(^|\/)(index\.html)?$/.test(location.pathname)) return;
+  // ホーム画面から開いたアプリでは、前の画面の情報（referrer）が来ないことがある。
+  // そこで、このアプリの画面を開くたびに印を残して、アプリの中から来たかどうかを見分ける
+  var cameIn = false;
+  try{ cameIn = !!sessionStorage.getItem("anm-last"); sessionStorage.setItem("anm-last", location.href); }catch(e){}
+  // 前の画面が分からないときに戻る先（手配の中の画面は手配へ）
+  function parent(){
+    var m = /[?&]app=([a-z]+)/.exec(location.search);
+    if(/zfile\.html$/.test(location.pathname) && m && ["rent","inn","meal","gas","hc","cv","order"].indexOf(m[1]) >= 0) return "./tehai.html";
+    return "./index.html";
+  }
   function goBack(){
     if(typeof window.ANM_BACK === "function" && window.ANM_BACK()) return; // 画面の中で戻れるときはそちら
     var same = document.referrer && document.referrer.indexOf(location.origin) === 0;
-    if(same && history.length > 1) history.back(); else location.href = "./index.html";
+    if((same || cameIn) && history.length > 1) history.back(); else location.href = parent();
   }
   function add(){
     if(document.querySelector(".anm-backbar")) return;
