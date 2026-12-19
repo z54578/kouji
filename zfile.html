@@ -1544,7 +1544,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
           var sub = [C.brand[code], C.old[x[2].charAt(1)] || "", x[4] ? "24時間" : ""].filter(Boolean).join("・");
           return '<div class="gs"><b>'+C.ic+' '+esc(nm)+'<span class="km">約'+d+'km</span></b><span class="gsub">'+esc(sub)+'</span>'+
             '<a class="nav" href="https://www.google.com/maps/dir/?api=1&destination='+x[0]+','+x[1]+'" target="_blank" rel="noopener">ナビ</a></div>'; }).join("")+
-        '<p class="osm">店の場所：© OpenStreetMap の協力者（2026年12月の一覧）。閉店や名前の変更が反映されていないことがあります。ないときは地図で探してください。</p>'+mapsBtns(me);
+        '<p class="osm">店の場所：© OpenStreetMap の協力者・各社の店舗一覧（2026年12月の一覧）。閉店や名前の変更が反映されていないことがあります。ないときは地図で探してください。</p>'+mapsBtns(me);
       out.querySelector(".nclose").onclick = function(){ out.innerHTML = ""; if(out.id !== "nearList") out.hidden = true; };
     }
     btn.addEventListener("click", function(ev){
