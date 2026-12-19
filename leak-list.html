@@ -85,9 +85,10 @@ a.site.o .due b{color:var(--err)}
 .acts2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;background:var(--surface);overflow:hidden}
 .acts2 a{display:flex;align-items:center;justify-content:center;min-height:42px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.9rem;border-left:1px solid var(--line)}
 .acts2 a:first-child{border-left:0}
-.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:12px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.kinds{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr 1fr;gap:0;margin-top:12px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
 .kinds button{min-height:44px;border:0;border-right:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer}
 .kinds button:last-child{border-right:0}
+.tag.lk{color:#fff;border-color:transparent;font-weight:700}.tag.lk.tank{background:#2F6FD6}.tag.lk.meter{background:#7A4CC2}.tag.lk.lorryT{background:#B54708}.tag.lk.lorryS{background:#0E7C66}
 .kinds button[aria-pressed="true"]{background:#2F6FD6;color:#fff}
 .views{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .views button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
@@ -157,7 +158,7 @@ table.ht th.o{color:#B42318}
   <p class="lead">現場をタップすると記録用紙が開きます。</p>
   <div class="sum" id="sum"></div>
   <p class="hint">‹ › で月を送れます。月のボタンを長押しすると、好きな月を選べます。</p>
-  <div class="kinds" id="kinds" role="group" aria-label="種類"><button type="button" data-k="tank" aria-pressed="true">地下タンク</button><button type="button" data-k="meter" aria-pressed="false">計量器検定</button><button type="button" data-k="lorry" aria-pressed="false">ローリー</button></div>
+  <div class="kinds" id="kinds" role="group" aria-label="種類"><button type="button" data-k="all" aria-pressed="false">まとめ</button><button type="button" data-k="tank" aria-pressed="true">地下タンク</button><button type="button" data-k="meter" aria-pressed="false">計量器検定</button><button type="button" data-k="lorry" aria-pressed="false">ローリー</button></div>
   <div class="views" id="views" role="group" aria-label="見かた"><button type="button" data-v="month" aria-pressed="true">月で見る</button><button type="button" data-v="area" aria-pressed="false">地域で見る</button><button type="button" data-v="table" aria-pressed="false">表で見る</button></div>
   <div class="chips" id="areas" style="margin-top:10px"></div>
   </div>
@@ -237,13 +238,14 @@ table.ht th.o{color:#B42318}
   function mkey(s, fine){ var c = cls(s.due); if(!s.due) return "不明"; if(c === "o") return "切れ"; var k = ym(s.due) - (ty*12+tm); return (k > 11 && !fine) ? "先" : "m"+k; }
   function mlabel(k){ if(k === "不明") return kind === "tank" ? "期限不明（前回の日付なし）" : "期限不明（期限が書かれていない）"; if(k === "切れ") return "期限切れ"; if(k === "先") return "1年より先"; var n = +k.slice(1), d = new Date(ty, tm+n, 1); return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+(n===0 ? "（今月）" : n===1 ? "（来月）" : ""); }
   var MKEYS = ["切れ"].concat([0,1,2,3,4,5,6,7,8,9,10,11].map(function(n){ return "m"+n; })).concat(["先","不明"]);
+  var LKN = {tank:"地下タンク", meter:"計量器検定", lorryT:"ローリー検定", lorryS:"ローリー検査"};
   function card(s){
     var c = cls(s.due), d = s.due, tel = ((s.contacts||[])[0]||{}).tel || s.tel || "";
     return '<div class="sitebox '+c+'"><a class="site '+c+'" href="./leak.html?id='+encodeURIComponent(s.id)+'"><div class="due">'+(d ? '<b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b><span>'+d.getFullYear()+'年</span>' : '<b>？</b><span>前回不明</span>')+'</div><div><div class="nm">'+esc(s.site)+(s.fac ? '　'+esc(s.fac) : '')+'</div>'+
-      '<div class="meta">'+esc(s.region)+'・'+esc(s.addr)+'</div><div class="meta">'+(s.tanks.length ? '<span class="tag">タンク'+s.tanks.length+'基</span>' : '<span class="tag">タンク未登録</span>')+(s.hasMob ? '<span class="tag">ローリー'+s.mob.length+'台</span>' : '')+(c==="o" && d ? '<span class="tag r">要対応</span>' : '')+'</div>'+
-      (kind === "meter" ? '<div class="meta">計量機 '+s.meters.length+'台・検定期限 '+esc(s.meters.map(function(m){ return m["検定期限"]; }).filter(function(v){ return pdue(v); }).sort(function(a,b){ return pdue(a)-pdue(b); }).filter(function(v,i,a){ return a.indexOf(v)===i; }).slice(0,3).join("・")||"不明")+'</div>' : '') +
-      (kind === "lorry" ? '<div class="meta">'+s.mob.map(function(l){ return esc(l["車番"]||"")+(l["検査期限"] ? '（'+esc(l["検査期限"])+'）' : ''); }).join("、")+'</div><div class="meta" style="color:#B42318">ローリーの検査・検定は 6月〜9月第1週</div>' : '') +
-      (kind !== "tank" ? '' : '<div class="meta">前回 '+esc(s.prevDate||"不明")+(s.prevNo ? '（No.'+esc(String(s.prevNo).replace(/^\s*N[Oo][.,]?\s*(N[Oo][.,]?\s*)?/,''))+'）' : '')+(s.cycle ? '・周期 '+esc(s.cycle) : '')+'</div>')+'</div></a>'+
+      '<div class="meta">'+esc(s.region)+'・'+esc(s.addr)+'</div><div class="meta">'+(kind === "all" || kind === "lorry" ? '<span class="tag lk '+s.lk+'">'+LKN[s.lk]+'</span>' : '')+(s.tanks.length ? '<span class="tag">タンク'+s.tanks.length+'基</span>' : '<span class="tag">タンク未登録</span>')+(s.hasMob ? '<span class="tag">ローリー'+s.mob.length+'台</span>' : '')+(c==="o" && d ? '<span class="tag r">要対応</span>' : '')+'</div>'+
+      (s.lk === "meter" ? '<div class="meta">計量機 '+s.meters.length+'台・検定期限 '+esc(s.meters.map(function(m){ return m["検定期限"]; }).filter(function(v){ return pdue(v); }).sort(function(a,b){ return pdue(a)-pdue(b); }).filter(function(v,i,a){ return a.indexOf(v)===i; }).slice(0,3).join("・")||"不明")+'</div>' : '') +
+      (/^lorry/.test(s.lk) ? '<div class="meta">'+s.mob.map(function(l){ var f = s.lk === "lorryT" ? "検定期限" : "検査期限"; return esc(l["車番"]||"")+(l[f] ? '（'+esc(l[f])+'）' : ''); }).join("、")+'</div><div class="meta" style="color:#B42318">ローリーの検査・検定は 6月〜9月第1週</div>' : '') +
+      (s.lk !== "tank" ? '' : '<div class="meta">前回 '+esc(s.prevDate||"不明")+(s.prevNo ? '（No.'+esc(String(s.prevNo).replace(/^\s*N[Oo][.,]?\s*(N[Oo][.,]?\s*)?/,''))+'）' : '')+(s.cycle ? '・周期 '+esc(s.cycle) : '')+'</div>')+'</div></a>'+
       '<div class="acts2">'+(s.addr ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.addr)+'" target="_blank" rel="noopener">ナビ</a>' : '')+(tel ? '<a href="tel:'+tel.replace(/[^0-9+]/g,"")+'">電話</a>' : '')+'<a href="./leak.html?id='+encodeURIComponent(s.id)+'">記録用紙</a></div></div>';
   }
   function byHou(list){
@@ -255,9 +257,19 @@ table.ht th.o{color:#B42318}
     try{ localStorage.setItem("leak-list-view", JSON.stringify({view:view})); }catch(e){}
     var key = q.trim();
     document.querySelectorAll("[data-k]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.k === kind); });
-    var has = function(s){ return kind === "tank" ? true : kind === "meter" ? s.meters.length > 0 : s.mob.length > 0; };
-    all.forEach(function(s){ s.due = kind === "tank" ? s.dueT : kind === "meter" ? s.dueM : s.dueL; });
-    var pool = all.filter(has).sort(function(a,b){ if(!a.due) return 1; if(!b.due) return -1; return a.due - b.due; });
+    // 1つの現場から、種類ごとに1枚ずつ札を作る（まとめ・ローリーは1つの現場が何枚にもなる）
+    var item = function(s, lk, d){ var o = Object.create(s); o.lk = lk; o.due = d; return o; };
+    var pool = [];
+    all.forEach(function(s){
+      if(kind === "tank" || kind === "all") pool.push(item(s, "tank", s.dueT));
+      if((kind === "meter" || kind === "all") && s.meters.length) pool.push(item(s, "meter", s.dueM));
+      if((kind === "lorry" || kind === "all") && s.mob.length){
+        if(s.dueLT) pool.push(item(s, "lorryT", s.dueLT));
+        if(s.dueL || !s.dueLT) pool.push(item(s, "lorryS", s.dueL));
+      }
+    });
+    if(kind === "all") pool = pool.filter(function(s){ return s.due; }); // まとめは期限の分かるものだけ
+    pool = pool.sort(function(a,b){ if(!a.due) return 1; if(!b.due) return -1; return a.due - b.due; });
     var base = pool.filter(function(s){ return !key || (s.site+s.fac+s.addr).indexOf(key) >= 0; });
     var all0 = all; all = pool;
     var over = all.filter(function(s){ return s.due && cls(s.due) === "o"; }).length, cur = all.filter(function(s){ return cls(s.due) === "n"; }).length;
@@ -326,6 +338,7 @@ table.ht th.o{color:#B42318}
       s.meters = s.meters || []; s.mob = s.mob || [];
       s.dueM = earliest(s.meters.map(function(m){ return pdue(m["検定期限"]); }));
       s.dueL = earliest(s.mob.map(function(l){ return pdue(l["検査期限"]); }));
+      s.dueLT = earliest(s.mob.map(function(l){ return pdue(l["検定期限"]); }));
       s.due = s.dueT; return s; });
     all.sort(function(a,b){ if(!a.dueT) return -1; if(!b.dueT) return 1; return a.dueT - b.dueT; });
     draw();

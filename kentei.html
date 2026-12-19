@@ -29,6 +29,7 @@ h1{font-size:1.4rem;margin:8px 0 16px}
 .kback{min-height:44px;padding:0 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-weight:700;cursor:pointer}
 .khead{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}.khead b{font-size:1.2rem}.khead span{color:var(--muted);font-size:.9rem}
 .tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px minmax(0,1.2fr) 38px;gap:6px;margin:0 0 12px}
+.lks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.lks button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;cursor:pointer;line-height:1.2}.lks b{display:block;font-size:1.05rem}.lks small{font-size:.75rem;color:var(--muted)}.lks button[aria-pressed=true]{background:#1C2326;color:#fff;border-color:#1C2326}.lks button[aria-pressed=true] small{color:#D5DADD}
 .hint{font-size:.8rem;color:var(--muted);margin:-6px 2px 10px}
 .tabs .arw{font-size:1.6rem;font-weight:700;padding:0}.tabs .arw:disabled{opacity:.3;cursor:default}
 .tabs button{min-height:64px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;cursor:pointer;padding:6px 4px;line-height:1.25}
@@ -87,7 +88,7 @@ h1{font-size:1.4rem;margin:8px 0 16px}
 (function(){
   // 検定：計量器（7年）・ローリー（5年）
   // 計量器は台帳（sites.json）の「検定期限」から、期限切れ・今月・来月・再来月・3か月後を出す
-  var K = {meter:{n:"計量器", y:"7年", d:"給油所の計量器（ノズルごと）の検定。期限切れと、今月から3か月先までを一覧で"}, lorry:{n:"ローリー", y:"5年", d:"タンクローリーの検定"}, kijun:{n:"基準器 成績書", y:"5年", d:"基準タンク（5L〜200L）の器差と有効期間。容量ごとに見られる"}, office:{n:"計量検定所", y:"地図", d:"本所（札幌）と旭川・釧路・函館・北見の場所と電話"}};
+  var K = {meter:{n:"計量器", y:"7年", d:"給油所の計量器（ノズルごと）の検定。期限切れと、今月から先の月までを一覧で"}, lorry:{n:"ローリー", y:"5年", d:"タンクローリーの検定（メーター）と検査（タンク）の期限。別々に見られる"}, kijun:{n:"基準器 成績書", y:"5年", d:"基準タンク（5L〜200L）の器差と有効期間。容量ごとに見られる"}, office:{n:"計量検定所", y:"地図", d:"本所（札幌）と旭川・釧路・函館・北見の場所と電話"}};
   var app = document.getElementById("app"), sel = "", cat = "d0", q = "", sites = null;
   try{ var sv = JSON.parse(localStorage.getItem("kentei-view")) || {}; if(sv.cat === "o") cat = "o"; }catch(e){}
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -147,11 +148,19 @@ h1{font-size:1.4rem;margin:8px 0 16px}
     us.forEach(function(u){ var best = null, bt = ""; u.n.forEach(function(m){ var k = ym(m["検定期限"]); if(k != null && (best == null || k < best)){ best = k; bt = m["検定期限"]; } }); u.due = best; u.dueText = bt; u.cat = catOf(best); });
     return us;
   }
-  function build(list){
+  // ローリーは1台ずつ（台帳の「検査期限」）
+  function lunits(mob, f){
+    return (mob||[]).map(function(l){ var k = ym(l[f]); return {l:l, due:k, dueText:l[f]||"", cat:catOf(k)}; });
+  }
+  var lk = "検定期限"; // ローリーで見る期限：「検定期限」（計量法・メーター）か「検査期限」（消防・タンク）
+  try{ if(localStorage.getItem("kentei-lk") === "検査期限") lk = "検査期限"; }catch(e){}
+  var mode = "meter"; // "meter"＝計量器、"lorry"＝ローリー
+  function build(list, md){
     var out = [];
     list.forEach(function(s){
-      if(!s.meters || !s.meters.length) return;
-      var us = units(s.meters);
+      var src = md === "meter" ? s.meters : s.mob;
+      if(!src || !src.length) return;
+      var us = md === "meter" ? units(src) : lunits(src, md === "lorryS" ? "検査期限" : "検定期限");
       var cs = us.map(function(u){ return u.cat; }).filter(function(c, i, a){ return c && a.indexOf(c) === i; });
       cs.forEach(function(c){
         var hit = us.filter(function(u){ return u.cat === c; });
@@ -160,15 +169,18 @@ h1{font-size:1.4rem;margin:8px 0 16px}
     });
     return out;
   }
-  var rows = [];
+  var rows = [], rowsBy = {};
   function drawMeter(){
+    var LR = mode === "lorry", LS = LR && lk === "検査期限";
+    rows = rowsBy[LR ? (LS ? "lorryS" : "lorryT") : "meter"] || [];
     var cnt = {}; rows.forEach(function(r){ cnt[r.c] = (cnt[r.c]||0) + 1; });
     var oc = "d"+off;
     var ql = q.trim();
     var L = rows.filter(function(r){ return r.c === cat && (!ql || ((r.s.site||"")+" "+(r.s.fac||"")+" "+(r.s.addr||"")).indexOf(ql) >= 0); });
     // 期限切れは切れたばかりの順、今月・来月は名前順
     L.sort(function(a,b){ return cat === "o" ? (b.due - a.due) : String(a.s.site+a.s.fac).localeCompare(String(b.s.site+b.s.fac), "ja"); });
-    var html = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="khead"><b>計量器の検定</b><span>有効期間 7年・'+ymText(NOW)+'現在</span></div>'+
+    var html = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="khead"><b>'+(LR ? 'ローリーの'+(LS ? '検査' : '検定') : '計量器の検定')+'</b><span>有効期間 '+(LR ? '5年' : '7年')+'・'+ymText(NOW)+'現在</span></div>'+
+      (LR ? '<div class="lks" role="group" aria-label="期限の種類"><button type="button" data-lk="検定期限" aria-pressed="'+!LS+'"><b>検定</b><small>計量法・メーター</small></button><button type="button" data-lk="検査期限" aria-pressed="'+LS+'"><b>検査</b><small>消防・タンク</small></button></div>' : '')+
       '<div class="tabs" role="group" aria-label="期限">'+
         '<button type="button" class="o" data-c="o" aria-pressed="'+(cat==="o")+'"><b>'+(cnt.o||0)+'</b><span>期限切れ</span></button>'+
         '<button type="button" class="n" data-c="d0" aria-pressed="'+(cat==="d0")+'"><b>'+(cnt.d0||0)+'</b><span>今月</span><small>'+monName(0)+'</small></button>'+
@@ -177,14 +189,16 @@ h1{font-size:1.4rem;margin:8px 0 16px}
         '<button type="button" class="arw" id="knext" aria-label="次の月">›</button></div>'+
       '<p class="hint">‹ › で月を送れます。月のボタンを長押しすると、好きな月を選べます。</p>'+
       '<input class="kq" id="kq" type="search" placeholder="会社名・給油所名・住所でさがす" value="'+esc(q)+'">'+
-      '<p class="note">'+(cat === "o" ? '台帳の検定期限が今月より前の計量器です。もう検定が済んでいて台帳が古いままのこともあります。' : ymText(NOW + offOf(cat))+'が検定期限の計量器です。')+'数は現場の数です。</p>';
-    if(!L.length) html += '<p class="empty">'+(ql ? 'この条件の現場はありません。' : (cat === "o" ? "期限切れ" : ymText(NOW + offOf(cat))+"が期限")+'の計量器はありません。')+'</p>';
+      '<p class="note">'+(cat === "o" ? (LR ? '台帳の'+(LS ? '検査期限' : '検定期限')+'が今月より前のローリーです。もう済んでいて台帳が古いままのこともあります。' : '台帳の検定期限が今月より前の計量器です。もう検定が済んでいて台帳が古いままのこともあります。') : ymText(NOW + offOf(cat))+(LR ? (LS ? 'が検査期限のローリーです。' : 'が検定期限のローリーです。') : 'が検定期限の計量器です。'))+'数は会社・現場の数です。'+(LR ? 'ローリーの検査・検定は6月〜9月第1週に行います。' : '')+'</p>';
+    if(!L.length) html += '<p class="empty">'+(ql ? 'この条件の現場はありません。' : (cat === "o" ? "期限切れ" : ymText(NOW + offOf(cat))+"が期限")+(LR ? 'のローリーはありません。' : 'の計量器はありません。'))+'</p>';
     html += L.map(function(r){ var s = r.s, tel = ((s.contacts||[])[0]||{}).tel || s.tel || "";
       var when = r.c === "o" ? ymText(r.due)+'に期限切れ（'+(NOW - r.due)+'か月前）' : ymText(r.due)+'まで';
       return '<div class="ms '+(r.c === "o" ? "o" : r.c === "d0" ? "n" : "x")+'"><h2>'+esc(s.site)+(s.fac ? '<small>'+esc(s.fac)+'</small>' : '')+'</h2>'+
         '<div class="when">'+esc(when)+'・'+r.us.length+'台 / 全'+r.all+'台</div>'+
+        (LR ? '<div class="mt"><table><tr><th>車番</th><th>メーカー</th><th>油種・容量</th><th>'+(LS ? '検査期限' : '検定期限')+'</th></tr>'+r.us.map(function(u){ var l = u.l;
+          return '<tr><td>'+esc(l["車番"]||"")+'</td><td>'+esc(l["メーカー"]||"")+'</td><td>'+esc(l["油種・容量"]||"")+'</td><td>'+esc(u.dueText)+'</td></tr>'; }).join("")+'</table></div>' :
         '<div class="mt"><table><tr><th>型式</th><th>製造番号</th><th>油種</th><th>検定期限</th></tr>'+r.us.map(function(u){
-          return '<tr><td>'+esc(u.n[0]["型式"]||"")+'</td><td>'+esc(u.base||u.n[0]["製造番号"]||"")+'</td><td>'+esc(u.n.map(function(m){ return String(m["油種"]||"").trim(); }).filter(function(v,i,a){ return v && a.indexOf(v) === i; }).join("・"))+'</td><td>'+esc(u.dueText||"")+'</td></tr>'; }).join("")+'</table></div>'+
+          return '<tr><td>'+esc(u.n[0]["型式"]||"")+'</td><td>'+esc(u.base||u.n[0]["製造番号"]||"")+'</td><td>'+esc(u.n.map(function(m){ return String(m["油種"]||"").trim(); }).filter(function(v,i,a){ return v && a.indexOf(v) === i; }).join("・"))+'</td><td>'+esc(u.dueText||"")+'</td></tr>'; }).join("")+'</table></div>')+
         '<div class="acts"><a href="./leak.html?id='+encodeURIComponent(s.id)+'">記録用紙</a>'+
         (tel ? '<a href="tel:'+esc(String(tel).replace(/[^\d+]/g,""))+'">電話 '+esc(tel)+'</a>' : '')+
         (s.addr ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.addr)+'" target="_blank" rel="noopener">ナビ</a>' : '')+'</div></div>';
@@ -194,6 +208,7 @@ h1{font-size:1.4rem;margin:8px 0 16px}
     app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ cat = b.dataset.c; try{ localStorage.setItem("kentei-view", JSON.stringify({cat:cat})); }catch(e){} drawMeter(); }; });
     document.getElementById("kprev").onclick = function(){ if(off > 1){ off--; cat = "d"+off; drawMeter(); } };
     document.getElementById("knext").onclick = function(){ off++; cat = "d"+off; drawMeter(); };
+    app.querySelectorAll("[data-lk]").forEach(function(b){ b.onclick = function(){ lk = b.dataset.lk; try{ localStorage.setItem("kentei-lk", lk); }catch(e){} drawMeter(); }; });
     var mb = app.querySelector('.tabs [data-c="d'+off+'"]');
     if(mb) longPress(mb, function(){ drumPick(off, function(i){ return ymText(NOW + i)+"（"+relName(i)+"）"; }, function(n){ off = n; cat = "d"+n; drawMeter(); }); });
     var qi = document.getElementById("kq"); qi.oninput = function(){ q = qi.value; var p = qi.selectionStart; drawMeter(); var n = document.getElementById("kq"); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} };
@@ -258,10 +273,12 @@ h1{font-size:1.4rem;margin:8px 0 16px}
       app.innerHTML = '<p class="lead">検定の種類を選んでください。</p>'+Object.keys(K).map(function(k){ var x = K[k];
         return '<button type="button" class="kb" data-k="'+k+'"><b>'+x.n+'<small>（'+x.y+'）</small></b><span>'+x.d+'</span></button>'; }).join("");
       app.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ sel = b.dataset.k; draw(); window.scrollTo(0,0); }; });
-    } else if(sel === "meter"){
+    } else if(sel === "meter" || sel === "lorry"){
+      if(mode !== sel){ off = 1; if(cat !== "o") cat = "d0"; }
+      mode = sel;
       if(sites){ drawMeter(); return; }
       app.innerHTML = '<p class="lead">台帳を読み込んでいます…</p>';
-      fetch("sites.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(list){ sites = list; rows = build(list); if(sel === "meter") drawMeter(); })
+      fetch("sites.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(list){ sites = list; rowsBy = {meter:build(list, "meter"), lorryT:build(list, "lorryT"), lorryS:build(list, "lorryS")}; if(sel === "meter" || sel === "lorry") drawMeter(); })
         .catch(function(){ app.innerHTML = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="card"><p>台帳を読み込めませんでした。</p><p>電波のよい所で開き直してください。</p></div>'; document.getElementById("kback").onclick = function(){ sel = ""; draw(); }; });
     } else if(sel === "kijun"){ drawKijun();
     } else if(sel === "office"){ drawOffice();
