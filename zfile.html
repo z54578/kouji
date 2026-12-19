@@ -1482,8 +1482,8 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
   ];
   // アプリの切り出し：?app=rent（レンタル依頼）・inn（宿検索）・veh（車両管理）。何もなければハンドブック（切り出した分は出さない）
   var APP = (location.search.match(/[?&]app=([a-z]+)/) || [])[1] || "";
-  var APPS = {rent:{t:"レンタル依頼", g:"prep", cats:["レンタル"], lead:"機械を選んで、借りる日・現場を入れると片桐機械へのレンタル依頼メールができます。"}, gas:{t:"ガソリンスタンド", kind:"スタンド", g:"prep", cats:["スタンド"], lead:"ボタンを押すと、今いる場所から近いENEOSとアポロステーション（出光・シェル）を3つ出します。"}, hc:{t:"ホームセンター", kind:"ホームセンター", g:"prep", cats:["ホームセンター"], lead:"ボタンを押すと、今いる場所から近いホームセンター（DCM・コメリ・ジョイフルエーケー・カインズ・ビバホーム・建デポ・ホダカ）を3つ出します。"}, meal:{t:"定食屋", kind:"食堂", g:"prep", cats:["札幌・道央", "千歳・苫小牧", "室蘭・登別", "旭川・道北", "函館", "帯広", "釧路", "北見・網走", "チェーン"], lead:"安くて量が多い店だけ。ほとんど駐車場のある店です（ない店はメモに書いています）。緑色はデカ盛り・ワンコイン級。営業時間は変わるので、行く前に電話で確かめてください。"}, inn:{t:"宿検索", kind:"宿", g:"prep", cats:["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"], lead:"地域を選ぶと宿が出ます。電話・地図をすぐ開けます。朝食・料金は予約のときに確かめてください。緑色の宿は2食付き・3食付きです。"}, order:{t:"材料注文", g:"mat", groups:["材料","地下タンク","保安用品"], lead:"材料を選んでカートに入れ、注文・見積のメールを作ります。"}, veh:{t:"車両管理（工事課）", g:"veh", cats:["車両"], lead:"工事課の車両の説明・記録と月次点検。", back:"./vehicle.html", backT:"← 車両管理に戻る"}};
-  var OUT = ["レンタル","宿","車両","食堂","スタンド","ホームセンター"].concat(["札幌・道央", "千歳・苫小牧", "室蘭・登別", "旭川・道北", "函館", "帯広", "釧路", "北見・網走", "チェーン"]).concat(["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"]);
+  var APPS = {rent:{t:"レンタル依頼", g:"prep", cats:["レンタル"], lead:"機械を選んで、借りる日・現場を入れると片桐機械へのレンタル依頼メールができます。"}, cv:{t:"コンビニ", kind:"コンビニ", g:"prep", cats:["コンビニ"], lead:"ボタンを押すと、今いる場所から近いコンビニ（セイコーマート・セブン-イレブン・ローソン・ファミリーマート）を3つ出します。"}, gas:{t:"ガソリンスタンド", kind:"スタンド", g:"prep", cats:["スタンド"], lead:"ボタンを押すと、今いる場所から近いENEOSとアポロステーション（出光・シェル）を3つ出します。"}, hc:{t:"ホームセンター", kind:"ホームセンター", g:"prep", cats:["ホームセンター"], lead:"ボタンを押すと、今いる場所から近いホームセンター（DCM・コメリ・ジョイフルエーケー・カインズ・ビバホーム・建デポ・ホダカ）を3つ出します。"}, meal:{t:"定食屋", kind:"食堂", g:"prep", cats:["札幌・道央", "千歳・苫小牧", "室蘭・登別", "旭川・道北", "函館", "帯広", "釧路", "北見・網走", "チェーン"], lead:"安くて量が多い店だけ。ほとんど駐車場のある店です（ない店はメモに書いています）。緑色はデカ盛り・ワンコイン級。営業時間は変わるので、行く前に電話で確かめてください。"}, inn:{t:"宿検索", kind:"宿", g:"prep", cats:["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"], lead:"地域を選ぶと宿が出ます。電話・地図をすぐ開けます。朝食・料金は予約のときに確かめてください。緑色の宿は2食付き・3食付きです。"}, order:{t:"材料注文", g:"mat", groups:["材料","地下タンク","保安用品"], lead:"材料を選んでカートに入れ、注文・見積のメールを作ります。"}, veh:{t:"車両管理（工事課）", g:"veh", cats:["車両"], lead:"工事課の車両の説明・記録と月次点検。", back:"./vehicle.html", backT:"← 車両管理に戻る"}};
+  var OUT = ["レンタル","宿","車両","食堂","スタンド","ホームセンター","コンビニ"].concat(["札幌・道央", "千歳・苫小牧", "室蘭・登別", "旭川・道北", "函館", "帯広", "釧路", "北見・網走", "チェーン"]).concat(["函館", "旭川", "北見・網走", "釧路", "帯広", "静内・浦河", "岩内"]);
   (function(){
     var A = APPS[APP];
     if(A && A.groups){ A.cats = []; GROUPS.forEach(function(g){ if(A.groups.indexOf(g.k) >= 0) A.cats = A.cats.concat(g.cats); }); }
@@ -1493,6 +1493,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     else if(A){ GROUPS = [{k:A.t, g:A.g, d:"", cats:A.cats}]; CATS = A.cats.slice(); cur = A.cats[0]; }
     else { GROUPS = GROUPS.filter(function(g){ return g.cats.some(function(c){ return OUT.indexOf(c) < 0; }); }).map(function(g){ return {k:g.k, g:g.g, d:g.d, cats:g.cats.filter(function(c){ return OUT.indexOf(c) < 0; })}; }); CATS = CATS.filter(function(c){ return OUT.indexOf(c) < 0; }); if(OUT.indexOf(cur) >= 0) cur = GROUPS[0].cats[0]; }
     document.documentElement.classList.add(A ? "app-"+APP : "hb");
+    if(APP === "cv") document.documentElement.classList.add("app-gas");
     var h1 = document.querySelector("h1"), ld = document.querySelector(".lead2");
     if(APP === "meal"){ var qm = document.getElementById("q"); if(qm){ qm.placeholder = "店の名前・町の名前で探す"; qm.setAttribute("aria-label","定食屋を探す"); } }
     if(APP === "inn"){ var qi = document.getElementById("q"); if(qi){ qi.placeholder = "宿の名前・町の名前で探す"; qi.setAttribute("aria-label","宿を探す"); } }
@@ -1524,8 +1525,21 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
       maps: [["ENEOS","ENEOS"],["アポロ","アポロステーション"]]},
     hc: {word:"ホームセンター", ic:"🏠", list:"H",
       brand: {D:"DCM", K:"コメリ", J:"ジョイフルエーケー", C:"カインズ", V:"ビバホーム", T:"建デポ", H:"ホダカ"}, name: {D:"DCM", K:"コメリ", J:"ジョイフルエーケー", C:"カインズ", V:"ビバホーム", T:"建デポ", H:"ホダカ"}, old: {},
-      maps: [["ホームセンター","ホームセンター"],["ビバホーム","ビバホーム"]]}
+      maps: [["ホームセンター","ホームセンター"],["ビバホーム","ビバホーム"]]},
+    cv: {word:"コンビニ", ic:"🏪", list:"CV",
+      brand: {S:"セイコーマート", "7":"セブン-イレブン", L:"ローソン", F:"ファミリーマート"}, name: {S:"セイコーマート", "7":"セブン-イレブン", L:"ローソン", F:"ファミリーマート"}, old: {},
+      maps: [["コンビニ","コンビニ"],["セイコーマート","セイコーマート"]]}
   };
+  // コンビニは数が多いので、詰めた形で入れてある。初めて使うときに広げる
+  function nearList(key){
+    var D = window.NEARD && NEARD[key];
+    if(!D) return [];
+    if(Array.isArray(D)) return D;
+    var out = [];
+    Object.keys(D).forEach(function(b){ var a = 0, o = 0; String(D[b]).split(";").forEach(function(p){ var x = p.split(","); a += parseInt(x[0], 36); o += parseInt(x[1], 36); out.push([a/1e4, o/1e4, b]); }); });
+    NEARD[key] = out;
+    return out;
+  }
   function nearSetup(kind, btn, out, onStart){
     var C = NEAR[kind];
     var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
@@ -1536,7 +1550,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
     }
     function msg(s, extra){ out.hidden = false; out.innerHTML = '<p class="nmsg">'+s+'</p>'+(extra||""); }
     function draw(me){
-      var L = (window.NEARD && NEARD[C.list]) || [];
+      var L = nearList(C.list);
       var all = L.map(function(x){ return {x:x, d:km(me, [x[0], x[1]])}; }).sort(function(a, b){ return a.d - b.d; });
       // 同じ店が2つ入っていることがあるので、同じ会社で300m以内のものは1つにする
       var c = []; for(var i = 0; i < all.length && c.length < 3; i++){ var o = all[i]; if(!c.some(function(p){ return p.x[2].charAt(0) === o.x[2].charAt(0) && km([p.x[0], p.x[1]], [o.x[0], o.x[1]]) < 0.3; })) c.push(o); }
@@ -1560,7 +1574,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{o
         function(){ msg("現在地が分かりませんでした。位置情報をオンにして、もう一度押してください。", mapsBtns(null)); }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
     });
   }
-  (function(){ var nb = document.getElementById("near"); if(!nb || (APP !== "gas" && APP !== "hc")) return; nb.hidden = false;
+  (function(){ var nb = document.getElementById("near"); if(!nb || (APP !== "gas" && APP !== "hc" && APP !== "cv")) return; nb.hidden = false;
     var btn = document.getElementById("nearBtn");
     btn.textContent = "📍 近くの"+NEAR[APP].word+"を探す";
     nearSetup(APP, btn, document.getElementById("nearList"), false);

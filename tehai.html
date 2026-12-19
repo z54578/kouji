@@ -35,6 +35,8 @@ h1{margin:8px 0 12px;font-size:1.6rem}
     <a href="./zfile.html?app=inn"><b>宿検索</b><span>地域ごとの宿の一覧。電話・地図</span></a>
     <a href="./zfile.html?app=gas&amp;go=1" id="gasCard"><b>📍 近くのスタンドを探す</b><span>ENEOS・アポロを近い順に3つ。ナビ付き</span></a>
     <div id="gasOut" hidden></div>
+    <a href="./zfile.html?app=cv&amp;go=1" id="cvCard"><b>📍 近くのコンビニを探す</b><span>セイコーマート・セブン・ローソン・ファミマを近い順に3つ。ナビ付き</span></a>
+    <div id="cvOut" hidden></div>
     <a href="./zfile.html?app=hc&amp;go=1" id="hcCard"><b>📍 近くのホームセンターを探す</b><span>DCM・コメリ・ジョイフルエーケー・カインズ・ビバホーム・建デポ・ホダカを近い順に3つ。ナビ付き</span></a>
     <div id="hcOut" hidden></div>
     <a href="./zfile.html?app=meal"><b>定食屋</b><span>安くて量が多い店（デカ盛り・ワンコイン）。全道・チェーン店も</span></a>
@@ -49,8 +51,21 @@ var NEAR = {
     maps: [["ENEOS","ENEOS"],["アポロ","アポロステーション"]]},
   hc: {word:"ホームセンター", ic:"🏠", list:"H",
     brand: {D:"DCM", K:"コメリ", J:"ジョイフルエーケー", C:"カインズ", V:"ビバホーム", T:"建デポ", H:"ホダカ"}, name: {D:"DCM", K:"コメリ", J:"ジョイフルエーケー", C:"カインズ", V:"ビバホーム", T:"建デポ", H:"ホダカ"}, old: {},
-    maps: [["ホームセンター","ホームセンター"],["ビバホーム","ビバホーム"]]}
+    maps: [["ホームセンター","ホームセンター"],["ビバホーム","ビバホーム"]]},
+  cv: {word:"コンビニ", ic:"🏪", list:"CV",
+    brand: {S:"セイコーマート", "7":"セブン-イレブン", L:"ローソン", F:"ファミリーマート"}, name: {S:"セイコーマート", "7":"セブン-イレブン", L:"ローソン", F:"ファミリーマート"}, old: {},
+    maps: [["コンビニ","コンビニ"],["セイコーマート","セイコーマート"]]}
 };
+// コンビニは数が多いので、詰めた形で入れてある。初めて使うときに広げる
+function nearList(key){
+  var D = window.NEARD && NEARD[key];
+  if(!D) return [];
+  if(Array.isArray(D)) return D;
+  var out = [];
+  Object.keys(D).forEach(function(b){ var a = 0, o = 0; String(D[b]).split(";").forEach(function(p){ var x = p.split(","); a += parseInt(x[0], 36); o += parseInt(x[1], 36); out.push([a/1e4, o/1e4, b]); }); });
+  NEARD[key] = out;
+  return out;
+}
 function nearSetup(kind, btn, out, onStart){
   var C = NEAR[kind];
   var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
@@ -61,7 +76,7 @@ function nearSetup(kind, btn, out, onStart){
   }
   function msg(s, extra){ out.hidden = false; out.innerHTML = '<p class="nmsg">'+s+'</p>'+(extra||""); }
   function draw(me){
-    var L = (window.NEARD && NEARD[C.list]) || [];
+    var L = nearList(C.list);
     var all = L.map(function(x){ return {x:x, d:km(me, [x[0], x[1]])}; }).sort(function(a, b){ return a.d - b.d; });
     // 同じ店が2つ入っていることがあるので、同じ会社で300m以内のものは1つにする
     var c = []; for(var i = 0; i < all.length && c.length < 3; i++){ var o = all[i]; if(!c.some(function(p){ return p.x[2].charAt(0) === o.x[2].charAt(0) && km([p.x[0], p.x[1]], [o.x[0], o.x[1]]) < 0.3; })) c.push(o); }
@@ -87,6 +102,7 @@ function nearSetup(kind, btn, out, onStart){
 }
 nearSetup("gas", document.getElementById("gasCard"), document.getElementById("gasOut"), true);
 nearSetup("hc", document.getElementById("hcCard"), document.getElementById("hcOut"), true);
+nearSetup("cv", document.getElementById("cvCard"), document.getElementById("cvOut"), true);
 </script>
 <script src="./back.js"></script>
 </body>
