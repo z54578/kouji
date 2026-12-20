@@ -158,7 +158,7 @@ h1{font-size:1.4rem;margin:8px 0 16px}
   function build(list, md){
     var out = [];
     list.forEach(function(s){
-      var src = md === "meter" ? (/オカモト/.test(s.site||"") ? [] : s.meters) : s.mob; // オカモトは計量器検定をお客様が自分でする
+      var src = md === "meter" ? ((/オカモト/.test(s.site||"") || s.standClosed) ? [] : s.meters) : s.mob; // オカモトは計量器検定をお客様が自分でする
       if(!src || !src.length) return;
       var us = md === "meter" ? units(src) : lunits(src, md === "lorryS" ? "検査期限" : "検定期限");
       var cs = us.map(function(u){ return u.cat; }).filter(function(c, i, a){ return c && a.indexOf(c) === i; });
