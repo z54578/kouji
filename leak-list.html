@@ -332,6 +332,7 @@ table.ht th.o{color:#B42318}
   document.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ kind = b.dataset.k; cell = null; hsel = "すべて"; tsel = "すべて"; draw(); }; });
   document.getElementById("q").addEventListener("input", function(e){ q = e.target.value; draw(); });
   fetch("sites.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(list){
+    list = list.filter(function(x){ return !x.closed && !/北海道エネルギー/.test(x.site||"") && !(/オカモト/.test(x.site||"") && !/配送センター/.test(x.fac||"")); }); // 廃止の現場・北海道エネルギー（検査も検定もうちでしない）・オカモト（帯広配送センター以外はタンク検査しない）は出さない
     var done = {}; try{ done = JSON.parse(localStorage.getItem("leak-done-v1")) || {}; }catch(e){}
     var shared = window.ANM_GENBA ? ANM_GENBA.inspections() : {};
     all = list.map(function(s){ var o = done[s.id]; if(o && (!s.last || o.last > s.last)){ s.last = o.last; s.prevDate = o.prevDate; s.prevNo = o.prevNo; } var sh = shared[s.id]; if(sh && (!s.last || sh.last > s.last)){ s.last = sh.last; s.prevDate = sh.prevDate; s.prevNo = sh.prevNo; } s.region = region(s.addr); s.hou = hou(s.region); s.dueT = due(s);

@@ -158,7 +158,7 @@ h1{font-size:1.4rem;margin:8px 0 16px}
   function build(list, md){
     var out = [];
     list.forEach(function(s){
-      var src = md === "meter" ? s.meters : s.mob;
+      var src = md === "meter" ? (/オカモト/.test(s.site||"") ? [] : s.meters) : s.mob; // オカモトは計量器検定をお客様が自分でする
       if(!src || !src.length) return;
       var us = md === "meter" ? units(src) : lunits(src, md === "lorryS" ? "検査期限" : "検定期限");
       var cs = us.map(function(u){ return u.cat; }).filter(function(c, i, a){ return c && a.indexOf(c) === i; });
@@ -278,7 +278,7 @@ h1{font-size:1.4rem;margin:8px 0 16px}
       mode = sel;
       if(sites){ drawMeter(); return; }
       app.innerHTML = '<p class="lead">台帳を読み込んでいます…</p>';
-      fetch("sites.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(list){ sites = list; rowsBy = {meter:build(list, "meter"), lorryT:build(list, "lorryT"), lorryS:build(list, "lorryS")}; if(sel === "meter" || sel === "lorry") drawMeter(); })
+      fetch("sites.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(list){ list = list.filter(function(x){ return !x.closed && !/北海道エネルギー/.test(x.site||""); }); /* 廃止の現場・うちでやらない現場は出さない */ sites = list; rowsBy = {meter:build(list, "meter"), lorryT:build(list, "lorryT"), lorryS:build(list, "lorryS")}; if(sel === "meter" || sel === "lorry") drawMeter(); })
         .catch(function(){ app.innerHTML = '<button type="button" class="kback" id="kback">← 種類を選び直す</button><div class="card"><p>台帳を読み込めませんでした。</p><p>電波のよい所で開き直してください。</p></div>'; document.getElementById("kback").onclick = function(){ sel = ""; draw(); }; });
     } else if(sel === "kijun"){ drawKijun();
     } else if(sel === "office"){ drawOffice();
