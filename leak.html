@@ -230,6 +230,8 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
 .mapbox.photo{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px}
 .mapbox.photo .pipes.ov{position:static;margin:0 0 4px}
 .mapin{position:relative}
+.ers{position:absolute;background:#fff;pointer-events:none;display:block}
+.mapbox.xok .pipes.ov{position:static;margin:0 0 4px}
 .mapin img.map{border:0}
 .mapbox.photo .wbtn{width:38px;height:38px;border-width:3px}
 .mapbox.photo .wbtn b{font-size:1.2rem}
@@ -527,12 +529,12 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
             var photo = !/\.svg$|^data:image\/svg/i.test(site.map); // 写真の現場図：配管の数字は図の外、タンクは図の下に並べる
             var xmap = /(^|\/)map-x[0-9a-f]+\.svg$/i.test(site.map);
             var hmap = /(^|\/)map-h[0-9a-f]+\.svg$/i.test(site.map) || !!site.ovOK; var xok = !!site.ovOK; // 手作りの図（作り直した分）
-            var mapH = '<div class="mapscroll'+(zoomMap ? ' z' : '')+'"><div class="mapbox'+(photo ? ' photo' : '')+(xmap ? ' xmap' : '')+(hmap ? ' hmap' : '')+(xok ? ' xok' : '')+'">'+pipesHtml+(photo ? '<div class="mapin">' : '')+'<img class="map big" src="'+esc(site.map)+'" alt="'+esc(site.site)+'の現場図">'+r.wells.map(function(w,i){
+            var mapH = '<div class="mapscroll'+(zoomMap ? ' z' : '')+'"><div class="mapbox'+(photo ? ' photo' : '')+(xmap ? ' xmap' : '')+(hmap ? ' hmap' : '')+(xok ? ' xok' : '')+'">'+pipesHtml+(photo || xok ? '<div class="mapin">' : '')+'<img class="map big" src="'+esc(site.map)+'" alt="'+esc(site.site)+'の現場図">'+(xok ? (site.erase||[]).map(function(e){ return '<i class="ers" style="left:'+e[0]+'%;top:'+e[1]+'%;width:'+e[2]+'%;height:'+e[3]+'%"></i>'; }).join('') : '')+r.wells.map(function(w,i){
               var k = "wells."+i, ok = w.st !== "測定" || (w.depth !== "" && w.water !== ""), ng = eNg[k+".st"] || eNg[k+".depth"] || eNg[k+".water"];
               var val = w.st === "測定" ? (w.water !== "" ? w.water : "") : w.st;
               if(i >= pos.length) return "";
               return '<button type="button" class="wbtn'+(ok?' ok':'')+(ng?' ng':'')+'" data-wopen="'+i+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%"><b>'+(i+1)+'</b>'+(val ? '<span>'+esc(val)+'</span>' : '')+'</button>';
-            }).join("")+'@@MAPOV@@'+(photo ? '</div>' : '')+'</div></div>'+ // @@MAPOV@@：タンクを図の上に重ねる場所
+            }).join("")+'@@MAPOV@@'+(photo || xok ? '</div>' : '')+'</div></div>'+ // @@MAPOV@@：タンクを図の上に重ねる場所
               // 図に場所のない検知管と「＋検知管」：図の下に並べる
               '<div class="awells">'+r.wells.map(function(w,i){ if(i < pos.length) return "";
                 var k = "wells."+i, ok = w.st !== "測定" || (w.depth !== "" && w.water !== ""), ng = eNg[k+".st"] || eNg[k+".depth"] || eNg[k+".water"];
