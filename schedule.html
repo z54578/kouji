@@ -411,7 +411,9 @@ html[data-fs="l"] .cc{max-height:150px}
     onScroll(true); drawMe(); fit();
     sc.querySelectorAll(".cc").forEach(function(c){ if(c.scrollHeight > c.clientHeight + 2) c.classList.add("more"); });
   }
-  function toToday(){ var sc = $("sc"), t = sc.querySelector('th[data-col="' + (today < FIRST + "-01" ? FIRST + "-01" : today) + '"]'); if(t){ var lw = sc.querySelector("th.cr").offsetWidth; sc.scrollLeft = Math.max(0, t.offsetLeft - lw - 8); } }
+  // その列が左の名前の列にかくれないところまで横に動かす（見た目の位置で合わせる）
+  function showCol(t){ var sc = $("sc"), cr = sc.querySelector("tbody th.cr") || sc.querySelector("th.cr"); if(!t || !cr) return; var d = t.getBoundingClientRect().left - cr.getBoundingClientRect().right; sc.scrollLeft = Math.max(0, sc.scrollLeft + d - 4); }
+  function toToday(){ showCol($("sc").querySelector('tr.dh th[data-col="' + (today < FIRST + "-01" ? FIRST + "-01" : today) + '"]')); }
   function visMonth(){ var sc = $("sc"), lw = (sc.querySelector("th.cr") || {offsetWidth:90}).offsetWidth, x = sc.scrollLeft + lw + 60, mk = MS[0] || FIRST; starts.forEach(function(s){ if(s.x <= x) mk = s.mk; }); return mk; }
   var lastVis = "";
   function onScroll(force){
@@ -433,7 +435,7 @@ html[data-fs="l"] .cc{max-height:150px}
     var sc = $("sc"), L = pMonths(); if(mk < L[0]) mk = L[0]; if(mk > L[L.length - 1]) mk = L[L.length - 1];
     var t = sc.querySelector('tr.dh th[data-col="' + mk + '-01"]'), lwc = sc.querySelector("th.cr");
     if(!t) return;
-    sc.scrollLeft = Math.max(0, t.offsetLeft - (lwc ? lwc.offsetWidth : 90) - 4); lastVis = ""; onScroll(true); syncSel(mk);
+    showCol(t); lastVis = ""; onScroll(true); syncSel(mk);
   }
   $("mSel").onchange = function(){ goMonth(this.value); };
   $("mPrev").onclick = function(){ goMonth(addM(visMonth(), -1)); };
