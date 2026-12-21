@@ -98,7 +98,7 @@ window.ANM_TEIKI = (function(){
       kyoka: ps.kyoka || "", kyokaNo: ps.kyokaNo || "", kansei: ps.kansei || "",
       shisetsu: ps.shisetsu || (site.site + (site.fac ? " " + site.fac : "")),
       kind: ps.kind || a.kind, hin: ps.hin || a.hin, max: ps.max || a.max, maxUse: ps.maxUse || "", bai: ps.bai || a.bai,
-      meSho: me.sho || "", meName: me.name || "", meKubun: me.kubun || "", meNo: me.no || "",
+      meSho: me.sho || "", meName: me.name || (function(){ try{ return localStorage.getItem("anm-name") || localStorage.getItem("leak-writer") || ""; }catch(e){ return ""; } })(), meKubun: me.kubun || "", meNo: me.no || "",
       hoSho: ps.hoSho || "", hoName: ps.hoName || "",
       exCo: "", exSho: "", exName: "",
       taSho: ps.taSho || "", taName: ps.taName || "", taKubun: ps.taKubun || "", taNo: ps.taNo || ""
@@ -139,7 +139,6 @@ window.ANM_TEIKI = (function(){
     app.querySelectorAll("[data-tkf]").forEach(function(el){ el.oninput = function(){ tk[el.dataset.tkf] = el.value; remember(site, tk); save(); }; });
     app.querySelectorAll("[data-tkx]").forEach(function(el){ el.oninput = function(){ tk.fix[el.dataset.tkx] = el.value; save(); }; });
     app.querySelectorAll("[data-tki]").forEach(function(el){ el.onclick = function(){ var i = +el.dataset.tki; tk.res[i] = NEXT[tk.res[i]] || "○"; save(); redraw(); }; });
-    if(!window.jspdf) loadPdf().catch(function(){});
   }
   function missing(r){ var tk = r.tk; if(!tk) return []; var m = []; if(!tk.meName) m.push("点検実施者の氏名"); return m; }
   function lines(r){
@@ -278,5 +277,34 @@ window.ANM_TEIKI = (function(){
     return Promise.resolve(dl());
     function dl(){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return "download"; }
   }
-  return { ITEMS: ITEMS, html: html, wire: wire, missing: missing, lines: lines, send: send, loadPdf: loadPdf, init: init, _pages: function(site, r){ return [cover(site, r), record(site, r), sheet(site, r)]; } };
+  // メール本文に入れるリンク：押すと事務所のパソコンでPDFができる（中身はリンクの中だけ。ネットの置き場には残らない）
+  var RC = { "○": "o", "×": "x", "－": "-" }, RD = { o: "○", x: "×", "-": "－" };
+  function b64u(str){ var u = new TextEncoder().encode(str), b = ""; for(var i = 0; i < u.length; i++) b += String.fromCharCode(u[i]); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64u(t){ t = t.replace(/-/g, "+").replace(/_/g, "/"); var b = atob(t), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new TextDecoder().decode(u); }
+  function link(site, r){
+    var tk = r.tk || {}, t = {};
+    Object.keys(tk).forEach(function(k){ if(k !== "res" && k !== "fix" && tk[k]) t[k] = tk[k]; });
+    t.res = (tk.res || []).map(function(v){ return RC[v] || "-"; }).join("");
+    var fx = {}; Object.keys(tk.fix || {}).forEach(function(k){ if(tk.fix[k]) fx[k] = tk.fix[k]; }); if(Object.keys(fx).length) t.fix = fx;
+    var p = { s: site.site || "", f: site.fac || "", a: site.addr || "", d: r.date || "", t: t };
+    return new URL("teiki-pdf.html", location.href).href.split("?")[0] + "#" + b64u(JSON.stringify(p));
+  }
+  function fromLink(h){
+    var p = JSON.parse(unb64u(String(h).replace(/^#/, ""))), t = p.t || {};
+    t.res = String(t.res || "").split("").map(function(c){ return RD[c] || "－"; }); t.fix = t.fix || {};
+    return { site: { site: p.s, fac: p.f, addr: p.a, id: "" }, r: { date: p.d, tk: t } };
+  }
+  // 漏洩検査の送信で使う：PDFを作っておく（送る操作はshareMailで）
+  function make(site, r){ var blob = pdfBlob(site, r); return { blob: blob, name: fname(site, r) }; }
+  // PDFを付けてメールを開く（スマホ：アプリを選ぶ画面。宛先はコピー済みなので貼るだけ）。PCなど付けられないときはPDFを保存してから普通のメールを開く
+  function shareMail(p){
+    var f = new File([p.blob], p.name, { type: "application/pdf" });
+    try{ if(navigator.clipboard) navigator.clipboard.writeText(p.to.replace(/,/g, ", ")).catch(function(){}); }catch(e){}
+    if(navigator.canShare && navigator.canShare({ files: [f] })){
+      return navigator.share({ files: [f], title: p.subject, text: p.text }).then(function(){ return "share"; }, function(e){ return e && e.name === "AbortError" ? "cancel" : fb(); });
+    }
+    return Promise.resolve(fb());
+    function fb(){ var a = document.createElement("a"); a.href = URL.createObjectURL(p.blob); a.download = p.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ location.href = p.href; }, 600); return "download"; }
+  }
+  return { ITEMS: ITEMS, html: html, wire: wire, missing: missing, lines: lines, send: send, make: make, shareMail: shareMail, link: link, fromLink: fromLink, pdfBlob: pdfBlob, fname: fname, loadPdf: loadPdf, init: init, _pages: function(site, r){ return [cover(site, r), record(site, r), sheet(site, r)]; } };
 })();

@@ -738,7 +738,7 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
         if(r.mob.length){ L.push(""); L.push("■移動タンク"); r.mob.forEach(function(v,i){ var mv = mobs[i]||{}; L.push((mv["車番"]||("車両"+(i+1)))+"："+v.done+(v.done==="実施" ? "　ステッカーNo."+v.sticker : "")); }); }
       }
       L.push(""); L.push("■特記事項"); L.push(r.noteNone ? "なし" : r.note);
-      if(String(r.mnoteAll||"").trim()){ L.push(""); L.push("■計量器（台帳と違っていた所）"); L.push(r.mnoteAll); } if(site.teiki){ L.push(""); L.push("■定期点検："+(r.teiki ? "あり（記録のPDFは別に送ります）" : "なし")); if(r.teiki && window.ANM_TEIKI) ANM_TEIKI.lines(r).forEach(function(x){ L.push(x); }); }
+      if(String(r.mnoteAll||"").trim()){ L.push(""); L.push("■計量器（台帳と違っていた所）"); L.push(r.mnoteAll); } if(site.teiki){ L.push(""); L.push("■定期点検："+(r.teiki ? "あり" : "なし")); if(r.teiki && window.ANM_TEIKI){ ANM_TEIKI.lines(r).forEach(function(x){ L.push(x); }); L.push("▼定期点検記録のPDF（押すとPDFができます）"); L.push(ANM_TEIKI.link(site, r)); } }
       
       L.push(""); L.push("■台帳の更新"); L.push("前回の日付 → "+fmtJ(r.date)+"／前回No. → "+r.nowNo);
       return L.join("\n");
@@ -750,18 +750,9 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
       var sb = document.getElementById("send"), st = document.getElementById("state");
       if(sb.dataset.busy) return;
       if(window.ANM_PHOTO){ var mp = ANM_PHOTO.missing(site); if(mp.length && !confirm(mp.join("・") + "の写真がまだです。このまま送りますか？\n（この現場でしない検査は、写真の欄の「この現場になし」を押してください）")) return; }
-      if(site.teiki && r.teiki && window.ANM_TEIKI && !sb.dataset.tkdone){
+      if(site.teiki && r.teiki && window.ANM_TEIKI){
+        if(!r.tk.meName && myName) r.tk.meName = myName;
         var tm = ANM_TEIKI.missing(r); if(tm.length){ alert("定期点検の「" + tm.join("・") + "」を入れてください"); var tf = app.querySelector("[data-tkf='meName']"); if(tf) tf.focus(); return; }
-        if(!window.jspdf){ ANM_TEIKI.loadPdf().then(function(){ alert("定期点検のPDFの準備ができました。もう一度「送信」を押してください"); }, function(){ alert("定期点検のPDFを作る部品を読みこめませんでした。電波のある所でもう一度押してください"); }); return; }
-        var td0 = new Date(); r.date = td0.getFullYear()+"-"+("0"+(td0.getMonth()+1)).slice(-2)+"-"+("0"+td0.getDate()).slice(-2);
-        var subj = "【定期点検記録】"+site.site+(site.fac?" "+site.fac:"")+" "+r.date;
-        st.className = "state"; st.textContent = "定期点検のPDFを作っています…";
-        ANM_TEIKI.send(site, r, to, subj).then(function(how){
-          if(how === "cancel"){ st.textContent = "定期点検のPDFは送っていません。もう一度「送信」を押してください"; return; }
-          sb.dataset.tkdone = "1"; st.textContent = how === "download" ? "定期点検のPDFを保存しました。メールに添付してください" : "定期点検のPDFを渡しました";
-          setTimeout(function(){ sb.click(); delete sb.dataset.tkdone; }, 400);
-        });
-        return;
       }
       sb.dataset.busy = "1"; st.className = "state"; st.textContent = "天気を確認中…";
       getWeather(function(w){
@@ -774,7 +765,7 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
     function sendNow(){
       var td = new Date(); r.date = td.getFullYear()+"-"+("0"+(td.getMonth()+1)).slice(-2)+"-"+("0"+td.getDate()).slice(-2); // 日付は送信した日
       if(myName) r.writer = myName;
-      var href = "mailto:"+to+"?subject="+encodeURIComponent("【漏洩検査】"+site.site+(site.fac?" "+site.fac:"")+" "+r.date)+"&body="+encodeURIComponent(body());
+      var href = "mailto:"+to+"?subject="+encodeURIComponent((site.teiki && r.teiki ? "【漏洩検査・定期点検】" : "【漏洩検査】")+site.site+(site.fac?" "+site.fac:"")+" "+r.date)+"&body="+encodeURIComponent(body());
       // 送信と同時に台帳の前回No.・前回の日付を更新して、入力を消す（メールを送り損ねたときのために中身は残しておく）
       done[site.id] = {last:r.date, prevDate:fmtJ(r.date), prevNo:r.nowNo};
       // 全員で共有：この現場は今日検査済み（済証No.・検知管の深さ／地下水）

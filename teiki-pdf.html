@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>定期点検記録のPDF</title>
+<style>
+body{margin:0;background:#ECEEEC;color:#1C2326;font:16px/1.6 "Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+.bar{position:sticky;top:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;background:#1C2326;color:#fff;z-index:2}
+.bar h1{font-size:17px;margin:0 auto 0 0}
+.bar button{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:#fff;color:#1C2326;font:inherit;font-weight:700;cursor:pointer}
+.bar button:disabled{opacity:.5}
+#msg{padding:10px 16px}
+#pages{display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 12px 40px}
+#pages img{width:100%;max-width:760px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+@media print{ .bar,#msg{display:none} body{background:#fff} #pages{padding:0;gap:0} #pages img{max-width:none;box-shadow:none;page-break-after:always;width:100%} @page{size:A4;margin:0} }
+</style>
+</head>
+<body>
+<div class="bar"><h1 id="ttl">定期点検記録</h1><button id="save" disabled>PDFを保存</button><button id="prt" disabled>印刷</button></div>
+<div id="msg">作っています…</div>
+<div id="pages"></div>
+<script src="./teiki.js"></script>
+<script>
+(function(){
+  var msg = document.getElementById("msg"), d;
+  try{ d = ANM_TEIKI.fromLink(location.hash); }catch(e){ msg.textContent = "リンクが壊れています。メールのリンクをもう一度押してください"; return; }
+  var name = d.site.site + (d.site.fac ? " " + d.site.fac : "");
+  document.getElementById("ttl").textContent = "定期点検記録　" + name + "　" + d.r.date;
+  document.title = "定期点検記録 " + name;
+  function show(){
+    ANM_TEIKI._pages(d.site, d.r).forEach(function(c){ var im = new Image(); im.src = c.toDataURL("image/jpeg", 0.92); document.getElementById("pages").appendChild(im); });
+    document.getElementById("prt").disabled = false;
+    document.getElementById("prt").onclick = function(){ window.print(); };
+  }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(show).then(function(){
+    msg.textContent = "3枚（表紙・記録表・点検表）できました。「PDFを保存」で保存、「印刷」で印刷できます";
+    return ANM_TEIKI.loadPdf();
+  }).then(function(){
+    var b = document.getElementById("save"); b.disabled = false;
+    b.onclick = function(){ var blob = ANM_TEIKI.pdfBlob(d.site, d.r), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = ANM_TEIKI.fname(d.site, d.r); document.body.appendChild(a); a.click(); a.remove(); };
+  }).catch(function(){ msg.textContent = "PDFを作る部品を読みこめませんでした。「印刷」から「PDFに保存」を選んでも保存できます"; });
+})();
+</script>
+</body>
+</html>
