@@ -472,6 +472,8 @@ html[data-fs="l"] .cc{max-height:150px}
   var uid = function(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
   function pack(x){ return JSON.stringify([x.d, x.k, x.s, x.o, x.t, x.sub || "", x.tm || "", x.sid || ""]); }
 
+  // 見出しの名前：「k:英 英」「史 史」のように同じ名前が2回出ないようにする
+  function rowTitle(k, c){ var n = String(k || "").replace(/^[sk]:/, ""), p = String((c && c.people) || ""); if(!p) return n; return p.replace(/（.*?）/g, "") === n ? p : n + " " + p; }
   function editCell(ds, k){
     var mk = mOf(ds), cs = (canDept("gyomu") ? crews(mk) : []).concat(canDept("sales") ? SALES.map(function(n){ return rowCrew(mk, {t:"s", n:n}); }) : [], canDept("koji") ? KOJI.map(function(n){ return rowCrew(mk, {t:"k", n:n}); }) : []), d = data(mk), its = cellItems(mk, ds, k).map(function(x){ return Object.assign({}, x); }), off = (d.off[k] || {})[ds] || "";
     var c = anyCrew(mk, k) || {people:""};
@@ -482,12 +484,12 @@ html[data-fs="l"] .cc{max-height:150px}
         '<label>メモ（小さく出る）<input data-f="sub" value="' + esc(x.sub) + '"></label>' +
         '<div class="row"><label>時間<input data-f="tm" value="' + esc(x.tm) + '" placeholder="午前・午後など"></label>' +
         '<label>日<select data-f="d">' + daysOf(mk).map(function(s){ return '<option value="' + s + '"' + (s === x.d ? " selected" : "") + '>' + md(s) + '（' + WD[dayInfo(s).w] + '）</option>'; }).join("") + '</select></label>' +
-        '<label>班・人<select data-f="k">' + cs.map(function(cc){ return '<option value="' + esc(cc.k) + '"' + (cc.k === x.k ? " selected" : "") + '>' + esc(cc.one ? cc.people + "（" + cc.car + "）" : cc.k + " " + cc.people) + '</option>'; }).join("") + '</select></label></div>' +
+        '<label>班・人<select data-f="k">' + cs.map(function(cc){ return '<option value="' + esc(cc.k) + '"' + (cc.k === x.k ? " selected" : "") + '>' + esc(cc.one ? cc.people + "（" + cc.car + "）" : rowTitle(cc.k, cc)) + '</option>'; }).join("") + '</select></label></div>' +
         '<div class="row"><button type="button" class="chip" data-s="案" aria-pressed="' + (x.s !== "決定") + '">案</button><button type="button" class="chip" data-s="決定" aria-pressed="' + (x.s === "決定") + '">決まり</button><span></span><button type="button" class="del" data-del>削除</button></div>' +
         '<div class="by" data-by="' + esc(x.id || "") + '"></div></div>';
     }
     function paint(){
-      open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k === c.people.replace(/（.*?）/g, "") ? k : k + " " + c.people) + '</h3>' +
+      open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(rowTitle(k, c)) + '</h3>' +
         '<div class="ei"><label>この日の班のこと（ミーティング・休みなど。予定の上に小さく出る）<input data-off value="' + esc(off) + '"></label></div>' +
         its.map(row).join("") + '<button type="button" class="add" id="addIt">＋ 予定を追加</button>' +
         '<button type="button" class="main" id="okIt">保存</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="noIt">やめる</button></p>');
@@ -595,7 +597,7 @@ html[data-fs="l"] .cc{max-height:150px}
   }
   function showCell(ds, k){
     var mk = mOf(ds), c = anyCrew(mk, k) || {people:""}, off = (data(mk).off[k] || {})[ds], its = cellItems(mk, ds, k), kn = (/^[sk]:(.+)$/.exec(k) || [])[1], kj = kn ? kojiOn(kn, ds) : [];
-    open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(k + " " + c.people) + '</h3>' + (off ? '<p class="sub">' + esc(off) + '</p>' : "") +
+    open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(rowTitle(k, c)) + '</h3>' + (off ? '<p class="sub">' + esc(off) + '</p>' : "") +
       (its.length || kj.length ? its.map(function(x){ return '<div class="ei" style="gap:2px"><b' + (x.s === "決定" ? "" : ' style="color:var(--plan)"') + '>' + (x.tm ? esc(x.tm) + "　" : "") + esc(x.t) + '</b>' + (x.sub ? '<span class="sub">' + esc(x.sub) + '</span>' : "") + '<span class="sub">' + (x.s === "決定" ? "決まり" : "案（まだ決まっていない）") + '</span>' + goBtns(x) +
         '<div class="cols" role="group" aria-label="色">' + [["", "色なし"], ["1", "連絡済み"], ["2", "売上済み"]].map(function(c){ return '<button type="button" data-cid="' + esc(x.id) + '" data-v="' + c[0] + '" aria-pressed="' + (x.col === c[0]) + '">' + c[1] + '</button>'; }).join("") + '</div></div>'; }).join("") : '<p class="sub">予定なし</p>') +
       kj.map(function(x){ return '<a class="ei kjl" href="./koji.html#j=' + esc(x.id) + '"><b>' + esc(x.t) + '</b><span class="sub">工事管理の工程から（押すと工事の画面へ。編集はそちらで）</span></a>'; }).join("") +
