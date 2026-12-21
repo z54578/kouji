@@ -401,6 +401,7 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
       if(ch && r && r.wells && site.prevWells && r.wells.length < site.prevWells.length){ while(r.wells.length < site.prevWells.length) r.wells.push({st:"", depth:"", water:""}); try{ localStorage.setItem(WK, r.wells.length); }catch(e){} }
       return ch; };
     if(window.ANM_GENBA){ applyShared(ANM_GENBA.inspections()); ANM_GENBA.syncInspections().then(function(m){ if(applyShared(m)){ try{ drawNow(); }catch(e){} } }).catch(function(){}); }
+    var OHM = !!site.teiki;   // ポンプΩ・ローリーΩは定期点検のある現場だけ
     var RK = "leak-rec-v1|"+site.id, r;
     try{ r = JSON.parse(localStorage.getItem(RK)); }catch(e){}
     var resumed = !!(r && r.saved && (r.nowNo || r.pump || r.lorry || (r.wells||[]).some(function(w){ return w.water; }) || (r.tanks||[]).some(function(t){ return t.level || t.rest; })));
@@ -467,8 +468,8 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
       if(!r.nowNo.trim()) add("nowNo","今回No.を入れてください");
       var meas = r.kind !== "資料のみ";
       if(meas){
-        if(!r.pumpNA && !isNum(r.pump)) add("pump","ポンプΩを数字で入れるか「該当なし」を選んでください");
-        if(!r.lorryNA && !isNum(r.lorry)) add("lorry","ローリーΩを数字で入れるか「該当なし」を選んでください");
+        if(OHM && !r.pumpNA && !isNum(r.pump)) add("pump","ポンプΩを数字で入れるか「該当なし」を選んでください");
+        if(OHM && !r.lorryNA && !isNum(r.lorry)) add("lorry","ローリーΩを数字で入れるか「該当なし」を選んでください");
         r.wells.forEach(function(w, i){
           if(!w.st) add("wells."+i+".st","検知管"+(i+1)+"の状態を選んでください");
           else if(w.st === "測定"){
@@ -517,7 +518,7 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
       var useTabs = (ov || auto) && (units.length || r.mob.length);
       if(!useTabs) tab = "tank";
       var oOk = function(k){ return r[k+"NA"] || isNum(r[k]); };
-      var ohmChips = (ov || auto) ? [["pump","ポンプΩ"],["lorry","ローリーΩ"]].map(function(x){ var k = x[0];
+      var ohmChips = OHM && (ov || auto) ? [["pump","ポンプΩ"],["lorry","ローリーΩ"]].map(function(x){ var k = x[0];
         return '<button type="button" class="pp om'+(oOk(k)?' ok':'')+(eNg[k]?' ng':'')+'" data-oopen="'+k+'"><small>'+x[1]+'</small>'+(r[k+"NA"] ? 'なし' : (r[k] !== "" ? esc(r[k]) : '&nbsp;'))+'</button>'; }).join("") : '';
       var pipesHtml = (pipes.length || ohmChips) ? '<div class="pipes'+(ov||auto?' ov':'')+'">'+pipes.map(function(x){ return '<span class="pp"><small>'+x[0]+'</small>'+esc(x[1])+'</span>'; }).join("")+ohmChips+'</div>' : '';
       var h = '<div class="top"><a class="back" href="./index.html" aria-label="メニューに戻る" style="font-size:1.4rem;padding:4px 10px 4px 2px;color:var(--ink)">←</a><h2>'+esc(site.site)+(site.fac ? '<small>'+esc(site.fac)+'</small>' : '')+'</h2>'+
@@ -655,7 +656,7 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
             (units.length ? '<div class="pane mpane"'+(tab !== "meter" ? ' hidden' : '')+'>'+meterList+'</div>' : '')+
             (r.mob.length ? '<div class="pane vpane"'+(tab !== "mob" ? ' hidden' : '')+'>'+mobRows+'</div>' : ''));
         }
-        if(!ov && !auto) h += '<div class="card tight"><div class="ohm" style="margin-top:0"><span class="kl">ポンプΩ</span>'+inp("pump",r.pump,r.pumpNA ? "該当なし" : "数値","decimal").replace('<input','<input class="'+bad("pump")+'"'+(r.pumpNA?' disabled':''))+'<label class="chk sm"><input type="checkbox" data-cb="pumpNA"'+(r.pumpNA?' checked':'')+'>なし</label>'+
+        if(OHM && !ov && !auto) h += '<div class="card tight"><div class="ohm" style="margin-top:0"><span class="kl">ポンプΩ</span>'+inp("pump",r.pump,r.pumpNA ? "該当なし" : "数値","decimal").replace('<input','<input class="'+bad("pump")+'"'+(r.pumpNA?' disabled':''))+'<label class="chk sm"><input type="checkbox" data-cb="pumpNA"'+(r.pumpNA?' checked':'')+'>なし</label>'+
           '<span class="kl">ローリーΩ</span>'+inp("lorry",r.lorry,r.lorryNA ? "該当なし" : "数値","decimal").replace('<input','<input class="'+bad("lorry")+'"'+(r.lorryNA?' disabled':''))+'<label class="chk sm"><input type="checkbox" data-cb="lorryNA"'+(r.lorryNA?' checked':'')+'>なし</label></div>'+msg("pump")+msg("lorry")+'</div><!--ohmend-->';
       }
       h += '<div class="card tight">'+(myName ? '' : '<div class="dw1">'+inp("writer",r.writer,"あなたのフルネーム（最初の1回だけ）").replace('<input','<input aria-label="記入者" class="'+bad("writer")+'"')+'</div>'+msg("writer"))+
@@ -732,7 +733,7 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
       L.push(""); L.push("■今回"); L.push("日付："+r.date+"　天候："+r.weather); L.push("記入者："+r.writer+"　区分："+r.kind); L.push("今回No.："+r.nowNo);
       if(r.kind !== "資料のみ"){
         var gwAuto = r.wells.some(function(w){ return w.st === "測定" && +w.water > 0; }) ? "有" : "無"; // 検知管の地下水から自動
-        L.push("地下水："+(r.wells.length ? gwAuto : (r.gw||"−"))+"　ポンプΩ："+(r.pumpNA?"該当なし":r.pump)+"　ローリーΩ："+(r.lorryNA?"該当なし":r.lorry));
+        L.push("地下水："+(r.wells.length ? gwAuto : (r.gw||"−"))+(OHM ? "　ポンプΩ："+(r.pumpNA?"該当なし":r.pump)+"　ローリーΩ："+(r.lorryNA?"該当なし":r.lorry) : ""));
         if(r.wells.length){ L.push(""); L.push("■漏洩検知管（管の深さ／地下水の高さ mm）"); r.wells.forEach(function(w,i){ L.push((i+1)+"："+(w.st==="測定" ? w.depth+"／"+w.water : w.st)); }); }
         L.push(""); L.push("■タンク（残量ℓ・油面高mm・検水＝タンク内の水の混入）"); r.tanks.forEach(function(t,i){ var st = site.tanks[i]; L.push("No."+st.no+" "+st.oil+" "+st.kl+"KL："+t.rest+"ℓ・"+t.level+"mm・タンク内の水"+t.kensui+(t.kensui==="あり" ? "（"+t.wnote+"mm）" : "")); });
         if(r.mob.length){ L.push(""); L.push("■移動タンク"); r.mob.forEach(function(v,i){ var mv = mobs[i]||{}; L.push((mv["車番"]||("車両"+(i+1)))+"："+v.done+(v.done==="実施" ? "　ステッカーNo."+v.sticker : "")); }); }
