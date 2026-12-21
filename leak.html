@@ -304,8 +304,18 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
 .mapbox.xok .tcell .os,.mapbox.xok .tbtn.tg .os{display:none!important}
 @container (max-width:50px){.mapbox.xok .tcell .ol,.mapbox.xok .tbtn.tg .ol{display:none!important}.mapbox.xok .tcell .os,.mapbox.xok .tbtn.tg .os{display:block!important;font-size:9px!important;white-space:nowrap}.mapbox.xok .tcell b,.mapbox.xok .tbtn.tg b{font-size:10px!important}}
 @container (max-width:100px){.mapbox.xok .tgrp.h .tcell .ol,.mapbox.xok .tbtn.tg.h .ol{display:none!important}.mapbox.xok .tgrp.h .tcell .os,.mapbox.xok .tbtn.tg.h .os{display:block!important;font-size:9px!important;white-space:nowrap}}
+
+.tkcard{margin-top:10px}.tkh{font-size:16px;margin:0 0 4px}.tkhint{font-size:12px;opacity:.75;margin:0 0 8px}
+.tkrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.tkf{flex:1;min-width:120px;display:flex;flex-direction:column;font-size:11px}.tkf span{opacity:.7}.tkf input{font-size:15px;padding:6px;border:1px solid #bbb;border-radius:6px}
+.tksub{font-weight:700;font-size:13px;margin:10px 0 4px}.tksub small{font-weight:400;opacity:.7}
+.tkg{font-size:12px;font-weight:700;margin:8px 0 2px;opacity:.8}.tki{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.tki span{font-size:14px;line-height:1.3}.tki small{display:block;font-size:11px;opacity:.6}
+.tkb{min-width:44px;height:36px;font-size:18px;border-radius:8px;border:2px solid #0E7490;background:#E0F7FF;color:#0B4A5C;font-weight:700}
+.tkb.ng{border-color:#B91C1C;background:#FEE2E2;color:#7F1D1D}.tkb.na{border-color:#999;background:#f2f2f2;color:#555}
+.tkfix{width:100%;margin:2px 0 6px;font-size:14px;padding:6px;border:1px solid #B91C1C;border-radius:6px}
 </style>
 <script src="./genba.js"></script>
+<script src="./teiki.js"></script>
 <!-- 写真（photo.js）は、使うときに読み込みを戻す --><!-- <script src="./photo.js"></script> -->
 </head>
 <body>
@@ -651,7 +661,8 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
       h += '<div class="card tight">'+(myName ? '' : '<div class="dw1">'+inp("writer",r.writer,"あなたのフルネーム（最初の1回だけ）").replace('<input','<input aria-label="記入者" class="'+bad("writer")+'"')+'</div>'+msg("writer"))+
         '<div class="wk">'+(wState === "fail" ? '<span class="kl">天候</span>'+mini("weather",["晴","曇","雨","雪"],r.weather) : '')+mini("kind",["検査","資料のみ"],r.kind)+'</div>'+msg("weather")+msg("kind")+
         '<div class="nowrow" style="margin-top:8px">'+inp("nowNo",r.nowNo,"今回No.（前回 "+(site.prevNo||"不明").replace(/^(No|№)[,.\s]*/i,"")+"）").replace('<input','<input aria-label="今回No." class="'+bad("nowNo")+'"')+'</div>'+msg("nowNo");
-      h += '<div class="nrow"><button type="button" class="chip tk" data-tk="1" aria-pressed="'+!!r.teiki+'">定期点検</button>'+inp("note",r.note,r.noteNone ? "特記事項：なし" : "特記事項").replace('<input','<input aria-label="特記事項" class="'+bad("note")+'"')+'<label class="chk sm"><input type="checkbox" data-cb="noteNone"'+(r.noteNone?' checked':'')+'>なし</label></div>'+msg("note")+'</div>';
+      h += '<div class="nrow">'+(site.teiki ? '<button type="button" class="chip tk" data-tk="1" aria-pressed="'+!!r.teiki+'">定期点検</button>' : '')+inp("note",r.note,r.noteNone ? "特記事項：なし" : "特記事項").replace('<input','<input aria-label="特記事項" class="'+bad("note")+'"')+'<label class="chk sm"><input type="checkbox" data-cb="noteNone"'+(r.noteNone?' checked':'')+'>なし</label></div>'+msg("note")+'</div>';
+      if(site.teiki && r.teiki && window.ANM_TEIKI) h += ANM_TEIKI.html(site, r);
       if(window.ANM_PHOTO) h += ANM_PHOTO.html(site);
       if(justSent === site.id){ var ls = {}; try{ ls = JSON.parse(localStorage.getItem("leak-sent|"+site.id)) || {}; }catch(x){} var bn = '<div class="resume"><span>送信画面を開きました。前回No.を「'+esc(ls.no||"")+'」に更新しました</span>'+(ls.href ? '<a class="act sm" href="'+esc(ls.href)+'">メールをもう一度開く</a>' : '')+'</div>'+nextHtml(nextSite); h = h.replace('@@TOP@@', bn); resumed = false; }
       if(resumed){ var sd = new Date(r.saved); h = h.replace('@@TOP@@', '<div class="resume"><span>途中の入力から続けています（'+(sd.getMonth()+1)+'/'+sd.getDate()+' '+sd.getHours()+':'+("0"+sd.getMinutes()).slice(-2)+' 保存）</span><button type="button" id="fresh">削除して最初から</button></div>'); }
@@ -680,6 +691,7 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
       app.querySelectorAll("[data-wopen]").forEach(function(b){ b.onclick = function(){ reopen(+b.dataset.wopen); }; });
       app.querySelectorAll("[data-wgo]").forEach(function(b){ b.onclick = function(){ reopen(+b.dataset.wgo); }; });
       var tk = app.querySelector("[data-tk]"); if(tk) tk.onclick = function(){ r.teiki = !r.teiki; save(); var y = window.scrollY; draw(); window.scrollTo(0,y); };
+      if(site.teiki && r.teiki && window.ANM_TEIKI) ANM_TEIKI.wire(app, site, r, save, function(){ var y = window.scrollY; draw(); window.scrollTo(0,y); });
       var ib = app.querySelector("[data-info]"); if(ib) ib.onclick = function(){ showInfo = !showInfo; var y = window.scrollY; draw(); window.scrollTo(0,y); };
       app.querySelectorAll("[data-oopen]").forEach(function(b){ b.onclick = function(){ openW = -1; openT = -1; openM = -1; openO = b.dataset.oopen; var y = window.scrollY; draw(); window.scrollTo(0,y); var f = app.querySelector(".sheet .wfocus"); if(f) f.focus(); }; });
       var mz = app.querySelector("[data-mapzoom]"); if(mz) mz.onclick = function(){ zoomMap = !zoomMap; try{ localStorage.setItem("leak-mapzoom", zoomMap ? "1" : ""); }catch(e){} var y = window.scrollY; draw(); window.scrollTo(0,y); };
@@ -726,7 +738,7 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
         if(r.mob.length){ L.push(""); L.push("■移動タンク"); r.mob.forEach(function(v,i){ var mv = mobs[i]||{}; L.push((mv["車番"]||("車両"+(i+1)))+"："+v.done+(v.done==="実施" ? "　ステッカーNo."+v.sticker : "")); }); }
       }
       L.push(""); L.push("■特記事項"); L.push(r.noteNone ? "なし" : r.note);
-      if(String(r.mnoteAll||"").trim()){ L.push(""); L.push("■計量器（台帳と違っていた所）"); L.push(r.mnoteAll); } L.push("定期点検："+(r.teiki ? "あり" : "なし"));
+      if(String(r.mnoteAll||"").trim()){ L.push(""); L.push("■計量器（台帳と違っていた所）"); L.push(r.mnoteAll); } if(site.teiki){ L.push(""); L.push("■定期点検："+(r.teiki ? "あり（記録のPDFは別に送ります）" : "なし")); if(r.teiki && window.ANM_TEIKI) ANM_TEIKI.lines(r).forEach(function(x){ L.push(x); }); }
       
       L.push(""); L.push("■台帳の更新"); L.push("前回の日付 → "+fmtJ(r.date)+"／前回No. → "+r.nowNo);
       return L.join("\n");
@@ -738,6 +750,19 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
       var sb = document.getElementById("send"), st = document.getElementById("state");
       if(sb.dataset.busy) return;
       if(window.ANM_PHOTO){ var mp = ANM_PHOTO.missing(site); if(mp.length && !confirm(mp.join("・") + "の写真がまだです。このまま送りますか？\n（この現場でしない検査は、写真の欄の「この現場になし」を押してください）")) return; }
+      if(site.teiki && r.teiki && window.ANM_TEIKI && !sb.dataset.tkdone){
+        var tm = ANM_TEIKI.missing(r); if(tm.length){ alert("定期点検の「" + tm.join("・") + "」を入れてください"); var tf = app.querySelector("[data-tkf='meName']"); if(tf) tf.focus(); return; }
+        if(!window.jspdf){ ANM_TEIKI.loadPdf().then(function(){ alert("定期点検のPDFの準備ができました。もう一度「送信」を押してください"); }, function(){ alert("定期点検のPDFを作る部品を読みこめませんでした。電波のある所でもう一度押してください"); }); return; }
+        var td0 = new Date(); r.date = td0.getFullYear()+"-"+("0"+(td0.getMonth()+1)).slice(-2)+"-"+("0"+td0.getDate()).slice(-2);
+        var subj = "【定期点検記録】"+site.site+(site.fac?" "+site.fac:"")+" "+r.date;
+        st.className = "state"; st.textContent = "定期点検のPDFを作っています…";
+        ANM_TEIKI.send(site, r, to, subj).then(function(how){
+          if(how === "cancel"){ st.textContent = "定期点検のPDFは送っていません。もう一度「送信」を押してください"; return; }
+          sb.dataset.tkdone = "1"; st.textContent = how === "download" ? "定期点検のPDFを保存しました。メールに添付してください" : "定期点検のPDFを渡しました";
+          setTimeout(function(){ sb.click(); delete sb.dataset.tkdone; }, 400);
+        });
+        return;
+      }
       sb.dataset.busy = "1"; st.className = "state"; st.textContent = "天気を確認中…";
       getWeather(function(w){
         delete sb.dataset.busy;
