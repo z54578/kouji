@@ -186,13 +186,14 @@ html[data-fs="l"] .cc{max-height:150px}
 .pt .it{border-radius:0;padding:0 1px 0 2px;margin:0 0 1px;border-left-width:2px!important;font-size:inherit}
 .pt tr{break-inside:avoid}
 .pt .it small{font-size:5.6pt}.pt .off{font-size:6pt;color:#333}
+.mbar{gap:6px}.msel{flex:1;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:1rem;text-align:center;text-align-last:center}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div id="note"></div>
   <div class="msg noprint" id="inst" hidden><b>予定表だけをホーム画面に置けます</b><div id="instT" class="sub" style="margin:6px 0 8px"></div><div class="row"><button type="button" class="tb" id="instGo" hidden>ホーム画面に置く</button><button type="button" class="tb" id="instNo" style="flex:none">閉じる</button></div></div>
-  <div class="top noprint" id="meBar"></div><b id="mt" hidden></b><span id="who" hidden></span>
+  <div class="top noprint" id="meBar"></div><div class="top noprint mbar" id="mBar"><button type="button" class="ib" id="mPrev" aria-label="前の月">◀ 前</button><select id="mSel" class="msel" aria-label="月を選ぶ"></select><button type="button" class="ib" id="mNext" aria-label="次の月">次 ▶</button></div><b id="mt" hidden></b><span id="who" hidden></span>
     <div class="scroll" id="sc"></div>
   <div id="memo"></div>
   <div id="pa"></div>
@@ -267,7 +268,7 @@ html[data-fs="l"] .cc{max-height:150px}
 
   // ---- 横に続く1本の表（開いた日が基準。過去にも未来にも動かせる） ----
   function pMonths(){ var out = [], m = FIRST, end = (+mOf(today).slice(0,4) + 1) + "-12"; while(m <= end){ out.push(m); m = addM(m, 1); } return out; }
-  function months(){ var last = FIRST; Object.keys(D).forEach(function(mk){ if(crews(mk).length && mk > last) last = mk; }); var t = addM(mOf(today), 2); if(t > last) last = t; var out = [], m = FIRST; while(m <= last && out.length < 60){ out.push(m); m = addM(m, 1); } return out; }
+  function months(){ var last = pMonths().slice(-1)[0]; Object.keys(D).forEach(function(mk){ if(crews(mk).length && mk > last) last = mk; }); var t = addM(mOf(today), 2); if(t > last) last = t; var out = [], m = FIRST; while(m <= last && out.length < 60){ out.push(m); m = addM(m, 1); } return out; }
   // 行は「上から何番目の班か」。月で班が変わっても同じ行（例：1〜4月の③葵 → 5月からの⑥匡・葵）
   function rowKeys(ms){ var n = 0; ms.forEach(function(mk){ n = Math.max(n, crews(mk).length); }); var out = []; for(var i = 0; i < n; i++) out.push(i); return out; }
   function deptOf(n){ return SALES.indexOf(n) >= 0 ? "sales" : KOJI.indexOf(n) >= 0 ? "koji" : "gyomu"; }
@@ -416,11 +417,27 @@ html[data-fs="l"] .cc{max-height:150px}
   function onScroll(force){
     var mk = visMonth(); if(!force && mk === lastVis) return; lastVis = mk; cur = mk;
     $("mt").textContent = mk.slice(0,4) + "年" + (+mk.slice(5)) + "月";
+    syncSel(mk);
     $("sc").querySelectorAll("tbody th.cr[data-slot]").forEach(function(th){ th.innerHTML = crewLabel(mk, +th.dataset.slot); th.classList.toggle("mine", isMine(crews(mk)[+th.dataset.slot])); });
     $("sc").querySelectorAll("tbody th.cr[data-row]").forEach(function(th){ var a = th.dataset.row.split(":"); th.classList.toggle("mine", a[1] === ME); });
     $("memo").innerHTML = "";   // 月のメモはなし（12/17）
   }
   $("sc").addEventListener("scroll", function(){ onScroll(false); }, {passive:true});
+  // 月を選ぶ（ドラムロール）・前の月・次の月
+  function syncSel(mk){
+    var sel = $("mSel"), L = pMonths();
+    if(sel.options.length !== L.length) sel.innerHTML = L.map(function(m){ return '<option value="' + m + '">' + m.slice(0,4) + '年' + (+m.slice(5)) + '月</option>'; }).join("");
+    sel.value = mk; $("mPrev").disabled = mk <= L[0]; $("mNext").disabled = mk >= L[L.length - 1];
+  }
+  function goMonth(mk){
+    var sc = $("sc"), L = pMonths(); if(mk < L[0]) mk = L[0]; if(mk > L[L.length - 1]) mk = L[L.length - 1];
+    var t = sc.querySelector('tr.dh th[data-col="' + mk + '-01"]'), lwc = sc.querySelector("th.cr");
+    if(!t) return;
+    sc.scrollLeft = Math.max(0, t.offsetLeft - (lwc ? lwc.offsetWidth : 90) - 4); lastVis = ""; onScroll(true); syncSel(mk);
+  }
+  $("mSel").onchange = function(){ goMonth(this.value); };
+  $("mPrev").onclick = function(){ goMonth(addM(visMonth(), -1)); };
+  $("mNext").onclick = function(){ goMonth(addM(visMonth(), 1)); };
   function fit(){ var sc = $("sc"), top = sc.getBoundingClientRect().top + (window.scrollY || 0); sc.style.maxHeight = Math.max(320, window.innerHeight - top - 10) + "px"; }
   window.addEventListener("resize", fit);
   $("meBar").addEventListener("click", function(e){ var b = e.target.closest("[data-act]"); if(!b) return; if(b.dataset.act === "tdy") toToday(); else if(b.dataset.act === "set") showSet(); else doPrint(); });
@@ -587,7 +604,7 @@ html[data-fs="l"] .cc{max-height:150px}
   $("who").textContent = MYD.length ? "（" + me + "：" + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + "を編集できます）" : "";
   if(!tok) alertMsg("このスマホにはまだ合い言葉が入っていないので、予定表を見られません。ホーム画面の右上の ⚙ から入れてください。");
   kojiLoad();
-  (function(){ var m = FIRST, last = addM(mOf(today) < FIRST ? FIRST : mOf(today), 11); while(m <= last){ load(m); m = addM(m, 1); } })();
+  (function(){ var m = FIRST, last = addM(mOf(today) < FIRST ? FIRST : mOf(today), 11), e = pMonths().slice(-1)[0]; if(e > last) last = e; while(m <= last){ load(m); m = addM(m, 1); } })();
   draw();
 
   // ---- 予定表だけをホーム画面に（ANMとは別のアイコン） ----
