@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<meta name="theme-color" content="#1C2326">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<title>漏洩検査の見積</title>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--focus:#1F4E8C;--ok:#2E7D4F;--ng:#B42318;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:8px 12px 120px}
+h1{font-size:1.15rem;margin:6px 0}
+.sub{color:var(--muted);font-size:.85rem}
+.tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);margin:8px 0}
+.tabs button{flex:1;min-height:46px;border:0;background:transparent;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.card.off{opacity:.45}
+.hd{display:flex;gap:8px;align-items:flex-start}
+.hd input[type=checkbox]{width:26px;height:26px;margin:2px 0 0;flex:none}
+.nm{font-weight:700}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.f{display:flex;flex-direction:column;font-size:.75rem;color:var(--muted);flex:1;min-width:140px}
+.f input,.f select{font:inherit;font-size:1rem;color:var(--ink);min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+table.ln{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem}
+table.ln th{font-size:.75rem;color:var(--muted);font-weight:400;text-align:left;padding:2px}
+table.ln td{padding:2px}
+table.ln input{width:100%;font:inherit;min-height:38px;padding:2px 6px;border:1px solid var(--line);border-radius:6px}
+table.ln td.n input{text-align:right}
+.x{min-height:38px;min-width:38px;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;font:inherit}
+.lns{margin-top:8px}.li{border-top:1px dashed var(--line);padding:6px 0}.li input{font:inherit;min-height:40px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;width:100%}.li .ds{margin-bottom:4px}.lr{display:flex;gap:6px;align-items:flex-end}.lr label{display:flex;flex-direction:column;font-size:.72rem;color:var(--muted);flex:1}.lr label:nth-child(2){flex:.6}.lr .nu{text-align:right}
+.add{margin-top:6px;min-height:38px;border:1px dashed var(--line);border-radius:8px;background:transparent;font:inherit;font-weight:700;cursor:pointer;padding:0 12px}
+.tot{text-align:right;font-weight:700;margin-top:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center}
+.bar button,.btn{min-height:50px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.s{min-height:38px;padding:0 10px;font-size:.85rem}
+.msg{background:#FFF6CC;border:1px solid #D9A400;border-radius:10px;padding:10px 12px;margin:8px 0}
+.tag{display:inline-block;font-size:.72rem;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:4px;color:var(--muted)}
+.st{display:flex;gap:4px}
+.st button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:.85rem;cursor:pointer}
+.st button[aria-pressed="true"].o{background:var(--ok);color:#fff;border-color:var(--ok)}
+.st button[aria-pressed="true"].n{background:var(--ng);color:#fff;border-color:var(--ng)}
+.ql{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.ql:first-child{border-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="ttl">漏洩検査の見積</h1>
+  <div class="tabs"><button type="button" data-tab="make" aria-pressed="true">見積を作る</button><button type="button" data-tab="list" aria-pressed="false">作った見積・受注</button></div>
+  <div id="note"></div>
+  <div id="main"></div>
+</div>
+<div class="bar" id="bar"></div>
+<script src="./share.js"></script>
+<script src="./mitsumori.js"></script>
+<script>
+(function(){
+  var M = ANM_MIT, $ = function(id){ return document.getElementById(id); };
+  var esc = function(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var pad = function(n, k){ n = String(n); while(n.length < (k || 2)) n = "0" + n; return n; };
+  var d0 = new Date(), TODAY = d0.getFullYear() + "-" + pad(d0.getMonth() + 1) + "-" + pad(d0.getDate());
+  var get = function(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
+  var tab = "make", SITES = {}, WORK = [], IMG = null;
+  // 共有：見積-設定（ロゴ・印・お客さんの住所）、見積-YYYY-MM（その月に作った見積）
+  var SET = {logo:"", stamp:"", price:"", cust:{}}, Q = {}, loadedQ = {};
+  function useSet(){ if(!window.ANM_SHARE) return Promise.resolve(); return Promise.resolve(ANM_SHARE.use("見積-設定", {name:"見積の設定（ロゴ・印・お客さんの住所）", get:function(){ return SET; }, set:function(o){ SET = {logo:o.logo || "", stamp:o.stamp || "", price:o.price || "", cust:o.cust || {}}; IMG = null; if(SET.price) M.setPrice(SET.price); }})).catch(function(){}); }
+  function qKey(mk){ return "見積-" + mk; }
+  function useQ(mk){
+    if(loadedQ[mk]) return loadedQ[mk]; Q[mk] = Q[mk] || {q:{}};
+    loadedQ[mk] = !window.ANM_SHARE ? Promise.resolve() : Promise.resolve(ANM_SHARE.use(qKey(mk), {name:"見積 " + mk.replace("-", "年") + "月", get:function(){ return Q[mk]; }, set:function(o){ Q[mk] = {q:o.q || {}}; if(tab === "list") draw(); }})).catch(function(){});
+    return loadedQ[mk];
+  }
+  function changedQ(mk){ if(window.ANM_SHARE) ANM_SHARE.changed(qKey(mk)); }
+  function changedSet(){ if(window.ANM_SHARE) ANM_SHARE.changed("見積-設定"); }
+  function imgs(){ if(IMG) return Promise.resolve(IMG); return Promise.all([M.loadImg(SET.logo), M.loadImg(SET.stamp)]).then(function(a){ IMG = {logo:a[0], stamp:a[1]}; return IMG; }); }
+  function custOf(name){ var c = SET.cust[name]; if(typeof c === "string"){ try{ c = JSON.parse(c); }catch(e){ c = null; } } return c || {}; }
+
+  // 漏洩検査の一覧から来た現場（sessionStorage：mit-pick = {label, list:[{id, due}]}）
+  var pick = {label:"", list:[]}; try{ pick = JSON.parse(sessionStorage.getItem("mit-pick")) || pick; }catch(e){}
+  function build(){
+    WORK = pick.list.map(function(p){
+      var s = SITES[p.id]; if(!s) return null;
+      var to = M.toOf(s), c = custOf(to), kind = M.kindOf(s);
+      return {id:s.id, s:s, on:true, kind:kind, to:to, zip:c.zip || "", addr:c.addr || "", due:p.due || "", lines:M.lines(s, kind), hand:false};
+    }).filter(Boolean);
+  }
+  function lineRow(w, i, x){
+    var a = function(c, v, cls, im){ return '<input' + (im ? ' inputmode="numeric"' : '') + (cls ? ' class="' + cls + '"' : '') + ' data-w="' + w + '" data-l="' + i + '" data-c="' + c + '" value="' + esc(v) + '">'; };
+    return '<div class="li">' + a(0, x[0], "ds") + '<div class="lr"><label>数量' + a(1, x[1], "nu", 1) + '</label><label>単位' + a(2, x[2], "un") + '</label><label>単価' + a(3, x[3], "nu", 1) + '</label><button type="button" class="x" data-del="' + w + ':' + i + '" aria-label="この行を消す">×</button></div></div>';
+  }
+  function drawMake(){
+    if(!pick.list.length){ $("main").innerHTML = '<div class="msg">漏洩検査の一覧で月を開いて、「この月の見積を一斉作成」を押してください。</div>'; $("bar").innerHTML = ""; return; }
+    $("ttl").textContent = "見積を一斉作成　" + pick.label;
+    var on = WORK.filter(function(w){ return w.on; });
+    var h = (M.hasPrice() ? '' : '<div class="msg">単価表を読みこめていないので、単価が空です。合い言葉を入れて、電波のある所で開き直してください。</div>') + '<p class="sub">' + WORK.length + '件の現場。単価は価格表（2026.1.23）の従来顧客の最低額で入っています。直してから下の「見積書を作る」を押してください。作らない現場はチェックを外します。</p>' +
+      '<div class="row"><label class="f">見積日<input type="date" id="qd" value="' + esc(TODAY) + '"></label><label class="f">有効期限（なくてもよい）<input type="date" id="qv" value=""></label></div>';
+    WORK.forEach(function(w, i){
+      var s = w.s, tot = M.sum(w.lines);
+      h += '<div class="card' + (w.on ? "" : " off") + '"><div class="hd"><input type="checkbox" data-on="' + i + '"' + (w.on ? " checked" : "") + ' aria-label="この現場の見積を作る"><div style="flex:1"><div class="nm">' + esc(s.site) + (s.fac ? "　" + esc(s.fac) : "") + '</div><div class="sub">' + esc(s.addr || "") + '　期限 ' + esc(w.due || "不明") + '　タンク' + (s.tanks || []).length + '基' + (s.teiki ? '<span class="tag">定期点検</span>' : '') + (/二重殻/.test(s.shell || "") ? '<span class="tag">二重殻</span>' : '') + '</div></div></div>' +
+        '<div class="row"><label class="f">宛名（御中の前）<input data-k="to" data-w="' + i + '" value="' + esc(w.to) + '"></label><label class="f" style="max-width:150px">種類<select data-k="kind" data-w="' + i + '">' + M.KINDS.map(function(k){ return '<option' + (k === w.kind ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select></label></div>' +
+        '<div class="row"><label class="f" style="max-width:130px">郵便番号<input data-k="zip" data-w="' + i + '" value="' + esc(w.zip) + '" inputmode="numeric"></label><label class="f">宛先の住所（1回入れると覚えます）<input data-k="addr" data-w="' + i + '" value="' + esc(w.addr) + '"></label></div>' +
+        '<div class="lns">' + w.lines.map(function(x, j){ return lineRow(i, j, x); }).join("") + '</div>' +
+        '<button type="button" class="add" data-add="' + i + '">＋ 行を足す</button><div class="tot">税抜 ' + M.yen(tot) + '円　税込 ' + M.yen(tot + M.tax(tot)) + '円</div></div>';
+    });
+    $("main").innerHTML = h;
+    $("bar").innerHTML = '<button type="button" id="go">見積書を作る（' + on.length + '件）</button>';
+    $("go").onclick = makeAll;
+  }
+  // 番号を付けて保存し、PDFを出す
+  function makeAll(){
+    var on = WORK.filter(function(w){ return w.on; }); if(!on.length) return alert("作る現場がありません");
+    var qd = $("qd").value || TODAY, qv = $("qv").value || "", mk = qd.slice(0, 7), yymm = qd.slice(2, 4) + qd.slice(5, 7);
+    $("go").disabled = true; $("go").textContent = "番号を付けています…";
+    Promise.all([useQ(mk), M.loadPdf(), imgs()]).then(function(){
+      var bank = Q[mk].q, n = 0;
+      Object.keys(bank).forEach(function(no){ var k = +String(no).split("-")[2] || 0; if(k > n) n = k; });
+      var made = on.map(function(w){
+        n++; var no = "M-" + yymm + "-" + pad(n, 3);
+        // 住所はお客さんごとに覚える
+        if(w.zip || w.addr){ SET.cust[w.to] = JSON.stringify({zip:w.zip, addr:w.addr}); }
+        var q = {no:no, date:qd, valid:qv, to:w.to, zip:w.zip, addr:w.addr, site:w.id, siteName:w.s.site + (w.s.fac ? " " + w.s.fac : ""), title:"地下タンク漏洩検査一式", lines:w.lines, due:w.due, st:"", fr:"", by:get("anm-name")};
+        bank[no] = {d:qd, to:w.to, site:w.id, name:q.siteName, due:w.due, valid:qv, zip:w.zip, addr:w.addr, lines:JSON.stringify(w.lines), sum:String(M.sum(w.lines)), st:"", fr:"", by:q.by};
+        return q;
+      });
+      changedQ(mk); changedSet();
+      LAST = made; showMade();
+    }).catch(function(){ alert("PDFを作る部品を読みこめませんでした。電波のある所でもう一度押してください"); $("go").disabled = false; $("go").textContent = "見積書を作る"; });
+  }
+  var LAST = [];
+  function fname(q){ return "見積書_" + q.no + "_" + String(q.to).replace(/[\\\/:*?"<>|\s]+/g, "") + ".pdf"; }
+  function dl(blob, name){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  function shareOne(q){
+    var blob = M.pdf([q], IMG), f = new File([blob], fname(q), {type:"application/pdf"});
+    if(navigator.canShare && navigator.canShare({files:[f]})) return navigator.share({files:[f], title:"見積書 " + q.no, text:q.to + " 御中\n地下タンク漏洩検査のお見積りをお送りします。"}).catch(function(){});
+    dl(blob, fname(q));
+  }
+  function showMade(){
+    $("ttl").textContent = "見積書ができました（" + LAST.length + "件）";
+    var h = '<div class="card"><p style="margin:0 0 8px">番号を付けて保存しました。FAXや印刷は「まとめてPDF」、メールで送るときは現場ごとの「PDF」を使ってください。</p><button type="button" class="btn" id="all">まとめてPDF（FAX・印刷用）</button></div><div class="card">' +
+      LAST.map(function(q, i){ return '<div class="ql"><div><b>' + esc(q.no) + '</b>　' + esc(q.to) + ' 御中<div class="sub">' + esc(q.siteName) + '　税込 ' + M.yen(M.sum(q.lines) + M.tax(M.sum(q.lines))) + '円</div></div><button type="button" class="btn s" data-one="' + i + '">PDF</button></div>'; }).join("") + '</div>';
+    $("main").innerHTML = h; $("bar").innerHTML = '<button type="button" class="btn g" id="back2">作った見積・受注を見る</button>';
+    $("all").onclick = function(){ dl(M.pdf(LAST, IMG), "見積書まとめ_" + LAST[0].no + "～" + LAST[LAST.length - 1].no + ".pdf"); };
+    $("back2").onclick = function(){ setTab("list"); };
+    sessionStorage.removeItem("mit-pick"); pick = {label:"", list:[]};
+  }
+
+  // ---- 作った見積・受注 ----
+  var LM = TODAY.slice(0, 7);
+  function addM(mk, n){ var y = +mk.slice(0, 4), m = +mk.slice(5) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + "-" + pad(m + 1); }
+  function drawList(){
+    $("ttl").textContent = "作った見積・受注";
+    var bank = (Q[LM] || {q:{}}).q, nos = Object.keys(bank).filter(function(no){ return bank[no] && bank[no].d; }).sort();
+    var h = '<div class="row" style="align-items:center"><button type="button" class="btn g s" id="pm">◀ 前の月</button><b style="flex:1;text-align:center">' + LM.slice(0, 4) + '年' + (+LM.slice(5)) + '月に作った見積</b><button type="button" class="btn g s" id="nm">次の月 ▶</button></div>';
+    if(!nos.length) h += '<div class="card sub">この月に作った見積はありません。</div>';
+    else h += '<div class="card">' + nos.map(function(no){ var x = bank[no], sm = +x.sum || 0;
+      return '<div class="ql"><div><b>' + esc(no) + '</b>　' + esc(x.to) + ' 御中' + '<div class="sub">' + esc(x.name) + '　' + esc(x.d) + '　税込 ' + M.yen(sm + M.tax(sm)) + '円</div></div>' +
+        '<div class="st"><button type="button" class="o" data-st="' + esc(no) + ':受注" aria-pressed="' + (x.st === "受注") + '">受注</button><button type="button" class="n" data-st="' + esc(no) + ':失注" aria-pressed="' + (x.st === "失注") + '">失注</button><button type="button" data-pdf="' + esc(no) + '">PDF</button></div></div>'; }).join("") + '</div>';
+    var cnt = {受注:0, 失注:0}; nos.forEach(function(no){ if(cnt[bank[no].st] != null) cnt[bank[no].st]++; });
+    $("main").innerHTML = h;
+    $("bar").innerHTML = nos.length ? '<div style="align-self:center;font-weight:700">' + nos.length + '件　受注 ' + cnt["受注"] + '・失注 ' + cnt["失注"] + '・返事待ち ' + (nos.length - cnt["受注"] - cnt["失注"]) + '</div>' : '';
+    $("pm").onclick = function(){ LM = addM(LM, -1); useQ(LM).then(draw); draw(); };
+    $("nm").onclick = function(){ LM = addM(LM, 1); useQ(LM).then(draw); draw(); };
+  }
+  function pdfOf(no){
+    var x = Q[LM].q[no], L = []; try{ L = JSON.parse(x.lines); }catch(e){}
+    var q = {no:no, date:x.d, valid:x.valid, to:x.to, zip:x.zip, addr:x.addr, lines:L, due:x.due};
+    Promise.all([M.loadPdf(), imgs()]).then(function(){ shareOne(q); });
+  }
+
+  function draw(){ document.querySelectorAll("[data-tab]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.tab === tab); }); if(tab === "make"){ if(LAST.length) showMade(); else drawMake(); } else drawList(); }
+  function setTab(t){ tab = t; if(t === "list") useQ(LM).then(draw); draw(); }
+  document.querySelectorAll("[data-tab]").forEach(function(b){ b.onclick = function(){ setTab(b.dataset.tab); }; });
+
+  // 入力
+  document.addEventListener("input", function(e){
+    var t = e.target, w = WORK[+t.dataset.w]; if(!w) return;
+    if(t.dataset.l != null){ var c = +t.dataset.c, v = t.value; w.lines[+t.dataset.l][c] = (c === 1 || c === 3) ? (v.replace(/[^\d.-]/g, "") === "" ? "" : +v.replace(/[^\d.-]/g, "")) : v; w.hand = true;
+      var tot = M.sum(w.lines), el = t.closest(".card").querySelector(".tot"); if(el) el.textContent = "税抜 " + M.yen(tot) + "円　税込 " + M.yen(tot + M.tax(tot)) + "円"; return; }
+    if(t.dataset.k === "to"){ w.to = t.value; var c2 = custOf(w.to); if(c2.zip || c2.addr){ w.zip = c2.zip || ""; w.addr = c2.addr || ""; var card = t.closest(".card"); card.querySelector('[data-k="zip"]').value = w.zip; card.querySelector('[data-k="addr"]').value = w.addr; } }
+    if(t.dataset.k === "zip") w.zip = t.value;
+    if(t.dataset.k === "addr") w.addr = t.value;
+  });
+  document.addEventListener("change", function(e){
+    var t = e.target;
+    if(t.dataset.on != null){ WORK[+t.dataset.on].on = t.checked; drawMake(); return; }
+    if(t.dataset.k === "kind"){ var w = WORK[+t.dataset.w]; w.kind = t.value; if(!w.hand || confirm("種類を変えると、明細を価格表の金額に戻します。いいですか？")){ w.lines = M.lines(w.s, w.kind); w.hand = false; } drawMake(); }
+  });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.add != null){ WORK[+b.dataset.add].lines.push(["", 1, "式", ""]); drawMake(); }
+    if(b.dataset.del){ var a = b.dataset.del.split(":"); WORK[+a[0]].lines.splice(+a[1], 1); WORK[+a[0]].hand = true; drawMake(); }
+    if(b.dataset.one != null){ shareOne(LAST[+b.dataset.one]); }
+    if(b.dataset.st){ var p = b.dataset.st.split(":"), x = Q[LM].q[p[0]]; x.st = x.st === p[1] ? "" : p[1]; changedQ(LM); draw(); }
+    if(b.dataset.pdf){ pdfOf(b.dataset.pdf); }
+  });
+
+  if(!get("anken-token")) $("note").innerHTML = '<div class="msg">このスマホにはまだ合い言葉が入っていないので、作った見積はこの端末の中だけに残ります。ホーム画面の右上の ⚙ から入れてください。</div>';
+  fetch("./sites.json").then(function(r){ return r.json(); }).then(function(a){ a.forEach(function(s){ SITES[s.id] = s; }); return useSet(); }).then(function(){ build(); draw(); }).catch(function(){ $("main").innerHTML = '<div class="msg">台帳を読みこめませんでした。電波のある所で開き直してください。</div>'; });
+})();
+</script>
+<script src="./back.js"></script>
+</body>
+</html>

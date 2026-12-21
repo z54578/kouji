@@ -53,6 +53,7 @@ input.bad,textarea.bad{border-color:var(--err);background:var(--err-soft)}
 .state{text-align:center;font-size:.85rem;margin-bottom:6px}
 .state.ng{color:var(--err)} .state.ok{color:var(--ok)}
 .miss{margin:6px 0 0;padding-left:1.2em;font-size:.85rem;color:var(--err)}
+.mitb{margin:6px 0 4px!important;border-style:solid!important;background:var(--surface)!important}
 .add{width:100%;min-height:44px;margin-top:10px;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--ink);font-family:inherit;font-weight:700;cursor:pointer}
 .del{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);font-family:inherit;cursor:pointer;float:right}
 .chk{display:flex;gap:10px;align-items:center;min-height:46px;font-size:1rem}
@@ -253,6 +254,14 @@ table.ht th.o{color:#B42318}
     HNAMES.forEach(function(hn){ var xs = list.filter(function(s){ return s.hou === hn; }); if(!xs.length) return; h += '<div class="hh">'+hn+'<span>'+xs.length+'件</span></div>'+xs.map(card).join(""); });
     return h;
   }
+  // 見積の一斉作成：その月の地下タンクの現場を見積の画面へ渡す
+  var MITS = {};
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-mit]"); if(!b) return;
+    var k = b.dataset.mit, xs = MITS[k] || [], f = function(d){ return d ? d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2) : ""; };
+    try{ sessionStorage.setItem("mit-pick", JSON.stringify({label:mlabel(k), list:xs.map(function(s){ return {id:s.id, due:f(s.due)}; })})); }catch(x){}
+    location.href = "./mitsumori.html";
+  });
   function draw(){
     try{ localStorage.setItem("leak-list-view", JSON.stringify({view:view})); }catch(e){}
     var key = q.trim();
@@ -295,7 +304,8 @@ table.ht th.o{color:#B42318}
       FK.forEach(function(k){
         var xs = base.filter(function(s){ return mkey(s, true) === k; }); if(!xs.length) return;
         var open = key || k === "m0" || k === "切れ";
-        h += '<details class="mg '+(k==="切れ" ? "o" : k==="m0" ? "n" : "")+'" data-mk="'+k+'"'+(open && k !== "切れ" ? " open" : "")+'><summary>'+mlabel(k)+'<span>'+xs.length+'件</span></summary>'+byHou(xs)+'</details>';
+        var tk = xs.filter(function(s){ return s.lk === "tank"; }); MITS[k] = tk;
+        h += '<details class="mg '+(k==="切れ" ? "o" : k==="m0" ? "n" : "")+'" data-mk="'+k+'"'+(open && k !== "切れ" ? " open" : "")+'><summary>'+mlabel(k)+'<span>'+xs.length+'件</span></summary>'+(tk.length && k !== "不明" ? '<button type="button" class="add mitb" data-mit="'+k+'">この月の地下タンクの見積を一斉作成（'+tk.length+'件）</button>' : '')+byHou(xs)+'</details>';
       });
     } else if(view === "area"){
       var cnt = {}; base.forEach(function(s){ cnt[s.hou] = (cnt[s.hou]||0)+1; });
