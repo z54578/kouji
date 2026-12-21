@@ -162,15 +162,30 @@ html[data-fs="l"] .cc{max-height:150px}
 .add{min-height:48px;border:1px dashed var(--ink);border-radius:10px;background:transparent;cursor:pointer;width:100%;font-weight:700;margin:0 0 10px}
 .by{font-size:.72rem;color:var(--muted)}
 @media print{
-  @page{size:A3 landscape;margin:8mm}
-  body{background:#fff;color:#000;font-size:10px}
-  .anm-backbar,.noprint,.days2,h2.today{display:none!important}
-  .scroll,#memo,.bar,.leg{display:none!important}
-  #pa{display:block}
-  table{font-size:8px}
-  thead th,td{min-width:0;max-width:none}
-  th.cr,thead th{position:static}
+  @page{size:A3 landscape;margin:7mm}
+  body{background:#fff;color:#000}
+  .wrap > *:not(#pa){display:none!important}
+  .anm-backbar,.noprint,.sheet{display:none!important}
+  #pa{display:block!important;position:static!important}
 }
+.pt{color:#000;background:#fff;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pt .ptt{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 3px;font-size:13pt;font-weight:700}
+.pt .ptt small{font-size:8pt;font-weight:400;color:#444}
+.pt table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:6.6pt;line-height:1.22}
+.pt th,.pt td{position:static!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;box-shadow:none!important;border:.4pt solid #888!important;padding:1px 1.5px!important;vertical-align:top;overflow:hidden;word-break:break-all;background:#fff}
+.pt col.c-cr{width:15mm}.pt col.c-nr{width:4.2mm}
+.pt thead th{background:#EEE!important;text-align:center;font-weight:700}
+.pt thead tr.mh{display:none}
+.pt tbody td,.pt tbody th{vertical-align:top}
+.pt thead th .dn{font-size:8pt}.pt thead th .dw{font-size:6pt}.pt thead th small{display:block;font-size:5.6pt;font-weight:400;line-height:1.15;white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;max-height:3.45em!important}
+.pt th.cr{text-align:left;font-size:7.5pt;background:#F6F6F6!important}
+.pt th.cr *{font-size:inherit!important}
+.pt tr.sec th,.pt tr.sec td{background:#DDD!important;font-size:7.5pt;padding:1px 3px!important}
+.pt td.sat,.pt th.sat{background:#EEF4FF!important}.pt td.sun,.pt th.sun,.pt td.hol,.pt th.hol{background:#FFF0F0!important}
+.pt td.na{background:#F2F2F2!important}
+.pt .it{border-radius:0;padding:0 1px 0 2px;margin:0 0 1px;border-left-width:2px!important;font-size:inherit}
+.pt tr{break-inside:avoid}
+.pt .it small{font-size:5.6pt}.pt .off{font-size:6pt;color:#333}
 </style>
 </head>
 <body>
@@ -233,9 +248,10 @@ html[data-fs="l"] .cc{max-height:150px}
     return Object.keys(o).map(function(k){ var a = parse(o[k]); return a ? {k:k, o:+a[0] || 0, car:a[1] || "", kind:a[2] || "", people:a[3] || ""} : null; }).filter(Boolean).sort(function(a, b){ return a.o - b.o; });
   }
   function load(mk){
-    if(loaded[mk]) return; loaded[mk] = 1; data(mk);
-    if(!window.ANM_SHARE) return;
-    ANM_SHARE.use(KEY(mk), {name:"予定表 " + mk.replace("-", "年") + "月", get:function(){ return data(mk); }, set:function(o){ D[mk] = norm(o); put("sch-c-" + mk, JSON.stringify(D[mk])); draw(); }});
+    if(loaded[mk]) return loaded[mk]; data(mk); loaded[mk] = Promise.resolve();
+    if(!window.ANM_SHARE) return loaded[mk];
+    loaded[mk] = Promise.resolve(ANM_SHARE.use(KEY(mk), {name:"予定表 " + mk.replace("-", "年") + "月", get:function(){ return data(mk); }, set:function(o){ D[mk] = norm(o); put("sch-c-" + mk, JSON.stringify(D[mk])); draw(); }})).catch(function(){});
+    return loaded[mk];
   }
   function changed(mk){ put("sch-c-" + mk, JSON.stringify(D[mk])); if(window.ANM_SHARE) ANM_SHARE.changed(KEY(mk)); draw(); }
 
@@ -250,6 +266,7 @@ html[data-fs="l"] .cc{max-height:150px}
   function cellItems(mk, ds, k){ return items(mk).filter(function(x){ return x.d === ds && x.k === k; }).sort(function(a, b){ return a.o - b.o; }); }
 
   // ---- 横に続く1本の表（開いた日が基準。過去にも未来にも動かせる） ----
+  function pMonths(){ var out = [], m = FIRST, end = (+mOf(today).slice(0,4) + 1) + "-12"; while(m <= end){ out.push(m); m = addM(m, 1); } return out; }
   function months(){ var last = FIRST; Object.keys(D).forEach(function(mk){ if(crews(mk).length && mk > last) last = mk; }); var t = addM(mOf(today), 2); if(t > last) last = t; var out = [], m = FIRST; while(m <= last && out.length < 60){ out.push(m); m = addM(m, 1); } return out; }
   // 行は「上から何番目の班か」。月で班が変わっても同じ行（例：1〜4月の③葵 → 5月からの⑥匡・葵）
   function rowKeys(ms){ var n = 0; ms.forEach(function(mk){ n = Math.max(n, crews(mk).length); }); var out = []; for(var i = 0; i < n; i++) out.push(i); return out; }
@@ -305,9 +322,9 @@ html[data-fs="l"] .cc{max-height:150px}
       '<label>文字の大きさ<span class="seg s3">' + [["s","小"],["m","中"],["l","大"]].map(function(x){ return '<button type="button" data-fs="' + x[0] + '" aria-pressed="' + (fs === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</span></label>' +
       '<p class="sub" style="margin:0"><span class="lgk"></span>決まり　<span class="lgk an"></span>案（まだ決まっていない）<br><span class="lgk" style="background:#C9F1FF;border-color:#0EA5C6"></span>連絡済み　<span class="lgk" style="background:#E6D9FF;border-color:#7C3AED"></span>売上済み（予定を押すと誰でも塗れます）</p>' +
       (MYD.length ? '<p class="sub" style="margin:0">' + esc(me) + 'さんは ' + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + ' を編集できます</p>' : "") + '</div>' +
-      '<button type="button" class="main" id="sBill" style="margin-bottom:6px">売上の付け忘れを見る</button><button type="button" class="main" id="sPrt">今見ている月を印刷</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="sNo">閉じる</button></p>');
+      '<button type="button" class="main" id="sBill" style="margin-bottom:6px">売上の付け忘れを見る</button><div class="ei" style="margin:4px 0 6px"><label>印刷（A3横・1か月1枚）<select id="pMon" class="fld">' + pMonths().map(function(m){ return '<option value="' + m + '"' + (m === addM(mOf(today), 1) ? " selected" : "") + '>' + m.slice(0,4) + '年' + (+m.slice(5)) + '月</option>'; }).join("") + '</select></label><span class="seg">' + [["all","全部"],["gyomu","業務"],["koji","工事"],["sales","営業"]].map(function(d){ return '<button type="button" data-pdp="' + d[0] + '" aria-pressed="false">' + d[1] + 'を印刷</button>'; }).join("") + '</span></div><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="sNo">閉じる</button></p>');
     $("sNo").onclick = close;
-    $("sPrt").onclick = function(){ close(); doPrint(); };
+    $("panel").querySelectorAll("[data-pdp]").forEach(function(b){ b.onclick = function(){ var m = $("pMon").value; close(); doPrint(m, b.dataset.pdp); }; });
     $("sBill").onclick = showBill;
     $("meSel").onchange = function(){ var was = curDept(); ME = this.value; put("sch-me", ME); if(!get("sch-dept") || get("sch-dept") === was) put("sch-dept", ME ? deptOf(ME) : was); drawMe(); draw(); };
     $("panel").querySelectorAll("[data-fs]").forEach(function(b){ b.onclick = function(){ put("sch-fs", b.dataset.fs); document.documentElement.dataset.fs = b.dataset.fs; $("panel").querySelectorAll("[data-fs]").forEach(function(y){ y.setAttribute("aria-pressed", y === b); }); draw(); }; });
@@ -543,7 +560,29 @@ html[data-fs="l"] .cc{max-height:150px}
     var cr = e.target.closest("th[data-slot]"); if(cr){ var cc = crews(cur)[+cr.dataset.slot]; if(cc) editCrew(cc.k); return; }
     var dy = e.target.closest("th[data-day]"); if(dy) return editDay(dy.dataset.day);
   });
-  function doPrint(){ var ks = rowList([cur], curDept()); $("pa").innerHTML = tableHtml([cur], ks, true); setTimeout(function(){ window.print(); }, 50); }
+  // 印刷：1か月をA3横1枚に（全部・業務・工事・営業）
+  function doPrint(mk, dp, ready){
+    mk = mk || cur; dp = dp || curDept();
+    if(!ready){ alertMsg(mk.slice(0,4) + "年" + (+mk.slice(5)) + "月の予定を読みこんでいます…"); var to = new Promise(function(r){ setTimeout(r, 8000); }); Promise.race([load(mk), to]).then(function(){ $("note").innerHTML = ""; doPrint(mk, dp, true); }); return; }
+    var ks = rowList([mk], dp), nm = (DEPTS.filter(function(d){ return d[0] === dp; })[0] || ["", ""])[1];
+    var t = tableHtml([mk], ks, true), now = new Date();
+    var cg = '<colgroup><col class="c-cr">' + (t.match(/<tr class="dh">[\s\S]*?<\/tr>/) || [""])[0].split("<th").slice(2).map(function(x){ return '<col' + (/class="[^"]*\bnr\b/.test(x) ? ' class="c-nr"' : '') + '>'; }).join("") + '</colgroup>';
+    t = t.replace("<table>", "<table>" + cg);
+    var pa = $("pa");
+    pa.innerHTML = '<div class="pt"><div class="ptt"><span>予定表　' + mk.slice(0,4) + '年' + (+mk.slice(5)) + '月（' + esc(nm) + '）</span><small>' + now.getFullYear() + '/' + (now.getMonth()+1) + '/' + now.getDate() + ' ' + now.getHours() + ':' + pad(now.getMinutes()) + ' 印刷</small></div>' + t + '</div>';
+    // A3横（余白7mm）の大きさで一度並べて、はみ出すときは縮めて1枚に入れる
+    var W = Math.round((420 - 14) / 25.4 * 96), H = Math.round((297 - 14) / 25.4 * 96 * 0.93);
+    var fits = function(z){ pa.style.cssText = "display:block;position:fixed;left:-20000px;top:0;width:" + Math.floor(W / z) + "px;zoom:" + z.toFixed(3); return pa.getBoundingClientRect().height <= H; };
+    var z = 1;
+    // 文字はできるだけ大きく（人数が少ないときは大きくなる）。余った高さは行を伸ばして紙いっぱいに使う
+    var lo = 0.3, hi = 2.2; if(fits(hi)) lo = hi; else for(var i = 0; i < 10; i++){ var m = (lo + hi) / 2; if(fits(m)) lo = m; else hi = m; }
+    z = lo; fits(z);
+    var tb = pa.querySelector("table"), extra = H - pa.getBoundingClientRect().height;
+    if(tb && extra > 4) tb.style.height = Math.floor(tb.offsetHeight + extra / z - 2) + "px";
+    pa.style.cssText = "width:" + Math.floor(W / z) + "px;zoom:" + z.toFixed(3);
+    setTimeout(function(){ window.print(); }, 80);
+  }
+  window.addEventListener("afterprint", function(){ $("pa").innerHTML = ""; $("pa").style.cssText = ""; });
 
   $("who").textContent = MYD.length ? "（" + me + "：" + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + "を編集できます）" : "";
   if(!tok) alertMsg("このスマホにはまだ合い言葉が入っていないので、予定表を見られません。ホーム画面の右上の ⚙ から入れてください。");
