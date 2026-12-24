@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>パイプコーティングの見積</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1C2326">
+<link rel="icon" href="icon-192.png" type="image/png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1C2326;--mut:#475055;--line:#B4BCC0;--pane:#ECEEEC;--blue:#1F4E8C;--link:#1F4E8C;--red:#B42318;--field:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h2{font-size:20px;line-height:1.3}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:6px}
+input,select{width:100%;background:var(--field);border:1px solid var(--line);padding:8px 10px}
+button{cursor:pointer;border:1px solid var(--link);background:transparent;color:var(--link);padding:8px 14px;font-weight:500}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid #e08a00;outline-offset:1px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>@media print{@page{size:A4;margin:12mm}body{padding:0}.anm-backbar,header,#v-in,#bar,.row,#note{display:none!important}main{display:block!important;padding:0;max-width:none}.doc{border:0;padding:0}.d,tr{break-inside:avoid}}</style></head><body>
+<style>
+header{padding:4px max(16px,calc((100vw - 1240px)/2)) 0;position:relative}
+nav{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+nav button{flex:1;border:0;border-radius:0;color:var(--ink);padding:8px 2px;font-size:15px}
+nav button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+nav button:focus-visible{outline-offset:-4px}
+main{max-width:1272px;margin:auto;padding:18px 16px 24px}
+section{display:grid;gap:14px}
+@media(min-width:1000px){main{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:36px;align-items:start}#v-in{display:grid!important}#nav-in{display:none}}
+</style>
+<header><nav aria-label="画面"><button id="nav-in" data-v="in">入力</button><button data-v="est">見積書</button><button data-v="cost">積算票</button><button data-v="sch">工程表</button><button data-v="jobs">一覧</button></nav></header>
+<div id="note" style="max-width:1272px;margin:auto;padding:0 16px"></div>
+<main>
+<style>
+#v-in fieldset{border:0;border-top:2px solid var(--ink);margin:0;padding:10px 0 6px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#v-in legend{font-weight:700;font-size:17px;padding:0 10px 0 0}
+label{display:grid;gap:3px;font-size:14px;color:var(--mut);align-content:end}label input,label select{font-size:16px;color:var(--ink)}
+.w{grid-column:1/-1}
+.pipe{grid-column:1/-1;background:var(--pane);border-radius:8px;padding:10px;display:grid;gap:8px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.pipe label{grid-column:span 2}.pipe .h{grid-column:span 3}
+.pipe .foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.pipe button,.ex button{border:0;padding:8px;color:var(--red)}
+.ex{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 120px 60px;gap:8px;align-items:end}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px}.chk input{width:22px;height:22px;min-height:0;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#sample{background:var(--pane);padding:10px 12px;border-radius:8px;font-size:14px}
+</style>
+<section id="v-in">
+<p id="sample" class="msg" hidden></p>
+<div class="row"><button id="new">新しい見積</button><button id="save" class="main">工事管理に保存</button><span id="saved" class="mut" role="status"></span></div>
+<fieldset><legend>提出先</legend>
+<label class="w">提出先（会社名）<input id="client"></label>
+<label class="w">納入先・現場名<input id="site" list="sitelist" autocomplete="off"></label><datalist id="sitelist"></datalist><div id="ledger" class="w mut"></div>
+<label>見積日<input id="issue" type="date"></label>
+<label>担当者<input id="staff"></label></fieldset>
+<fieldset id="pipes"><legend>配管</legend></fieldset>
+<button id="addpipe">配管を追加</button>
+<fieldset><legend>工程</legend>
+<label>着工日<input id="start" type="date"></label>
+<label>1日に進める系統数<select id="pace"><option value="1">1系統</option><option value="2">2系統</option><option value="3">3系統</option></select></label>
+<label>ハッチ開放（室）<input id="hatch" inputmode="numeric"></label>
+<label>原価の作業日数<input id="days" inputmode="numeric"></label>
+<label class="chk w"><input id="yearend" type="checkbox">12/29～1/3も休みにする</label></fieldset>
+<fieldset><legend>見積の金額</legend>
+<label>基本機材損料<input id="base" inputmode="numeric"></label>
+<label>配管加工費<input id="proc" inputmode="numeric"></label>
+<label>交通運搬費<input id="travel" inputmode="numeric"></label>
+<label>消防書類作成届出<input id="fire" inputmode="numeric"></label>
+<label class="w">値引き（税抜き）<input id="disc" inputmode="numeric" placeholder="0"></label>
+<div id="extras" class="w" style="display:grid;gap:8px"></div>
+<button id="addex" class="w">項目を追加</button></fieldset>
+<fieldset><legend>原価（社内用）</legend>
+<label>コンプレッサー代<input id="comp" inputmode="numeric"></label>
+<label>管材<input id="mat" inputmode="numeric"></label>
+<label>宿泊人数（0で宿泊なし）<input id="hotel" inputmode="numeric"></label>
+<label>TM人数<input id="tm" inputmode="numeric"></label></fieldset>
+</section>
+<style>
+.doc{border:1px solid var(--line);padding:16px;display:grid;gap:14px}
+.doc h3{text-align:center;font-size:22px;letter-spacing:.2em}
+.doc .to{font-size:18px;font-weight:700;border-bottom:1px solid var(--ink);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}th{font-weight:500;color:var(--mut);font-size:13px}
+th.num,td.num{text-align:right}tr.sum td{border-bottom:0;padding-block:4px}tr.tot td{border-top:2px solid var(--ink);font-weight:700;font-size:18px}
+.big{background:var(--pane);padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 14px}.big b{font-size:28px;line-height:1.2}
+.facts{display:grid;grid-template-columns:7em minmax(0,1fr);gap:2px 10px;font-size:15px}.facts dt{color:var(--mut)}.facts dd{margin:0}
+.logo{height:20px;width:auto;max-width:100%;background:#fff;padding:2px;justify-self:end}
+.msg{color:var(--red);font-size:15px}
+@media(max-width:480px){.doc{padding:12px 10px}.doc table{font-size:14px}th,td{padding:7px 3px}}
+.wk{border:1px solid var(--line)}.d{display:grid;grid-template-columns:104px minmax(0,1fr);border-bottom:1px solid var(--line)}.d:last-child{border:0}
+.d>*{padding:7px 10px}  .d>:first-child{background:var(--pane);font-variant-numeric:tabular-nums}.off{color:var(--mut)}.off>:first-child{color:var(--red)}
+.d p{font-size:15px}
+.job{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;flex-wrap:wrap}.job div:first-child{flex:1 1 200px}
+</style>
+<section id="v-est"><div class="row"><button class="main" data-x="est">Excel</button><button data-pr="1">印刷・PDF</button><span class="mut" data-m="est" role="status">原価は入りません</span></div><div class="doc" id="o-est"></div></section>
+<section id="v-cost" hidden><div class="row"><button class="main" data-x="cost">Excel</button><button data-pr="1">印刷・PDF</button><span class="mut" data-m="cost" role="status">社内用です</span></div><div class="doc" id="o-cost"></div></section>
+<section id="v-sch" hidden><div class="row"><button class="main" data-x="sch">Excel</button><button data-pr="1">印刷・PDF</button><button id="reg">工程を工事管理に入れる</button><span class="mut" data-m="sch" role="status"></span></div><div class="doc" id="o-sch"></div></section>
+<section id="v-jobs" hidden><div class="row"><h2 style="flex:1">見積の一覧</h2><button id="toset">単価の設定</button></div><p class="mut" id="jobmsg">読み込んでいます…</p><div id="jobs"></div></section>
+<section id="v-set" hidden><h2>単価の設定</h2><p class="mut">トークンを持っている社員だけに共有されます。</p><label>単価の文を貼り付け<textarea id="pastep" rows="3" style="width:100%;font:inherit;border:1px solid var(--line);border-radius:6px"></textarea></label><div class="row"><button id="dopaste">貼り付けた単価を入れる</button><span id="setmsg" class="mut" role="status"></span></div><div id="setform"></div><button id="saveset" class="main">この単価で保存</button></section>
+</main>
+<style>
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:10px max(16px,calc((100vw - 1240px)/2)) calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:12px}
+#bar b{font-size:24px;line-height:1.15;display:block;font-variant-numeric:tabular-nums}#bar span{font-size:13px}#bar div:last-child{text-align:right}#bar div:last-child b{font-size:18px}
+</style>
+<div id="bar" aria-live="off"><div><span>税込合計</span><b id="b-tot"></b></div><div><span id="b-day"></span><b id="b-gp"></b></div></div>
+<script src="./share.js"></script>
+<script src="./back.js"></script>
+<script>
+{
+let LOGO="";
+const SIZES=['20A','25A','32A','40A','50A','65A','80A','100A'];
+const CONDS=['標準','穴あき','重油','穴あき+重油'];
+// 単価・原価は公開の置き場に置かない。非公開の共有データ「PC見積-設定」から読む
+let G={},PRICE={},KG={};
+const g=k=>num(G[k]);
+const SETS=[['base','基本機材損料'],['procU','配管加工費（1系統）'],['hatchU','ハッチ開放（1室）'],['travel','交通運搬費'],['fire','消防書類作成届出'],['resin','樹脂（1セット）'],['comp','コンプレッサー代'],['fuel','燃料（1L）'],['fuelL','燃料（1日のL）'],['room','ホテル（1人1泊）'],['hose40','透明ホース40A（1本）'],['hose80','透明ホース80A（1本）'],['mat','管材'],['misc','諸経費'],['tmU','TM（1人1日）']];
+function setG(o){G=o||{};try{PRICE=JSON.parse(G.price||'{}')}catch{PRICE={}}try{KG=JSON.parse(G.kg||'{}')}catch{KG={}}}
+const ready=()=>Object.keys(PRICE).length>0;
+const KINDS=['注入管','吸引管','通気管','戻り管'],ORDER=['通気管','注入管','吸引管','戻り管'];
+const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>{const n=parseFloat(String(v??'').normalize('NFKC').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0},has=v=>String(v??'').trim()!=='';
+const yen=n=>Math.round(n).toLocaleString('ja-JP'),pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=t=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(t||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const WD='日月火水木金土';
+const hol={};
+function holidays(y){if(hol[y])return hol[y];const H={},s=(m,d,n)=>H[iso(new Date(y,m-1,d))]=n,mon=(m,k)=>{const f=new Date(y,m-1,1).getDay();return 1+(8-f)%7+(k-1)*7};
+const eq=(b)=>Math.floor(b+.242194*(y-1980)-Math.floor((y-1980)/4));
+s(1,1,'元日');s(1,mon(1,2),'成人の日');s(2,11,'建国記念の日');s(2,23,'天皇誕生日');s(3,eq(20.8431),'春分の日');s(4,29,'昭和の日');s(5,3,'憲法記念日');s(5,4,'みどりの日');s(5,5,'こどもの日');s(7,mon(7,3),'海の日');s(8,11,'山の日');s(9,mon(9,3),'敬老の日');s(9,eq(23.2488),'秋分の日');s(10,mon(10,2),'スポーツの日');s(11,3,'文化の日');s(11,23,'勤労感謝の日');
+for(const k of Object.keys(H).sort()){const d=day(k);if(d.getDay()===0){let e=add(d,1);while(H[iso(e)])e=add(e,1);H[iso(e)]='振替休日'}}
+for(const k of Object.keys(H).sort()){const d=day(k),a=add(d,1),b=add(d,2);if(H[iso(b)]&&!H[iso(a)]&&a.getDay()!==0)H[iso(a)]='国民の休日'}
+return hol[y]=H}
+function off(d,s){const w=d.getDay(),h=holidays(d.getFullYear())[iso(d)],md=(d.getMonth()+1)*100+d.getDate();
+if(h)return h;if(s.yearend&&(md>=1229||md<=103))return'年末年始';if(w===0)return'休み';if(w===6)return'予備日';return''}
+
+const lget=k=>{try{return localStorage.getItem(k)||''}catch{return''}},lput=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blank=()=>({id:uid(),client:'',site:'',issue:iso(new Date()),staff:lget('anm-name'),rows:[{k:'注入管',size:'80A',c:0,n:'1',m:'',p:''}],start:'',pace:'2',hatch:'0',days:'',yearend:true,base:'',proc:'',travel:'',fire:'',disc:'',extras:[],comp:'',mat:'',hotel:'0',tm:'2'});
+let S;
+
+function calc(s){
+const v=(k,d=g(k))=>has(s[k])?num(s[k]):d;
+const rows=s.rows.map(r=>{const n=Math.min(99,Math.max(0,Math.floor(num(r.n)))),auto=PRICE[r.size]?.[r.c]??0,p=has(r.p)?num(r.p):auto,coat=r.c?3:2;return{...r,n,m:num(r.m),auto,p,coat,amt:p*n}});
+const act=rows.filter(r=>r.n>0),sys=act.reduce((a,r)=>a+r.n,0),hatch=num(s.hatch);
+// 工程：1日pace系統ずつ、洗浄→打設(→2回目)→復旧、最後に試運転
+const list=[];for(const k of ORDER){let i=0;for(const r of act.filter(r=>r.k===k))for(let j=0;j<r.n;j++)list.push({k:k[0]+k[1],i:++i,three:r.c>0})}
+const plan=[],put=(d,k,i,w)=>{const L=plan[d]??=[];const f=L.find(x=>x.k===k&&x.w===w);f?f.i.push(i):L.push({k,w,i:[i]})};
+let last=-1;list.forEach((x,q)=>{const g=Math.floor(q/Math.max(1,num(s.pace)));put(g,x.k,x.i,'洗浄');put(g+1,x.k,x.i,x.three?'打設①':'打設');if(x.three)put(g+2,x.k,x.i,'打設②');const e=g+(x.three?3:2);put(e,x.k,x.i,'復旧');last=Math.max(last,e)});
+const work=[];for(let d=0;d<=last;d++)work[d]=(plan[d]||[]).map(x=>x.k+x.i.join('・')+' '+x.w);
+if(work.length){if(hatch)work[0].unshift('ハッチ開放'),work[last].push('ハッチ復旧');work[0].push('コンプレッサー搬入');work.push(['試運転・検査','コンプレッサー引取'])}
+const W=work.length,cal=[];let d=day(s.start),fin=null;
+if(d&&W){let i=0;while(i<W&&cal.length<800){const o=off(d,s);cal.push({d,o,w:o?[]:work[i++]});if(!o)fin=d;d=add(d,1)}}
+const span=cal.length||Math.ceil(W/5)*7-2,term=!W?'':W<=4?`${W}日程度`:`約${Math.max(1,Math.ceil(span/7))}週間程度`;
+const D=has(s.days)?num(s.days):W;
+// 見積
+const proc=has(s.proc)?num(s.proc):g('procU')*sys+g('hatchU')*hatch,L=[{t:'１　配管コーティング用基本機材損料',q:1,u:'式',p:v('base')},{t:'・エアーアップライニング機/大型コンプレッサー'},{t:'・除湿器/循環機器/流量・圧力調整器/耐圧ホース/エポキシ樹脂'},{t:'２　パイプコーティング施工費'}];
+for(const k of KINDS)for(const r of act.filter(r=>r.k===k))L.push({t:`・${k}　${r.size}${r.c?`（${CONDS[r.c]}）`:''}`,q:r.n,u:'系統',p:r.p});
+let no=2;const z=n=>String(n).replace(/\d/g,c=>'０１２３４５６７８９'[c]);
+const one=(t,p)=>{if(p)L.push({t:z(++no)+'　'+t,q:1,u:'式',p})};
+one(hatch?'配管加工費（ハッチ開放含む）':'配管加工費',proc);one('交通運搬費',v('travel'));one('消防書類作成届出',v('fire'));
+for(const e of s.extras)if(num(e.a))one(e.t||'その他',num(e.a));
+const disc=Math.abs(num(s.disc));if(disc)L.push({t:'値引き',q:1,u:'式',p:-disc});
+const sub=L.reduce((a,x)=>a+(x.q||0)*(x.p||0),0),tax=Math.floor(sub*.1+1e-6),tot=sub+tax;
+// 積算
+const by={};for(const z of SIZES)by[z]={m:0,kg:0};for(const r of act){by[r.size].m+=r.m;by[r.size].kg+=(KG[r.size]||0)*1.3*r.coat*r.m}
+const kg=SIZES.reduce((a,z)=>a+by[z].kg,0),can=Math.ceil(kg/30-1e-9),N=k=>act.filter(r=>r.k===k).reduce((a,r)=>a+r.n,0);
+const e40=N('戻り管')+N('吸引管')+N('通気管'),e80=N('注入管'),h40=Math.ceil(e40*4/30),h80=Math.ceil(e80*5/20);
+const C={resin:can*g('resin'),comp:v('comp'),fuel:g('fuel')*g('fuelL')*D,hotel:g('room')*num(s.hotel)*D,hose:h40*g('hose40')+h80*g('hose80'),mat:v('mat'),misc:g('misc'),tm:g('tmU')*D*num(s.tm)};
+const cost=sys?Object.values(C).reduce((a,b)=>a+b,0):0,gp=sub-cost;
+return{rows,act,sys,hatch,work,W,D,cal,fin,term,L,proc,sub,tax,tot,by,kg,can,N,e40,e80,h40,h80,C,cost,gp,rate:sub?gp/sub:0}}
+
+const jd=d=>d?`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`:'未定',sd=d=>`${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`;
+let R;
+function out(){
+R=calc(S);const r=R,s=S;
+$('b-tot').textContent=yen(r.tot)+'円';$('b-gp').textContent='粗利 '+(r.sys?(r.rate*100).toFixed(1)+'%':'―');$('b-day').textContent=r.W?`作業${r.W}日`:'配管を入力してください';
+$('days').placeholder=r.W+'（自動）';$('proc').placeholder=yen(r.proc)+'（自動）';for(const k of['base','travel','fire','comp','mat'])$(k).placeholder=ready()?yen(g(k)):'';
+r.rows.forEach((x,i)=>{const a=$('amt'+i),p=$('p'+i);if(a)a.textContent=yen(x.amt)+'円';if(p)p.placeholder=x.auto?yen(x.auto):'単価を入力'});
+const nomet=r.act.filter(x=>!x.m).map(x=>x.k+x.size),nop=r.act.filter(x=>!x.p).map(x=>x.k+x.size);
+$('o-est').innerHTML=`<h3>御見積書</h3><p class="mut num">${jd(day(s.issue))}</p><p class="to">${esc(s.client||'（提出先）')}　御中</p>
+${LOGO?`<img class="logo" alt="全日計株式会社" src="${LOGO}">`:'<strong style="text-align:right">全日計株式会社</strong>'}<p class="mut" style="text-align:right">〒061-1261 北広島市希望ヶ丘2丁目2番地3<br>TEL 011-370-5457　FAX 011-370-5458</p>
+${nop.length?`<p class="msg">単価が0円です：${esc(nop.join('、'))}。配管の「単価」に入力してください。</p>`:''}
+<dl class="facts"><dt>見積内容</dt><dd>地下埋設配管パイプコーティング</dd><dt>納入先名</dt><dd>${esc(s.site)}</dd><dt>施工期間</dt><dd>${r.term}</dd><dt>担当者</dt><dd>${esc(s.staff)}</dd><dt>納期</dt><dd>お打ち合わせの上</dd><dt>お支払い条件</dt><dd>月末締翌月末以内銀行振込</dd><dt>有効期限</dt><dd>発行後60日間</dd></dl>
+<div class="big"><span>御見積金額（税込）</span><b class="num">${yen(r.tot)}円</b></div>
+<table><thead><tr><th>摘要</th><th class="num">数量</th><th class="num">単価</th><th class="num">金額</th></tr></thead><tbody>${r.L.map(x=>`<tr><td>${esc(x.t)}</td><td class="num">${x.q?x.q+x.u:''}</td><td class="num">${x.q?yen(x.p):''}</td><td class="num">${x.q?yen(x.q*x.p):''}</td></tr>`).join('')}
+<tr class="sum"><td colspan="3">小計</td><td class="num">${yen(r.sub)}</td></tr><tr class="sum"><td colspan="3">消費税（10%）</td><td class="num">${yen(r.tax)}</td></tr><tr class="tot"><td colspan="2">合計</td><td colspan="2" class="num">${yen(r.tot)}円</td></tr></tbody></table>
+<p class="mut">※水・電気・トイレは無償にてご支給下さい。<br>※大型コンプレッサーの置場を確保下さい。（幅1700×長3700×高2100）</p>`;
+const c=r.C,cr=[['樹脂',`${r.kg.toFixed(1)}kg → ${r.can}セット × ${yen(g('resin'))}円`,c.resin],['コンプレッサー','レンタル・運賃',c.comp],['燃料',`${g('fuel')}円 × ${g('fuelL')}L × ${r.D}日`,c.fuel],['ホテル',`${yen(g('room'))}円 × ${num(s.hotel)}人 × ${r.D}日`,c.hotel],['透明ホース',`40A ${r.h40}本、80A ${r.h80}本`,c.hose],['管材','エルボ、フランジ、SGP等',c.mat],['諸経費','アセトン、洗剤',c.misc],['TM',`${yen(g('tmU'))}円 × ${r.D}日 × ${num(s.tm)}人`,c.tm]];
+$('o-cost').innerHTML=`<h3>積算票</h3><p class="to">${esc(s.site||'（現場名）')}</p>${nomet.length?`<p class="msg">長さが未入力です：${esc(nomet.join('、'))}。樹脂が少なく計算されています。</p>`:''}
+<div class="big"><span>工事原価合計</span><b class="num">${yen(r.cost)}円</b></div>
+<table><thead><tr><th>項目</th><th>計算</th><th class="num">金額</th></tr></thead><tbody>${cr.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class="num">${yen(x[2])}</td></tr>`).join('')}
+<tr class="sum"><td colspan="2">見積小計（税抜き）</td><td class="num">${yen(r.sub)}</td></tr><tr class="sum"><td colspan="2">粗利</td><td class="num">${yen(r.gp)}</td></tr><tr class="tot"><td colspan="2">粗利率</td><td class="num">${(r.rate*100).toFixed(1)}%</td></tr></tbody></table>`;
+let wk='';r.cal.forEach((x,i)=>{if(i===0||x.d.getDay()===1)wk+=(i?'</div>':'')+'<div class="wk">';wk+=`<div class="d ${x.o?'off':''}"><div>${sd(x.d)}</div><div>${x.o?esc(x.o):x.w.map(t=>`<p>${esc(t)}</p>`).join('')}</div></div>`});if(wk)wk+='</div>';
+$('o-sch').innerHTML=`<h3>工程表</h3><p class="to">${esc(s.site||'（現場名）')}</p>${wk?`<div class="big"><span>着工 ${jd(r.cal[0].w.length?r.cal[0].d:r.cal.find(x=>!x.o).d)}</span><span>完成 <strong>${jd(r.fin)}</strong></span></div>${wk}`:'<p class="msg">着工日と配管を入力すると、日付入りの工程が出ます。</p>'}<p class="mut">※工程表は天候、現場状況により変更になる場合があります。</p>`;
+ledger()}
+
+const opt=(a,v)=>a.map((x,i)=>{const val=a===CONDS?i:x;return`<option value="${val}"${String(val)===String(v)?' selected':''}>${x}</option>`}).join('');
+function pipes(){
+document.querySelectorAll('.pipe').forEach(e=>e.remove());
+$('pipes').insertAdjacentHTML('beforeend',S.rows.map((r,i)=>`<div class="pipe"><label>配管<select id="k${i}" data-r="${i}" data-f="k">${opt(KINDS,r.k)}</select></label><label>口径<select id="z${i}" data-r="${i}" data-f="size">${opt(SIZES,r.size)}</select></label><label>系統数<input id="n${i}" data-r="${i}" data-f="n" inputmode="numeric" value="${esc(r.n)}"></label><label>長さの合計m<input id="m${i}" data-r="${i}" data-f="m" inputmode="decimal" value="${esc(r.m)}"></label><label>条件<select id="c${i}" data-r="${i}" data-f="c">${opt(CONDS,r.c)}</select></label><label>単価（円）<input id="p${i}" data-r="${i}" data-f="p" inputmode="numeric" value="${esc(r.p)}"></label><div class="foot"><span class="num" id="amt${i}"></span>${S.rows.length>1?`<button data-del="${i}">この配管を削除</button>`:''}</div></div>`).join(''))}
+function extras(){$('extras').innerHTML=S.extras.map((e,i)=>`<div class="ex"><label>項目名<input id="et${i}" data-e="${i}" data-f="t" value="${esc(e.t)}"></label><label>金額<input id="ea${i}" data-e="${i}" data-f="a" inputmode="numeric" value="${esc(e.a)}"></label><button data-dele="${i}">削除</button></div>`).join('')}
+const F=['client','site','issue','staff','start','pace','hatch','days','yearend','base','proc','travel','fire','disc','comp','mat','hotel','tm'],MONEY=['base','proc','travel','fire','disc','comp','mat'];
+function fill(){for(const f of F){const e=$(f);if(e.type==='checkbox')e.checked=!!S[f];else e.value=MONEY.includes(f)&&has(S[f])?yen(num(S[f])):S[f]??''}pipes();extras();out()}
+const keep=()=>{try{localStorage.setItem('pcm-draft',JSON.stringify(S))}catch{}};
+function edit(e){const t=e.target,v=t.type==='checkbox'?t.checked:t.value,d=t.dataset;
+if(d.r!==undefined)S.rows[d.r][d.f]=d.f==='c'?+v:v;else if(d.e!==undefined)S.extras[d.e][d.f]=v;else if(F.includes(t.id))S[t.id]=v;else return;
+$('saved').textContent='';out();keep()}
+document.addEventListener('input',edit);
+document.addEventListener('focusout',e=>{if(MONEY.includes(e.target.id)&&has(e.target.value))e.target.value=yen(num(e.target.value))});
+let view='est';
+function show(v){view=v;const wide=innerWidth>=1000;if(wide&&v==='in')v='est';for(const x of['in','est','cost','sch','jobs','set'])$('v-'+x).hidden=x!==v&&!(wide&&x==='in');document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+addEventListener('resize',()=>show(view));
+
+// 保存先は工事管理の工事（共有データ koji-<id>）。見積の中身は項目 pcm に入れる
+const PRE='koji-',SH=self.ANM_SHARE,hasTok=()=>!!(SH&&SH.hasToken()),read=id=>{try{return JSON.parse(lget(PRE+id))}catch{return null}};
+const ids=()=>{try{return JSON.parse(lget('koji-ids'))||[]}catch{return[]}},writeJob=(id,o)=>{lput(PRE+id,JSON.stringify(o));const a=ids();if(!a.includes(id)){a.push(id);lput('koji-ids',JSON.stringify(a))}};
+const hooked={};
+function hook(id){if(hooked[id]||!SH)return Promise.resolve();hooked[id]=1;return Promise.resolve(SH.use(PRE+id,{name:'工事：'+((read(id)||{}).name||id),get:()=>read(id)||{},set:o=>{writeJob(id,o);drawJobs()}})).catch(()=>{})}
+let arm='';
+const listJobs=()=>ids().map(id=>({id,o:read(id)})).filter(x=>x.o&&x.o.del!=='1'&&x.o.pcm).map(x=>{try{x.s=JSON.parse(x.o.pcm)}catch{}return x}).filter(x=>x.s&&x.s.rows).sort((a,b)=>(+b.o.pcmAt||0)-(+a.o.pcmAt||0));
+function drawJobs(){const jobs=listJobs();$('jobmsg').hidden=jobs.length>0;$('jobmsg').textContent='見積はまだありません。「入力」の「工事管理に保存」を押すと、ここに並びます。';
+$('jobs').innerHTML=jobs.map(j=>`<div class="job"><div><strong>${esc(j.s.site||'（現場名なし）')}</strong><br><span class="mut">${esc(j.s.client)}　税込 ${yen(num(j.o.pcmSum))}円</span></div><div class="row"><button data-open="${esc(j.id)}">開く</button><button data-copy="${esc(j.id)}">複製</button><button data-rm="${esc(j.id)}" style="color:var(--red);border-color:var(--red)">${arm===j.id?'本当に見積を消す':'見積を消す'}</button></div></div>`).join('')}
+async function pullAll(){if(!hasTok())return;try{for(let pg=1;pg<6;pg++){const is=await SH.gh('/issues?state=open&labels='+encodeURIComponent('共有データ')+'&per_page=100&page='+pg);
+for(const i of is){const m=/^共有データ：koji-(\w+)$/.exec(i.title||''),b=/```json\n([\s\S]*?)\n```/.exec(i.body||'');if(!m||!b||hooked[m[1]])continue;let d;try{d=JSON.parse(b[1]).d||{}}catch{continue}
+const fl={};for(const p in d)fl[p]=d[p].v;try{const sh=JSON.parse(lget('sh-'+PRE+m[1]));for(const p in sh.pend||{})fl[p]=sh.pend[p].v}catch{}
+const o={};for(const p in fl){const a=p.split('\t');let c=o;for(let k=0;k<a.length-1;k++){if(typeof c[a[k]]!=='object')c[a[k]]={};c=c[a[k]]}c[a[a.length-1]]=fl[p]}writeJob(m[1],o)}
+if(is.length<100)break}drawJobs()}catch{}}
+const SKIP=['hatsuri','kussaku','sutecon','proset','haikan','chukan','umemodo','haikin','haikinq','dasetsu','chijo','kansei'];
+async function saveJob(plan){const m=plan?document.querySelector('[data-m=sch]'):$('saved');
+if(!has(S.site)){m.textContent='現場名を入れてください。';return}
+if(plan&&!R.cal.length){m.textContent='着工日と配管を入力してください。';return}
+const id=S.id;if(ids().includes(id))await hook(id);let o=read(id);
+if(!o||o.del==='1'){const st={};SKIP.forEach(k=>st[k]={skip:'1'});o={name:'パイプコーティング',site:S.site,state:'0',crew:'',by0:lget('anm-name'),at0:new Date().toISOString(),steps:{},parts:{},pics:{},stg:st,memo:'',del:''}}
+o.pcm=JSON.stringify(S);o.pcmSum=String(R.tot);o.pcmAt=String(Date.now());
+if(plan){o.stg=o.stg||{};const w=R.cal.filter(x=>!x.o);w.forEach((x,i)=>{const k='x_pc'+pad(i+1);o.stg[k]={...(o.stg[k]||{}),n:x.w.join('／'),plan:iso(x.d),to:'',del:''}});
+for(const k in o.stg)if(/^x_pc\d+$/.test(k)&&+k.slice(4)>w.length)o.stg[k].del='1';
+const dn=o.stg.dan=o.stg.dan||{};if(dn.done!=='1'&&dn.skip!=='1'){let p=add(w[0].d,-1);while(off(p,S))p=add(p,-1);dn.plan=iso(p)}}
+writeJob(id,o);hook(id);SH&&SH.changed(PRE+id);keep();drawJobs();
+m.innerHTML=(plan?'工程を入れました。':'保存しました。')+` <a href="./koji.html#j=${esc(id)}">工事管理で見る</a>`+(hasTok()?'':'（この端末だけ）')}
+// 台帳
+const SITE={},nk=t=>String(t||'').replace(/[\s　]+/g,'').replace(/株式会社|㈱|\(株\)|（株）/g,'');
+fetch('./sites.json').then(r=>r.json()).then(a=>{const h=[];for(const x of a){const n=((x.site||'')+(x.fac?' '+x.fac:'')).replace(/\s+/g,' ').trim();if(n&&!SITE[nk(n)]){SITE[nk(n)]=x;h.push(`<option value="${esc(n)}">`)}}$('sitelist').innerHTML=h.join('');ledger()}).catch(()=>{});
+const sizeOf=v=>{const m=/\d+/.exec(String(v||'').normalize('NFKC'));return m&&SIZES.includes(m[0]+'A')?m[0]+'A':''};
+const LD=[['注入管','d_in'],['吸引管','d_suc'],['通気管','d_vent'],['戻り管','d_ret']];
+function ledger(){const x=SITE[nk(S.site)],p=x?LD.map(([k,f])=>[k,sizeOf(x[f])]).filter(a=>a[1]):[];$('ledger').innerHTML=x?`台帳：${esc(x.addr||'')}　タンク${(x.tanks||[]).length}基`+(p.length?`<br>${p.map(a=>a[0]+' '+a[1]).join('　')} <button id="useled">この口径を入れる</button>`:''):''}
+function note(){$('note').innerHTML=(ready()?'':'<p class="msg" style="padding:8px 0">単価がまだ入っていません。「一覧」の「単価の設定」から入れてください。</p>')+(hasTok()?'':'<p class="mut">トークンが入っていないので、この端末の中だけに保存します。</p>')}
+// 単価の設定
+function drawSet(){$('setform').innerHTML=`<table><thead><tr><th>口径</th>${CONDS.map(c=>`<th>${c}</th>`).join('')}<th>樹脂kg/m</th></tr></thead><tbody>${SIZES.map((z,i)=>`<tr><td>${z}</td>${CONDS.map((c,j)=>`<td style="padding:3px 1px"><input style="padding:2px;font-size:13px;text-align:center" id="sp${i}_${j}" aria-label="${z} ${c}" inputmode="numeric" value="${PRICE[z]?.[j]??''}"></td>`).join('')}<td style="padding:3px 1px"><input style="padding:2px;font-size:13px;text-align:center" id="sk${i}" aria-label="${z} 樹脂" inputmode="decimal" value="${KG[z]??''}"></td></tr>`).join('')}</tbody></table><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px 0">${SETS.map(x=>`<label>${x[1]}<input id="ss-${x[0]}" inputmode="numeric" value="${esc(G[x[0]]??'')}"></label>`).join('')}</div>`}
+const SKEY='PC見積-設定';
+function saveSet(o){setG(o);lput('pcm-set',JSON.stringify(G));SH&&SH.changed(SKEY);note();drawSet();out()}
+async function useSet(){try{setG(JSON.parse(lget('pcm-set')))}catch{}note();out();if(SH)await SH.use(SKEY,{name:'パイプコーティング見積の単価',get:()=>G,set:o=>{setG(o);lput('pcm-set',JSON.stringify(G));note();drawSet();out()}}).catch(()=>{})}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.v){show(d.v);scrollTo(0,0)}
+else if(b.id==='new'){S=blank();fill();keep();$('saved').textContent='';$('client').focus()}
+else if(b.id==='save')saveJob(false);
+else if(b.id==='reg')saveJob(true);
+else if(d.pr)print();
+else if(b.id==='toset'){drawSet();show('set')}
+else if(b.id==='useled'){const x=SITE[nk(S.site)],old=S.rows;S.rows=LD.map(([k,f])=>[k,sizeOf(x[f])]).filter(a=>a[1]).map(([k,size])=>({c:0,n:'',m:'',p:'',...old.find(r=>r.k===k),k,size}));pipes();out();keep()}
+else if(b.id==='dopaste'){try{const o=JSON.parse($('pastep').value.trim());if(!o.price)throw 0;saveSet(o);$('pastep').value='';$('setmsg').textContent='単価を入れました。'}catch{$('setmsg').textContent='読めませんでした。文の最初から最後まで貼り付けてください。'}}
+else if(b.id==='saveset'){const p={},k={};SIZES.forEach((z,i)=>{const a=CONDS.map((c,j)=>num($('sp'+i+'_'+j).value));if(a.some(Boolean))p[z]=a;k[z]=num($('sk'+i).value)});const o={price:JSON.stringify(p),kg:JSON.stringify(k)};for(const x of SETS)o[x[0]]=String(num($('ss-'+x[0]).value));saveSet(o);$('setmsg').textContent='保存しました。'}
+else if(b.id==='addpipe'){const u=S.rows.map(r=>r.k),k=KINDS.find(k=>!u.includes(k))||'注入管';S.rows.push({k,size:{注入管:'80A',吸引管:'40A',通気管:'50A',戻り管:'32A'}[k],c:0,n:'1',m:'',p:''});pipes();out();keep();$('n'+(S.rows.length-1)).focus()}
+else if(d.del){S.rows.splice(+d.del,1);pipes();out();keep()}
+else if(b.id==='addex'){S.extras.push({t:'',a:''});extras();$('et'+(S.extras.length-1)).focus()}
+else if(d.dele){S.extras.splice(+d.dele,1);extras();out();keep()}
+else if(d.open||d.copy){openJob(d.open||d.copy,!!d.copy)}
+else if(d.rm){if(arm!==d.rm){arm=d.rm;drawJobs();return}arm='';await hook(d.rm);const o=read(d.rm);if(o){o.pcm='';o.pcmSum='';writeJob(d.rm,o);SH&&SH.changed(PRE+d.rm)}drawJobs()}
+else if(d.x)xlsx(d.x)});
+
+function openJob(id,copy){const o=read(id);if(!o)return;let s=null;try{s=JSON.parse(o.pcm)}catch{}
+S=s&&s.rows?{...blank(),...s,id}:{...blank(),id,site:o.site||''};if(copy){S.id=uid();S.site+='（複製）';S.issue=iso(new Date())}
+fill();keep();$('saved').textContent='';show('in');scrollTo(0,0)}
+let xl=null;const loadXl=()=>self.ExcelJS?Promise.resolve():xl||(xl=new Promise((a,b)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';e.onload=a;e.onerror=()=>{xl=null;b(new Error('load'))};document.head.append(e)}));
+async function saveFile(name,buf){if(self.PCM_SAVE)return PCM_SAVE(name,buf);const T='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',f=new File([buf],name,{type:T});
+if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')throw{code:'declined'}}}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+
+// ---- Excel ----
+const thin={style:'thin',color:{argb:'FF333333'}},box={top:thin,left:thin,bottom:thin,right:thin},FN='ＭＳ Ｐ明朝',GN='ＭＳ Ｐゴシック';
+const xd=d=>new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+const f=(formula,result)=>({formula,result});
+function book(name,o){const wb=new ExcelJS.Workbook();wb.creator='全日計株式会社';const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,margins:{left:.5,right:.4,top:.5,bottom:.4,header:.2,footer:.2},...o},views:[{showGridLines:false}]});return{wb,ws}}
+const logo=(wb,ws,at)=>LOGO&&ws.addImage(wb.addImage({base64:LOGO,extension:'png'}),at);
+const B={
+est(s,r){const{wb,ws}=book('御見積書',{});[1,15,22,20,7,7,14,16].forEach((w,i)=>ws.getColumn(i+1).width=w);
+const put=(a,v,o={})=>{const c=ws.getCell(a);c.value=v;c.font={name:FN,size:o.s||11,bold:!!o.b};if(o.f)c.numFmt=o.f;c.alignment={vertical:'middle',horizontal:o.h,shrinkToFit:!!o.k,indent:o.i};return c};
+const line=(r1,a,b)=>{for(const c of'BCDEFGH'.slice('BCDEFGH'.indexOf(a),'BCDEFGH'.indexOf(b)+1))ws.getCell(c+r1).border={bottom:thin}};
+ws.mergeCells('B1:F1');put('B1','御　　見　　積　　書',{s:20,b:1,h:'center'});ws.getRow(1).height=34;ws.mergeCells('G1:H1');if(day(s.issue))put('G1',xd(day(s.issue)),{f:'[$-411]ggge"年"m"月"d"日"',h:'right'});
+ws.mergeCells('B3:D3');put('B3',(s.client||'')+'　御中',{s:15,b:1,k:1});line(3,'B','D');ws.getRow(3).height=26;
+logo(wb,ws,{tl:{col:4.1,row:2.15},ext:{width:290,height:31}});
+put('B5','下記の通り御見積申し上げます。');put('B6','何卒ご用命下さいます様お願い致します。');put('E5','〒061-1261 北広島市希望ヶ丘2丁目2番地3',{s:10});put('E6','ＴＥＬ011-370-5457　ＦＡＸ011-370-5458',{s:10});put('G7','担当者　'+s.staff,{s:10});
+[['見積内容','地下埋設配管パイプコーティング'],['納入先名',s.site],['施工期間',r.term]].forEach((x,i)=>{put('B'+(8+i),x[0]);ws.mergeCells(`C${8+i}:D${8+i}`);put('C'+(8+i),x[1],{k:1});line(8+i,'B','D')});
+ws.mergeCells('E8:H8');put('E8','注文依頼欄',{h:'center'}).border=box;ws.mergeCells('E9:H12');ws.getCell('E9').border=box;put('E9',{richText:[{text:'この欄に住所・社名を記入、捺印の上ＦＡＸで送り下さい',font:{name:FN,size:9}}]});ws.getCell('E9').alignment={vertical:'bottom',horizontal:'center'};
+[['納期','お打ち合わせの上'],['お支払い条件','月末締翌月末以内銀行振込'],['見積有効期限','発行後６０日間']].forEach((x,i)=>{ws.mergeCells(`E${13+i}:F${13+i}`);put('E'+(13+i),x[0],{s:10});ws.mergeCells(`G${13+i}:H${13+i}`);put('G'+(13+i),x[1],{s:10,k:1})});
+const h=17,n=Math.max(16,r.L.length+2),e=h+n;
+ws.mergeCells('B14:B15');ws.mergeCells('C14:D15');put('B14','御見積金額',{b:1,s:13});put('C14',f(`H${e+3}`,r.tot),{b:1,s:18,f:'"¥"#,##0"-"',h:'right'});for(const a of['B14','B15','C14','C15','D14','D15'])ws.getCell(a).border=box;
+ws.mergeCells(`B${h}:D${h}`);[['B','摘　　　　要'],['E','数量'],['F','単位'],['G','単価'],['H','金額']].forEach(x=>put(x[0]+h,x[1],{h:'center'}));
+for(let i=0;i<n;i++){const q=h+1+i,x=r.L[i];ws.mergeCells(`B${q}:D${q}`);if(x){put('B'+q,x.t,{i:/^・/.test(x.t)?1:0,k:1});if(x.q){put('E'+q,x.q,{h:'center'});put('F'+q,x.u,{h:'center'});put('G'+q,x.p,{f:'#,##0;[Red]-#,##0'});put('H'+q,f(`E${q}*G${q}`,x.q*x.p),{f:'#,##0;[Red]-#,##0'})}}}
+put('B'+(e-1),'※水・電気・トイレは無償にてご支給下さい。',{s:10});put('B'+e,'※大型コンプレッサーの置場を確保下さい。(幅1700×長3700×高2100)',{s:10,k:1});
+[['小　　　　計',f(`SUM(H${h+1}:H${e})`,r.sub)],['消　費　税（10%）',f(`ROUNDDOWN(H${e+1}*0.1,0)`,r.tax)],['合　　　　計',f(`H${e+1}+H${e+2}`,r.tot)]].forEach((x,i)=>{const q=e+1+i;ws.mergeCells(`B${q}:D${q}`);put('B'+q,x[0],{h:'center',b:i===2});put('H'+q,x[1],{f:'#,##0',b:i===2})});
+for(let q=h;q<=e+3;q++){ws.getRow(q).height=20;for(const c of'BCDEFGH')ws.getCell(c+q).border=box}
+ws.mergeCells(`B${e+4}:H${e+5}`);put('B'+(e+4),'その他、本見積り書に記載のない事項等が発生した場合は都度打合せの上、別途お見積りとさせて頂きます。',{s:9}).alignment={wrapText:true,vertical:'top'};ws.pageSetup.printArea=`A1:H${e+5}`;return wb},
+cost(s,r){const{wb,ws}=book('積算票',{orientation:'landscape'});[2,24,11,11,10,10,11,11,9,9,12,14].forEach((w,i)=>ws.getColumn(i+1).width=w);
+const put=(a,v,fm)=>{const c=ws.getCell(a);c.value=v;c.font={name:GN,size:11};if(fm)c.numFmt=fm;return c},Y='#,##0';
+const sz=k=>[...new Set(r.act.filter(x=>x.k===k).map(x=>x.size))].join('・');
+[['B','C','戻り管'],['E','F','注入管'],['H','I','吸引管'],['K','L','通気管']].forEach(([a,b,k])=>{put(a+1,k).font={name:GN,size:11,bold:true};put(a+2,sz(k));put(a+3,r.N(k));put(b+3,'系統')});
+put('B4','現場名：'+(s.site||'')).font={name:GN,size:12,bold:true};put('B5','パイプコーティング樹脂量');['パイプ径','樹脂kg/m','安全率','打設回数','m','ｋｇ','樹脂缶'].forEach((t,i)=>put('CDEFGHI'[i]+6,t));put('K6','単価');put('L6','合計');
+SIZES.forEach((z,i)=>{const q=7+i,b=r.by[z];put('C'+q,z);put('D'+q,KG[z]||0);put('E'+q,1.3);put('F'+q,b.m?+(b.kg/((KG[z]||1)*1.3*b.m)).toFixed(6):2);put('G'+q,b.m||null);put('H'+q,f(`D${q}*E${q}*F${q}*G${q}`,b.kg),'0.00')});
+put('H15',f('SUM(H7:H14)/30',r.kg/30),'0.00');put('I15',f('ROUNDUP(H15,0)',r.can));put('J15','セット');put('K15',g('resin'),Y);put('L15',f('K15*I15',r.C.resin),Y);
+put('B17','コンプレッサー');put('L17',r.C.comp,Y);put('B18','燃料(¥,L,日)');put('C18',g('fuel'));put('D18',g('fuelL'));put('E18',r.D);put('L18',f('C18*D18*E18',r.C.fuel),Y);put('E19','↑作業日数');
+put('B21','ホテル');put('C21','単価');put('D21','宿泊人数');put('E21','日数');put('C22',g('room'),Y);put('D22',num(s.hotel));put('E22',f('E18',r.D));put('L22',f('C22*D22*E22',r.C.hotel),Y);
+put('B23','透明ビニールホース');['定数','系統数','切断単位','必要ｍ','計算','購入数','単価','金額'].forEach((t,i)=>put('DEFGHIJK'[i]+24,t));
+put('C25','40A');put('D25',2);put('E25',f('B3+H3+K3',r.e40));put('F25',2);put('G25',f('D25*E25*F25',r.e40*4));put('H25',f('G25/30',r.e40*4/30),'0.00');put('I25',f('ROUNDUP(H25,0)',r.h40));put('J25',g('hose40'),Y);put('K25',f('J25*I25',r.h40*g('hose40')),Y);
+put('C26','80A');put('D26',2);put('E26',f('E3',r.e80));put('F26',2.5);put('G26',f('D26*E26*F26',r.e80*5));put('H26',f('G26/20',r.e80*5/20),'0.00');put('I26',f('ROUNDUP(H26,0)',r.h80));put('J26',g('hose80'),Y);put('K26',f('J26*I26',r.h80*g('hose80')),Y);put('L27',f('K25+K26',r.C.hose),Y);
+put('B29','管材');put('C29','エルボ、フランジ、B/N、パッキン、SGP等');put('L29',r.C.mat,Y);put('B31','諸経費');put('C31','アセトン、洗剤');put('L31',r.C.misc,Y);put('B33','TM');put('C33',g('tmU'),Y);put('D33',f('E18',r.D));put('E33',num(s.tm));put('F33','人');put('L33',f('C33*D33*E33',r.C.tm),Y);
+const T=(q,t,v,fm)=>{put('B'+q,t).font={name:GN,size:12,bold:true};put('L'+q,v,fm).font={name:GN,size:12,bold:true}};const c0=Object.values(r.C).reduce((a,b)=>a+b,0);
+T(35,'工事原価合計',f('L15+L17+L18+L22+L27+L29+L31+L33',c0),Y);T(36,'見積小計（税抜き）',r.sub,Y);T(37,'粗利',f('L36-L35',r.sub-c0),'#,##0;[Red]-#,##0');T(38,'粗利率',f('IF(L36=0,0,L37/L36)',r.sub?(r.sub-c0)/r.sub:0),'0.0%');
+for(let q=6;q<=38;q++)for(const c of'BCDEFGHIJKL')ws.getCell(c+q).border={bottom:{style:'hair'}};ws.pageSetup.printArea='A1:L38';return wb},
+sch(s,r){const{wb,ws}=book('工程表',{orientation:'landscape'});for(let i=1;i<=7;i++)ws.getColumn(i).width=23;
+const put=(a,v,o={})=>{const c=ws.getCell(a);c.value=v;c.font={name:GN,size:o.s||11,bold:!!o.b};c.alignment={horizontal:o.h||'center',vertical:'middle',shrinkToFit:true};if(o.f)c.numFmt=o.f;c.border=box;return c};
+ws.mergeCells('A1:B2');put('A1',(s.site||'')+'　様',{s:14,b:1});ws.mergeCells('C1:E1');put('C1','パイプコーティング工程表',{s:16,b:1});ws.mergeCells('F1:G1');ws.getCell('F1').border=box;logo(wb,ws,{tl:{col:5.1,row:.25},ext:{width:290,height:31}});ws.getRow(1).height=36;
+ws.mergeCells('C2:E2');put('C2',ORDER.filter(k=>r.N(k)).map(k=>k+r.N(k)).join('　'));const st=r.cal.find(x=>!x.o)?.d;put('F2',st?xd(st):'',{f:'"着工 "m"月"d"日"'});put('G2',r.fin?xd(r.fin):'',{f:'"完成 "m"月"d"日"'});ws.getRow(2).height=22;
+let q=4;if(r.cal.length){const a=r.cal[0].d,m0=add(a,-((a.getDay()+6)%7)),map=new Map(r.cal.map(x=>[iso(x.d),x])),end=r.fin,H=Math.max(4,...r.cal.map(x=>x.w.length));
+for(let w=m0;w<=end;w=add(w,7)){for(let i=0;i<7;i++){const d=add(w,i),x=map.get(iso(d)),C='ABCDEFG'[i],o=off(d,s);put(C+q,xd(d),{f:'m"月"d"日"'});const hd=put(C+(q+1),'月火水木金土日'[i]);
+const col=i===6||(o&&i<5)?'FFF4B183':i===5?'FFD9E2F3':'';if(col)hd.fill={type:'pattern',pattern:'solid',fgColor:{argb:col}};
+for(let j=0;j<H;j++)put(C+(q+2+j),x?.w[j]||(j===0&&o&&o!=='休み'&&d>=a&&d<=end?o:''))}
+for(let j=0;j<H+2;j++)ws.getRow(q+j).height=20;q+=H+3}}
+ws.mergeCells(`A${q}:G${q}`);put('A'+q,'※工程表は天候、現場状況により変更になる場合があります。');ws.pageSetup.printArea=`A1:G${q}`;return wb}};
+async function xlsx(k){const m=document.querySelector(`[data-m=${k}]`),nm={est:'見積書',cost:'積算票',sch:'工程表'}[k];
+if(k==='sch'&&!R.cal.length){m.textContent='着工日と配管を入力してください。';return}
+m.textContent='作成しています…';
+try{await loadXl();const buf=await B[k](S,R).xlsx.writeBuffer(),site=(S.site||'現場名なし').replace(/[^\p{L}\p{N} ._-]/gu,'');await saveFile(`${nm}_${site}_${(S.issue||iso(new Date())).replace(/-/g,'')}.xlsx`,buf);m.textContent='保存しました'}
+catch(e){m.textContent=e?.code==='declined'?'保存を取り消しました':e?.code==='host_unavailable'?'このアプリでは保存できません。ブラウザかパソコンで開いてください。':e?.code==='rate_limited'?'少し待ってからもう一度押してください。':'保存できませんでした。もう一度押してください。'}}
+
+{let d=null;try{d=JSON.parse(lget('pcm-draft'))}catch{}S=d&&d.rows?{...blank(),...d}:blank();
+fill();show('in');drawJobs();useSet();if('requestIdleCallback'in self)requestIdleCallback(()=>loadXl().catch(()=>{}));
+const j=new URLSearchParams(location.search).get('j');if(j&&/^\w+$/.test(j)){if(read(j))openJob(j);hook(j).then(()=>{if(read(j)&&S.id===j&&!$('saved').textContent){if(document.activeElement===document.body)openJob(j)}else if(read(j)&&S.id!==j)openJob(j)})}pullAll()}
+{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=940;c.height=100;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,940,100);x.drawImage(im,8,0,250,129,0,0,194,100);x.fillStyle='#000';x.font='700 76px "Yu Mincho","Hiragino Mincho ProN",serif';x.textBaseline='middle';x.fillText('全日計株式会社',225,52,700);try{LOGO=c.toDataURL('image/png');out()}catch{}};im.src='./shobo-anm_logo.png'}
+self.PC={calc,B,get S(){return S},get R(){return R}};
+}
+</script></body></html>

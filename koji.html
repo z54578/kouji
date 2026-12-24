@@ -365,7 +365,7 @@ textarea{min-height:90px;resize:vertical}
           (telNg(j).length ? '<span class="sub late">検査の連絡がまだ：' + telNg(j).map(function(x){ return x.n + " " + md(x.plan); }).join("、") + '</span>' : "") +
           (coldOf(j).length ? '<span class="sub" style="color:var(--f2);font-weight:700">❄ 冬の打設：' + coldOf(j).map(function(x){ return x.n + " " + md(x.plan); }).join("、") + '</span>' : "") + '</button>';
       }).join("") || '<div class="empty">' + (jf === "done" ? "完了した工事はまだありません" : "工事はまだありません。右下の「＋ 工事を作る」から") + '</div>';
-      h += '<div class="row" style="margin-top:12px"><button type="button" id="impPdf">📄 工程表のPDFから工事を作る</button></div>';
+      h += '<div class="row" style="margin-top:12px"><button type="button" id="impPdf">📄 工程表のPDFから工事を作る</button><a class="btn" href="./pc-mitsumori.html">🧾 パイプコーティングの見積</a></div>';
       h += '<button type="button" class="main fab" id="add">＋ 工事を作る</button>';
     } else if(tab === "gantt"){
       h += gantt(jobs);
@@ -548,6 +548,7 @@ textarea{min-height:90px;resize:vertical}
       '<div class="field"><span>担当 <small style="font-weight:400">（何人でも選べます）</small></span><div class="chips">' + CREWS.map(function(c){ return '<button type="button" data-crew="' + c + '" aria-pressed="' + (crewOf(j).indexOf(c) >= 0) + '" style="min-width:48px">' + c + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><span>状態</span><div class="chips">' + JST.map(function(t, i){ return '<button type="button" data-js="' + i + '" aria-pressed="' + (s === i) + '">' + t + '</button>'; }).join("") + '</div></div>' +
 
+      (j.pcm || /パイプ|コーティング|ＰＣ|PC/.test(j.name || "") ? '<div class="row" style="margin:0 0 10px"><a class="btn" href="./pc-mitsumori.html?j=' + cur + '">🧾 パイプコーティングの見積' + (j.pcm ? "・積算・工程表を開く" : "を作る") + '</a></div>' : "") +
       '<h2>工程 <small>丸を押すと済み／戻す</small></h2><div class="box tl">' + (function(){ var pg = prog(j), i0 = 0; return stg(j).map(function(x){
         var cls = x.skip ? "s" : x.done ? "d" : pg.next && pg.next.i === x.i ? "n" : "";
         var hd = (x.g === "w" || x.g === "q") && (i0++ === 0) ? '<div class="tlh">工事</div><div class="auto"><span>始める日</span><input type="date" id="autoStart" value="' + esc(((j.stg || {}).hatsuri || {}).plan || period(j).from || "") + '"><button type="button" id="autoGo">日にちを自動で並べる</button><div class="sub" style="font-size:.78rem;width:100%">標準の日数で土日・祝日・年末年始を飛ばして入れます。打設の後は養生で' + CURE + '日（冬は' + CURE_COLD + '日）あけます。入れた後に手で直せます。</div></div>' : "";
