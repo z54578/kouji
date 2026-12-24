@@ -331,6 +331,8 @@ details.warnbox ul{margin:4px 0 2px;padding-left:1.2em;font-size:.88rem}
   <ul class="miss" id="miss"></ul>
 </div></div>
 <script>
+function oilL(o){ o=String(o||"").trim(); var n=o.normalize("NFKC"); var m={R:"レギュラー",H:"ハイオク",D:"軽油",K:"灯油",AFO:"A重油",AF:"A重油",A:"A重油",W:"廃油"}; return m[n.toUpperCase()] || o; } // 台帳の油種の記号（K・D・AFOなど）を名前にする
+function tLab(t){ var kl=String(t&&t.kl||"").trim(); return oilL(t&&t.oil)+(kl ? " "+kl+"kL" : ""); } // 容量が空なら「kL」を出さない
 function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)) return "R"; if(/ハイオク|ﾊｲｵｸ|プレミアム|^H/i.test(o)) return "H"; if(/軽油|^D/i.test(o)) return "D"; if(/灯油|^K/i.test(o)) return "K"; if(/A重|Ａ重|重油|^A$/i.test(o)) return "A"; if(/廃油|^W/i.test(o)) return "W"; return o.slice(0,2); } // 狭いタンクに出す短い油種（R＝レギュラー H＝ハイオク D＝軽油 K＝灯油 A＝重油 W＝廃油）
 
 (function(){
@@ -602,28 +604,28 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
         var tNg = function(i){ var k = "tanks."+i; return eNg[k+".rest"] || eNg[k+".level"] || eNg[k+".kensui"] || eNg[k+".wnote"]; };
         if(auto){
           h = h.replace('@@TANKS@@', r.tanks.map(function(t,i){ var st = site.tanks[i];
-            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join(""));
+            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(tLab(st))+'</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join(""));
         } else if(ov && (site.tankGroups||[]).length){
           // タンクの形どおり：二重殻は二重枠、中仕切りで区切った室ごとにタップ
           h = h.replace('番号をタップして入力','番号・タンクをタップして入力').replace('@@MAPOV@@', site.tankGroups.map(function(g){
             var gs = 'left:'+g.pos[0]+'%;top:'+g.pos[1]+'%;width:'+g.size[0]+'%;height:'+g.size[1]+'%';
             if(g.tanks.length === 1 && !g.dbl){ var i0 = g.tanks[0], t0 = r.tanks[i0], s0 = site.tanks[i0]; if(!t0 || !s0) return ''; // 一重殻・1室：ほかの現場と同じカプセル形
-              return '<button type="button" class="tbtn tg'+(g.h?' h':'')+(tOk(t0)?' ok':'')+(tNg(i0)?' ng':'')+'" data-topen="'+i0+'" style="'+gs+'"><b>No.'+esc(s0.no)+'</b><small class="ol">'+esc(s0.oil)+' '+esc(s0.kl)+'kL</small><small class="os">'+esc(oilS(s0.oil))+esc(s0.kl)+'</small><span>'+esc(tSum(t0,1))+'</span></button>'; }
+              return '<button type="button" class="tbtn tg'+(g.h?' h':'')+(tOk(t0)?' ok':'')+(tNg(i0)?' ng':'')+'" data-topen="'+i0+'" style="'+gs+'"><b>No.'+esc(s0.no)+'</b><small class="ol">'+esc(tLab(s0))+'</small><small class="os">'+esc(oilS(s0.oil))+esc(s0.kl)+'</small><span>'+esc(tSum(t0,1))+'</span></button>'; }
             return '<div class="tgrp'+(g.dbl ? ' dbl' : '')+(g.h ? ' h' : '')+'" style="left:'+g.pos[0]+'%;top:'+g.pos[1]+'%;width:'+g.size[0]+'%;height:'+g.size[1]+'%">'+g.tanks.map(function(i){ var t = r.tanks[i], st = site.tanks[i]; if(!t || !st) return '';
-              return '<button type="button" class="tcell'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+'</b><small class="ol">'+esc(st.oil)+' '+esc(st.kl)+'kL</small><small class="os">'+esc(oilS(st.oil))+esc(st.kl)+'</small></button>'; }).join("")+'</div>'; }).join(""));
+              return '<button type="button" class="tcell'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+'</b><small class="ol">'+esc(tLab(st))+'</small><small class="os">'+esc(oilS(st.oil))+esc(st.kl)+'</small></button>'; }).join("")+'</div>'; }).join(""));
           var inG = {}; site.tankGroups.forEach(function(g){ g.tanks.forEach(function(i){ inG[i] = 1; }); }); // 図に描かれていないタンクは図の下に並べる
           var outT = r.tanks.map(function(t,i){ return i; }).filter(function(i){ return !inG[i] && site.tanks[i]; });
           if(outT.length) h = h.replace('@@UNDER@@', '<div class="atanks under">'+outT.map(function(i){ var t = r.tanks[i], st = site.tanks[i];
-            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join("")+'</div>');
+            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(tLab(st))+'</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join("")+'</div>');
         } else if(ov && !tOnMap){
           h = h.replace('@@UNDER@@', '<div class="atanks under">'+r.tanks.map(function(t,i){ var st = site.tanks[i];
-            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join("")+'</div>');
+            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(tLab(st))+'</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join("")+'</div>');
         } else if(tOnMap){
           h = h.replace('番号をタップして入力','番号・タンクをタップして入力').replace('@@MAPOV@@', r.tanks.map(function(t,i){ var st = site.tanks[i];
-            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'" style="left:'+tpos[i][0]+'%;top:'+tpos[i][1]+'%"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join(""));
+            return '<button type="button" class="tbtn'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'" style="left:'+tpos[i][0]+'%;top:'+tpos[i][1]+'%"><b>No.'+esc(st.no)+' '+esc(tLab(st))+'</b><span>'+esc(tSum(t,1))+'</span></button>'; }).join(""));
         } else {
           h += '<div class="card tight"><h2>タンク</h2>'+r.tanks.map(function(t,i){ var st = site.tanks[i];
-            return '<button type="button" class="tile'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(st.oil)+' '+esc(st.kl)+'kL</b><span>'+esc(tSum(t))+'</span></button>'; }).join("")+'</div>';
+            return '<button type="button" class="tile'+(tOk(t)?' ok':'')+(tNg(i)?' ng':'')+'" data-topen="'+i+'"><b>No.'+esc(st.no)+' '+esc(tLab(st))+'</b><span>'+esc(tSum(t))+'</span></button>'; }).join("")+'</div>';
         }
         if(openO){ var on = openO === "pump" ? "ポンプΩ" : "ローリーΩ";
           h += '<div class="sheet"><div class="sh-in"><div class="sh-hd"><b>'+on+'</b><button type="button" class="sh-x" data-wclose="1" aria-label="閉じる">×</button></div>'+
@@ -633,7 +635,7 @@ function oilS(o){ o=String(o||""); if(/レギュラ|ﾚｷﾞｭﾗ|^R/i.test(o)
         }
         if(openT >= 0 && openT < r.tanks.length){
           var t = r.tanks[openT], k = "tanks."+openT, st = site.tanks[openT];
-          h += '<div class="sheet"><div class="sh-in"><div class="sh-hd"><b>タンク No.'+esc(st.no)+'　'+esc(st.oil)+' '+esc(st.kl)+'kL</b><button type="button" class="sh-x" data-wclose="1" aria-label="閉じる">×</button></div>'+
+          h += '<div class="sheet"><div class="sh-in"><div class="sh-hd"><b>タンク No.'+esc(st.no)+'　'+esc(tLab(st))+'</b><button type="button" class="sh-x" data-wclose="1" aria-label="閉じる">×</button></div>'+
             '<div class="g2"><label class="f big" style="margin-top:4px">油面高 mm'+inp(k+".level",t.level,"","numeric").replace('<input','<input class="'+(t.level===""?'wfocus ':'')+bad(k+".level")+'"')+'</label>'+
             '<label class="f big" style="margin-top:4px">→ 残量 ℓ'+inp(k+".rest",t.rest,"","numeric").replace('<input','<input class="'+(t.level!==""&&t.rest===""?'wfocus ':'')+bad(k+".rest")+'"')+'</label></div>'+msg(k+".level")+msg(k+".rest")+
             '<div class="row2"><span class="kl">検水</span>'+mini(k+".kensui",["なし","あり"],t.kensui)+
