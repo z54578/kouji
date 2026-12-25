@@ -36,6 +36,7 @@ textarea{min-height:70px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{border-radius:999px;min-height:40px;font-size:.9rem}
 .chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kako{margin:10px 0;padding:12px;border:2px solid #1F7A4D;border-radius:12px;background:rgba(31,122,77,.07)}.kako b{display:block;color:#1F7A4D;font-size:1.05rem}.kako span{display:block;font-size:.9rem;margin-top:2px}.kako .kbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.kako .kbtn button{min-height:52px;flex:1 1 150px;font-size:1rem}
 .hz{display:grid;grid-template-columns:1.3fr .9fr 1fr 32px;gap:5px;margin-bottom:6px;align-items:center}
 .hz input,.hz select{min-height:42px;padding:6px 6px;font-size:15px}
 .x{min-height:36px;padding:0;border:0;background:transparent;color:var(--muted);font-size:1.2rem}
@@ -150,14 +151,36 @@ textarea{min-height:70px}
     SITES = d; d.forEach(function(s){ var n = ((s.site || "") + " " + (s.fac || "")).replace(/\s+/g, " ").trim(); if(n && !BYNAME[n]) BYNAME[n] = s; });
     var dl = document.getElementById("dl"); if(dl) fillDl(dl);
   }).catch(function(){});
-  function fillDl(dl){ dl.innerHTML = Object.keys(BYNAME).map(function(n){ return '<option value="' + esc(n) + '">'; }).join(""); }
+  function fillDl(dl){ var ns = Object.keys(BYNAME); Object.keys(KAKO).forEach(function(k){ var n = KAKO[k].n; if(n && !BYNAME[n]) ns.push(n); }); dl.innerHTML = ns.map(function(n){ return '<option value="' + esc(n) + '">'; }).join(""); }
+  // ===== 過去の申請書類（非公開の置き場「消防申請-過去」から。公開のアプリには入れない） =====
+  var KAKO = {}, KAKO_GZ = "";
+  function kakoDecode(gz){
+    if(!gz || gz === KAKO_GZ || !window.DecompressionStream) return; KAKO_GZ = gz;
+    try{ var bin = Uint8Array.from(atob(gz), function(c){ return c.charCodeAt(0); });
+      new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(function(t){ KAKO = JSON.parse(t) || {}; var dl = document.getElementById("dl"); if(dl) fillDl(dl);
+        if(SK()[f.step] === "site" && f.siteRaw && !f.kako && KAKO[nk(f.siteRaw)] && document.activeElement && document.activeElement.id !== "siteIn"){ pickSite(f.siteRaw); draw(); } }).catch(function(){});
+    }catch(e){}
+  }
+  if(window.ANM_SHARE) ANM_SHARE.use("消防申請-過去", {name:"消防申請の過去の書類", get:function(){ return {gz:KAKO_GZ}; }, set:function(v){ kakoDecode(v && v.gz); }});
+  function kakoFill(k, s){
+    var cp = function(o){ return JSON.parse(JSON.stringify(o)); };
+    if(k.atesaki) f.atesaki = k.atesaki; if(k.fire) f.fire = k.fire;
+    f.site = Object.assign({}, f.site, cp(k.site)); if(s && s.addr && !f.site.addr) f.site.addr = s.addr;
+    f.owner = Object.assign({}, f.owner, cp(k.owner));
+    f.permit = Object.assign({}, f.permit, cp(k.permit)); f.kansei = Object.assign({}, f.kansei, cp(k.kansei || {}));
+    if(k.hz && k.hz.length){ f.hz = cp(k.hz); f.bai = calcBai(f.hz); } else if(s){ f.hz = hzFromTanks(s.tanks || []); f.bai = calcBai(f.hz) || k.bai || ""; } else if(k.bai) f.bai = k.bai;
+    f.kako = k.last || "過去の書類";
+    f.memo = "過去の書類から入れました（" + (k.last || "") + "）。許可番号・会社・代表者が今も同じか確かめてください。";
+  }
 
   function pickSite(name){
     var s = BYNAME[name]; f.siteRaw = name;
-    var mem = st.sites[nk(name)];
+    var mem = st.sites[nk(name)], kk = KAKO[nk(name)]; f.kako = "";
     if(mem){ // 前に出したことがある現場：覚えを入れる
       ["atesaki","owner","permit","hz","bai","hosp","site"].forEach(function(k){ if(mem[k]) f[k] = JSON.parse(JSON.stringify(mem[k])); });
       f.memo = "前に出した内容を入れました（" + (mem.last || "") + "）。変わっていないか確かめてください。"; if(mem.fire) f.fire = mem.fire; if(mem.kansei) f.kansei = JSON.parse(JSON.stringify(mem.kansei)); if(mem.chiiki) f.chiiki = JSON.parse(JSON.stringify(mem.chiiki)); if(mem.meisai) f.meisai = JSON.parse(JSON.stringify(mem.meisai)); if(mem.kijun) f.kijun = JSON.parse(JSON.stringify(mem.kijun));
+      f.kako = mem.last || (kk && kk.last) || "前に出した内容";
+    } else if(kk){ kakoFill(kk, s);
     } else if(s){
       f.site.name = (s.site || "") + (s.fac ? "　" + s.fac : ""); f.site.addr = s.addr || f.site.addr;
       var city = (s.addr || "").match(/^(?:北海道)?(.+?[市町村])/); if(city){ var c = city[1], hit = Object.keys(FIRE).filter(function(k){ return FIRE[k].n.indexOf(c) === 0; })[0]; if(c === "北見市") hit = "kitami"; f.fire = hit || "other"; f.atesaki = hit ? FIRE[hit].ate : (/市$/.test(c) ? c + "長" : ""); }
@@ -259,6 +282,7 @@ textarea{min-height:70px}
         '<div class="field"><span>届出先の消防</span><select id="fireSel">' + Object.keys(FIRE).map(function(k){ return '<option value="' + k + '"' + ((f.fire || "kushiro") === k ? " selected" : "") + '>' + FIRE[k].n + '</option>'; }).join("") + '</select><span class="sub">' + esc(FIRE[f.fire || "kushiro"].form) + (FIRE[f.fire || "kushiro"].note ? "　※" + esc(FIRE[f.fire || "kushiro"].note) : "") + '</span></div>' +
         '<div class="g2"><div class="field"><span>届出日</span><input type="date" data-k="todoke" value="' + esc(f.todoke) + '"></div><div class="field"><span>届出先</span><input data-k="atesaki" value="' + esc(f.atesaki) + '" placeholder="例：釧路市長"></div></div>' +
         (f.memo ? '<div class="note">' + esc(f.memo) + '</div>' : "") +
+        (f.kako ? '<div class="kako"><b>前に出した書類があります</b><span>' + esc(f.kako) + '</span><span>このまま作るなら、種類を押してください（工事の内容と日程だけ入れれば完成します）</span><div class="kbtn"><button type="button" class="main" data-kakogo="keibi">軽微な変更を作る</button><button type="button" class="main" data-kakogo="henko">変更許可を作る</button><button type="button" data-kakogo="henkokari">変更許可＋仮使用</button></div></div>' : "") +
         '<div class="field"><span>施設の名前（届出書・委任状に出る）</span><input data-k="site.name" value="' + esc(f.site.name) + '" placeholder="例：釧路アポロ石油株式会社　副港給油所"></div>' +
         '<div class="field"><span>設置場所の住所</span><input data-k="site.addr" value="' + esc(f.site.addr) + '" placeholder="例：釧路市宝町2番33号"></div>' +
         '<div class="g2"><div class="field"><span>製造所等の別</span><input data-k="site.betsu" value="' + esc(f.site.betsu) + '"></div><div class="field"><span>区分</span><input data-k="site.kubun" value="' + esc(f.site.kubun) + '"></div></div>' +
@@ -363,6 +387,7 @@ textarea{min-height:70px}
     if(b.dataset.keit){ f.keit = b.dataset.keit; if(!f.workEdited) f.work = workText(); draw(); return; }
     if(b.dataset.kan){ f.kan = b.dataset.kan; if(!f.workEdited) f.work = workText(); if(f.start) autoDays(); draw(); return; }
     if(b.id === "autoDays"){ autoDays(); draw(); return; }
+    if(b.dataset.kakogo){ var kg = b.dataset.kakogo; if(f.kind !== kg){ f.kind = kg; f.workEdited = 0; f.work = workText(); if(f.start) autoDays(); } var KS2 = SK(); f.step = KS2.indexOf(kg === "keibi" ? "work" : "meisai"); keep(); draw(); window.scrollTo(0, 0); return; }
     if(b.dataset.kind){ if(f.kind !== b.dataset.kind){ f.kind = b.dataset.kind; f.workEdited = 0; f.work = workText(); if(f.start) autoDays(); } draw(); return; }
     if(b.dataset.hkt){ var ty = f.hk.types, j = ty.indexOf(b.dataset.hkt); if(j >= 0) ty.splice(j, 1); else ty.push(b.dataset.hkt); if(!f.workEdited) f.work = workText(); if(f.start) autoDays(); draw(); return; }
     if(b.dataset.hkoil){ var ol = f.hk.oils, q = ol.indexOf(b.dataset.hkoil); if(q >= 0) ol.splice(q, 1); else ol.push(b.dataset.hkoil); ol.sort(function(a, c){ return KEIT.indexOf(a) - KEIT.indexOf(c); }); if(!f.workEdited) f.work = workText(); draw(); return; }
