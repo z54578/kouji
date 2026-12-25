@@ -130,7 +130,7 @@ textarea{min-height:70px}
   if(!f) f = blank();
   (function(){ var b = blank(); ["fire","kansei","chiiki","hoan","kind","hk","meisai","kijun","chakkoSoku","sonota"].forEach(function(k){ if(f[k] == null) f[k] = b[k]; }); if(!f.att.etc) f.att.etc = []; })();
   function blank(){ var t = today(); return {step:0, todoke:t, atesaki:"", site:{name:"", addr:"", use:"給油取扱所", betsu:"取扱所", kubun:"給油取扱所"}, owner:{addr:"", company:"", rep:"", tel:""},
-    permit:{date:"", no:""}, hz:[], bai:"", keit:"ハイオク", kan:"吸引管", nkei:1, work:"", reason:"老朽化のため", start:"", ndase:2, days:{}, fuku:[], tantou:{name:"", tel:"", mobile:""}, hosp:{name:"", tel:""}, att:{annai:[], haichi:[], etc:[]}, fire:"kushiro", kansei:{date:"", no:"", kigou:""}, chiiki:{bouka:"", youto:""}, hoan:"",
+    permit:{date:"", no:""}, hz:[], bai:"", keit:"ハイオク", kan:"吸引管", nkei:1, work:"", reason:"老朽化のため", start:"", ndase:2, days:{}, fuku:[], tantou:{name:"", tel:"", mobile:""}, hosp:{name:"", tel:""}, fireSta:"", police:"", near:null, geo:null, att:{annai:[], haichi:[], etc:[]}, fire:"kushiro", kansei:{date:"", no:"", kigou:""}, chiiki:{bouka:"", youto:""}, hoan:"",
     kind:"keibi", hk:{types:[], oils:[], kn:1, model:"", toil:"", tkl:"", tn:1}, meisai:blankMeisai(), kijun:{jo:"17", kou:"1", kjo:"", kkou:""}, chakkoSoku:false, sonota:""}; }
   function keep(){ try{ localStorage.setItem("shobo-draft", JSON.stringify(f)); }catch(e){} }
 
@@ -177,7 +177,7 @@ textarea{min-height:70px}
     var s = BYNAME[name]; f.siteRaw = name;
     var mem = st.sites[nk(name)], kk = KAKO[nk(name)]; f.kako = "";
     if(mem){ // 前に出したことがある現場：覚えを入れる
-      ["atesaki","owner","permit","hz","bai","hosp","site"].forEach(function(k){ if(mem[k]) f[k] = JSON.parse(JSON.stringify(mem[k])); });
+      ["atesaki","owner","permit","hz","bai","hosp","fireSta","police","geo","site"].forEach(function(k){ if(mem[k]) f[k] = JSON.parse(JSON.stringify(mem[k])); });
       f.memo = "前に出した内容を入れました（" + (mem.last || "") + "）。変わっていないか確かめてください。"; if(mem.fire) f.fire = mem.fire; if(mem.kansei) f.kansei = JSON.parse(JSON.stringify(mem.kansei)); if(mem.chiiki) f.chiiki = JSON.parse(JSON.stringify(mem.chiiki)); if(mem.meisai) f.meisai = JSON.parse(JSON.stringify(mem.meisai)); if(mem.kijun) f.kijun = JSON.parse(JSON.stringify(mem.kijun));
       f.kako = mem.last || (kk && kk.last) || "前に出した内容";
     } else if(kk){ kakoFill(kk, s);
@@ -319,15 +319,26 @@ textarea{min-height:70px}
         (f.start ? Object.keys(f.days).sort().map(function(k){ var v = f.days[k]; return '<div class="day"><b>' + md(k) + '</b><div>' + [0,1,2,3].map(function(i){ return '<input data-day="' + k + '" data-i="' + i + '" value="' + esc(v[i] || "") + '">'; }).join("") + '</div></div>'; }).join("") : "") +
         (f.end ? '<div class="field" style="margin-top:8px"><span>完成日（工事完了予定年月日）</span><input type="date" data-k="end" value="' + esc(f.end) + '"></div>' : "") + '</div>';
     } else if(key === "people"){
-      var fl = st.conf.fuku || [];
-      h += '<div class="box"><b>復代理人（委任状）</b><div class="chips" style="margin-top:8px">' + fl.map(function(n){ return '<button type="button" data-fuku="' + esc(n) + '" aria-pressed="' + (f.fuku.indexOf(n) >= 0) + '">' + esc(n) + '</button>'; }).join("") + '</div>' +
+      var meN = ""; try{ meN = localStorage.getItem("anm-name") || ""; }catch(e){}
+      var fl = (st.conf.fuku || []).slice(); if(meN && fl.indexOf(meN) < 0) fl.unshift(meN);
+      if(!f.fuku.length && !f.fukuTouched){ f.fuku = (st.conf.lastFuku && st.conf.lastFuku.length ? st.conf.lastFuku : (meN ? [meN] : [])).slice(); }
+      if(!f.tantou.name && meN){ f.tantou.name = meN; var sx = (st.conf.staff || []).filter(function(x){ return x.name === meN; })[0]; if(sx){ f.tantou.tel = sx.tel; f.tantou.mobile = sx.mobile; } }
+      var NR = f.near, chip = function(kind, o){ var on = kind === "hosp" ? f.hosp.name === o.name : f[kind] === o.name; return '<button type="button" data-near="' + kind + '" data-nm="' + esc(o.name) + '" data-tel="' + esc(o.tel || "") + '" aria-pressed="' + on + '">' + esc(o.name) + '<small style="display:block;font-weight:400;opacity:.75">' + (o.d < 1 ? Math.round(o.d * 1000) + "m" : o.d.toFixed(1) + "km") + (o.tel ? "・" + esc(o.tel) : "") + '</small></button>'; };
+      h += '<div class="box"><b>復代理人（委任状）</b><span class="sub">押すと選ぶ・外す。前回の人が最初から選ばれています。</span><div class="chips" style="margin-top:8px">' + fl.map(function(n){ return '<button type="button" data-fuku="' + esc(n) + '" aria-pressed="' + (f.fuku.indexOf(n) >= 0) + '">' + esc(n) + '</button>'; }).join("") + '</div>' +
         '<div class="g2" style="margin-top:8px;grid-template-columns:1fr auto"><input id="fukuNew" placeholder="名前を追加（フルネーム）"><button type="button" id="fukuAdd">追加</button></div><p class="sub">足した名前は次から選ぶだけで済みます。</p></div>' +
         '<div class="box"><b>現場の担当（緊急時連絡系統図）</b><div class="field" style="margin-top:8px"><span>名前</span><input data-k="tantou.name" list="tl" value="' + esc(f.tantou.name) + '"><datalist id="tl">' + (st.conf.staff || []).map(function(x){ return '<option value="' + esc(x.name) + '">'; }).join("") + '</datalist></div>' +
         '<div class="g2"><div class="field"><span>会社の電話</span><input data-k="tantou.tel" inputmode="tel" value="' + esc(f.tantou.tel) + '"></div><div class="field"><span>携帯</span><input data-k="tantou.mobile" inputmode="tel" value="' + esc(f.tantou.mobile) + '"></div></div></div>' +
         (FIRE[f.fire || "kushiro"].hoan && f.kind === "keibi" ? '<div class="box"><b>保安対策（' + esc(FIRE[f.fire].n) + 'の様式）</b><textarea data-k="hoan" style="margin-top:8px">' + esc(f.hoan || HOAN) + '</textarea></div>' : "") +
-        '<div class="box"><b>近くの救急病院</b><div class="g2" style="margin-top:8px"><div class="field"><span>病院名</span><input data-k="hosp.name" value="' + esc(f.hosp.name) + '"></div><div class="field"><span>電話</span><input data-k="hosp.tel" inputmode="tel" value="' + esc(f.hosp.tel) + '"></div></div></div>';
+        '<div class="box"><b>近くの消防署・警察署・救急病院（緊急時連絡系統図）</b>' +
+        '<div style="margin-top:8px"><button type="button" class="main" id="nearGo" style="min-height:48px;padding:0 16px">' + (NR ? "もう一度探す" : "現場の住所から近くを探す") + '</button> <span class="sub" id="nearMsg">' + (NR ? "近い順です。押すと選べます。" : "") + '</span></div>' +
+        (NR ? '<div class="sub" style="margin-top:10px;font-weight:700">消防署（119）</div><div class="chips">' + NR.fire.map(function(o){ return chip("fireSta", o); }).join("") + '</div>' +
+          '<div class="sub" style="margin-top:8px;font-weight:700">警察署（110）</div><div class="chips">' + NR.police.map(function(o){ return chip("police", o); }).join("") + '</div>' +
+          '<div class="sub" style="margin-top:8px;font-weight:700">救急病院</div><div class="chips">' + NR.hosp.map(function(o){ return chip("hosp", o); }).join("") + '</div>' : "") +
+        '<div class="g2" style="margin-top:10px"><div class="field"><span>消防署（119）</span><input data-k="fireSta" value="' + esc(f.fireSta || "") + '" placeholder="例：北広島消防署"></div><div class="field"><span>警察署（110）</span><input data-k="police" value="' + esc(f.police || "") + '" placeholder="例：千歳警察署"></div></div>' +
+        '<div class="g2"><div class="field"><span>病院名</span><input data-k="hosp.name" value="' + esc(f.hosp.name) + '"></div><div class="field"><span>病院の電話</span><input data-k="hosp.tel" inputmode="tel" value="' + esc(f.hosp.tel) + '"></div></div>' +
+        '<p class="sub">地図のデータ（OpenStreetMap）から探しています。電話が出ない所は入れてください。</p></div>';
     } else if(key === "att"){
-      h += attBox("annai", "案内図", "Googleマップを印刷したPDFか、地図の画面の写真") + attBox("haichi", "配置図・施工図", f.kind === "keibi" ? "工事する配管を赤で書いたもの。社内の手書きメモは消してから" : "変更する所を赤で書いたもの" + (f.kind === "henkokari" ? "。仮使用する範囲と工事の範囲を色分けした図も" : "")) +
+      h += '<div class="box"><b>案内図を自動で作る</b><span class="sub">現場の住所から地図（国土地理院）を2枚（広い地図と近くの地図）作って、案内図に入れます。</span><div style="margin-top:8px"><button type="button" class="main" id="mapGo" style="min-height:48px;padding:0 16px">住所から案内図を作る</button> <span class="sub" id="mapMsg"></span></div></div>' + attBox("annai", "案内図", "自動で作った地図か、Googleマップを印刷したPDF・地図の写真") + attBox("haichi", "配置図・施工図", f.kind === "keibi" ? "工事する配管を赤で書いたもの。社内の手書きメモは消してから" : "変更する所を赤で書いたもの" + (f.kind === "henkokari" ? "。仮使用する範囲と工事の範囲を色分けした図も" : "")) +
         (f.kind === "keibi" ? '<p class="sub">工法の説明（11ページ）とTコート資料（5ページ）は自動で付きます。</p>' : attBox("etc", "そのほかの図面・資料", "平面図・詳細図・配管図、計量機やタンクのカタログ・図面など。" + (f.hk.types.indexOf("tank") >= 0 ? "タンクを替えるときは地下タンク貯蔵所構造設備明細書（様式第4のホ）も" : "")));
     } else {
       var miss = check();
@@ -344,6 +355,76 @@ textarea{min-height:70px}
     document.getElementById("prev").style.visibility = s ? "visible" : "hidden";
     document.getElementById("next").style.display = s === KS.length - 1 ? "none" : "";
     keep();
+  }
+  // ===== 住所 → 位置（国土地理院の住所検索） =====
+  function geocode(){
+    var addr = String(f.site.addr || "").normalize("NFKC").replace(/\s+/g, "");
+    if(!addr) return Promise.reject(new Error("現場の住所が入っていません"));
+    if(f.geo && f.geo.addr === addr) return Promise.resolve(f.geo);
+    var tries = [addr, addr.replace(/[、,].*$/, ""), addr.replace(/(\d+)(番地?|-)\d.*$/, "$1")];
+    var go = function(i){ if(i >= tries.length) return Promise.reject(new Error("住所から場所が見つかりませんでした"));
+      return fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q=" + encodeURIComponent(tries[i])).then(function(r){ return r.json(); }).then(function(a){ if(a && a.length){ var c = a[0].geometry.coordinates; f.geo = {addr:addr, lon:c[0], lat:c[1], hit:a[0].properties.title}; keep(); return f.geo; } return go(i + 1); }); };
+    return go(0);
+  }
+  function dist(a, b, c, d){ var R = 6371, t = Math.PI / 180, x = (d - b) * t * Math.cos((a + c) / 2 * t), y = (c - a) * t; return Math.sqrt(x * x + y * y) * R; }
+  // ===== 近くの消防署・警察署・病院（OpenStreetMap） =====
+  function findNear(){
+    var msg = function(t){ var m = document.getElementById("nearMsg"); if(m) m.textContent = t; };
+    msg("探しています…（10秒ほど）");
+    geocode().then(function(g){
+      var q = "[out:json][timeout:25];(nwr(around:20000," + g.lat + "," + g.lon + ")[amenity=hospital];nwr(around:20000," + g.lat + "," + g.lon + ")[amenity=police];nwr(around:20000," + g.lat + "," + g.lon + ")[amenity=fire_station];);out center tags;";
+      return fetch("https://overpass-api.de/api/interpreter", {method:"POST", body:"data=" + encodeURIComponent(q), headers:{"Content-Type":"application/x-www-form-urlencoded"}}).then(function(r){ return r.json(); }).then(function(j){
+        var L = {fire:[], police:[], hosp:[]};
+        (j.elements || []).forEach(function(e){ var t = e.tags || {}, nm = t.name; if(!nm) return; var la = e.lat || (e.center && e.center.lat), lo = e.lon || (e.center && e.center.lon); if(la == null) return;
+          var o = {name:nm, tel:t.phone || t["contact:phone"] || "", d:dist(g.lat, g.lon, la, lo)};
+          if(t.amenity === "fire_station"){ o.s = o.d + (/消防署$/.test(nm) ? 0 : /支署|分署/.test(nm) ? 1 : 3); L.fire.push(o); }
+          else if(t.amenity === "police"){ o.s = o.d + (/警察署$/.test(nm) ? 0 : 6); L.police.push(o); }
+          else { if(/歯科|眼科|皮膚科|ビル$/.test(nm)) return; o.s = o.d + (t.emergency === "yes" ? 0 : 4) + (/病院|医療センター/.test(nm) ? 0 : 6); L.hosp.push(o); } });
+        Object.keys(L).forEach(function(k){ var seen = {}; L[k] = L[k].sort(function(a, b){ return a.s - b.s; }).filter(function(o){ if(seen[o.name]) return false; seen[o.name] = 1; return true; }).slice(0, 4); });
+        f.near = L;
+        if(!f.fireSta && L.fire[0]) f.fireSta = L.fire[0].name;
+        if(!f.police && L.police[0]) f.police = L.police[0].name;
+        if(!f.hosp.name && L.hosp[0]) f.hosp = {name:L.hosp[0].name, tel:L.hosp[0].tel};
+        keep(); draw();
+      });
+    }).catch(function(e){ msg((e && e.message) || "探せませんでした。電波を確かめてください。"); });
+  }
+  // ===== 案内図（地理院地図）を自動で作る =====
+  function tileImg(z, x, y){ return new Promise(function(res){ var im = new Image(); im.crossOrigin = "anonymous"; im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = "https://cyberjapandata.gsi.go.jp/xyz/std/" + z + "/" + x + "/" + y + ".png"; }); }
+  function drawMap(ctx, ox, oy, W, H, lat, lon, z, label){
+    var n = Math.pow(2, z), px = (lon + 180) / 360 * n * 256, s = Math.sin(lat * Math.PI / 180), py = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n * 256;
+    var x0 = px - W / 2, y0 = py - H / 2, tx0 = Math.floor(x0 / 256), ty0 = Math.floor(y0 / 256), tx1 = Math.floor((x0 + W) / 256), ty1 = Math.floor((y0 + H) / 256), jobs = [];
+    for(var tx = tx0; tx <= tx1; tx++) for(var ty = ty0; ty <= ty1; ty++) jobs.push((function(tx, ty){ return tileImg(z, tx, ty).then(function(im){ if(im){ ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, W, H); ctx.clip(); ctx.drawImage(im, ox + tx * 256 - x0, oy + ty * 256 - y0); ctx.restore(); } return !!im; }); })(tx, ty));
+    return Promise.all(jobs).then(function(ok){
+      if(!ok.some(Boolean)) throw new Error("地図を読めませんでした");
+      var cx = ox + W / 2, cy = oy + H / 2;
+      ctx.strokeStyle = "#E00000"; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, cy, z >= 16 ? 46 : 30, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#E00000"; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.font = "bold 34px sans-serif"; var tw = ctx.measureText("現場").width; ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(cx + 50, cy - 62, tw + 20, 46); ctx.fillStyle = "#E00000"; ctx.fillText("現場", cx + 60, cy - 26);
+      ctx.strokeStyle = "#000"; ctx.lineWidth = 3; ctx.strokeRect(ox, oy, W, H);
+      // 方位
+      ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(ox + 14, oy + 14, 64, 92); ctx.fillStyle = "#000"; ctx.beginPath(); ctx.moveTo(ox + 46, oy + 24); ctx.lineTo(ox + 30, oy + 78); ctx.lineTo(ox + 46, oy + 66); ctx.lineTo(ox + 62, oy + 78); ctx.closePath(); ctx.fill(); ctx.font = "bold 22px sans-serif"; ctx.fillText("N", ox + 38, oy + 100);
+      // 縮尺
+      var mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / n, cand = [50, 100, 200, 500, 1000, 2000], m = cand.filter(function(v){ return v / mpp < W * 0.25; }).pop() || 50, L = m / mpp;
+      ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(ox + W - L - 50, oy + H - 66, L + 36, 52); ctx.fillStyle = "#000"; ctx.fillRect(ox + W - L - 32, oy + H - 30, L, 6); ctx.font = "20px sans-serif"; ctx.fillText(m >= 1000 ? m / 1000 + "km" : m + "m", ox + W - L - 32, oy + H - 38);
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = "bold 26px sans-serif"; var lw = ctx.measureText(label).width; ctx.fillRect(ox + W - lw - 30, oy + 14, lw + 20, 40); ctx.fillStyle = "#000"; ctx.fillText(label, ox + W - lw - 20, oy + 44);
+    });
+  }
+  function makeAnnai(){
+    var msg = function(t){ var m = document.getElementById("mapMsg"); if(m) m.textContent = t; };
+    msg("作っています…");
+    geocode().then(function(g){
+      var W = 1400, c = document.createElement("canvas"); c.width = W; c.height = 1980; var x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, W, c.height); x.fillStyle = "#000";
+      x.font = "bold 52px sans-serif"; x.textAlign = "center"; x.fillText("案　内　図", W / 2, 70); x.textAlign = "left";
+      x.font = "28px sans-serif"; x.fillText("名称：" + (f.site.name || ""), 40, 122); x.fillText("所在地：" + (f.site.addr || ""), 40, 160);
+      return drawMap(x, 40, 190, W - 80, 820, g.lat, g.lon, 14, "広い地図").then(function(){ return drawMap(x, 40, 1040, W - 80, 860, g.lat, g.lon, 16, "近くの地図"); }).then(function(){
+        x.fillStyle = "#333"; x.font = "20px sans-serif"; x.fillText("出典：国土地理院 地理院地図（標準地図）を加工して作成", 40, 1940);
+        var du = c.toDataURL("image/jpeg", 0.75), sig = function(t){ return t.length + ":" + t.slice(200, 260); };
+        f.att.annai = [du].concat(f.att.annai.filter(function(t){ return sig(t) !== f.autoSig; })); f.autoSig = sig(du);
+        keep(); draw(); msg("案内図を入れました。下で確かめてください。");
+      });
+    }).catch(function(e){ msg((e && e.message) || "作れませんでした。電波を確かめてください。"); });
   }
   function attBox(k, t, sub){
     return '<div class="box"><b>' + t + '</b><div class="sub">' + sub + '</div><div class="att" style="margin-top:8px">' +
@@ -396,7 +477,10 @@ textarea{min-height:70px}
     if(b.dataset.addrow){ f.meisai[b.dataset.addrow].push({kata:"", su:"", douro:"", shiki:""}); draw(); return; }
     if(b.dataset.delrow){ var pr = b.dataset.delrow.split(":"); f.meisai[pr[0]].splice(+pr[1], 1); draw(); return; }
     if(b.id === "workReset"){ f.workEdited = 0; f.work = workText(); draw(); return; }
-    if(b.dataset.fuku){ var n = b.dataset.fuku, i = f.fuku.indexOf(n); if(i >= 0) f.fuku.splice(i, 1); else f.fuku.push(n); draw(); return; }
+    if(b.dataset.near){ var nk2 = b.dataset.near, nm = b.dataset.nm; if(nk2 === "hosp"){ if(f.hosp.name === nm){ f.hosp = {name:"", tel:""}; } else { f.hosp = {name:nm, tel:b.dataset.tel || ""}; } } else { f[nk2] = f[nk2] === nm ? "" : nm; } keep(); draw(); return; }
+    if(b.id === "nearGo"){ findNear(); return; }
+    if(b.id === "mapGo"){ makeAnnai(); return; }
+    if(b.dataset.fuku){ f.fukuTouched = 1; var n = b.dataset.fuku, i = f.fuku.indexOf(n); if(i >= 0) f.fuku.splice(i, 1); else f.fuku.push(n); draw(); return; }
     if(b.id === "fukuAdd"){ var v = document.getElementById("fukuNew").value.trim(); if(!v) return; st.conf.fuku = st.conf.fuku || []; if(st.conf.fuku.indexOf(v) < 0) st.conf.fuku.push(v); saveSt(); f.fuku.push(v); draw(); return; }
     if(b.dataset.attx){ var p = b.dataset.attx.split(":"); f.att[p[0]].splice(+p[1], 1); draw(); return; }
     if(b.id === "make"){ make(); return; }
@@ -654,7 +738,8 @@ textarea{min-height:70px}
     var h = A(0, 22.4, "緊急時連絡系統図", "width:210mm;text-align:center;color:#E00;font-size:20pt");
     h += '<div class="a" style="left:38mm;top:40mm;font-size:18pt;line-height:1.37">工事場所：' + esc(f.site.addr) + '<br>名　　称：' + esc(f.site.name) + '</div>';
     h += bx(53, 63, 141, 85, esc(f.owner.company) + "<br>" + esc(f.owner.rep) + "<br>" + esc(f.owner.tel)) + bx(53, 98, 141, 116, CO.name + "<br>" + esc(f.tantou.name) + "<br>" + tel);
-    h += bx(18, 129, 71, 146.5, "消防署<br>119") + bx(123.5, 129, 176.5, 146.5, '<span style="font-size:10pt">' + esc(f.hosp.name) + '</span>' + esc(f.hosp.tel)) + bx(71, 151, 123.5, 168.5, "警察署<br>110");
+    var sm = function(t){ return '<span style="font-size:' + (String(t).length > 9 ? 9 : 10.5) + 'pt">' + esc(t) + '</span>'; };
+    h += bx(18, 129, 71, 146.5, (f.fireSta ? sm(f.fireSta) : "消防署") + "<br>119") + bx(123.5, 129, 176.5, 146.5, sm(f.hosp.name) + "<br>" + esc(f.hosp.tel)) + bx(71, 151, 123.5, 168.5, (f.police ? sm(f.police) : "警察署") + "<br>110");
     h += '<svg style="position:absolute;left:0;top:0" width="210mm" height="297mm" viewBox="0 0 210 297"><g stroke="#2E64B8" stroke-width=".25" fill="none">' +
       [[96, 98, 96, 85.6], [68, 116, 43, 128.4], [126, 116, 146, 128.4], [96, 116, 96, 150.4]].map(function(l){ var a = Math.atan2(l[3] - l[1], l[2] - l[0]), x = l[2], y = l[3], s = 2.2;
         return '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + x + '" y2="' + y + '"/><polyline points="' + (x - s * Math.cos(a - .45)) + ',' + (y - s * Math.sin(a - .45)) + ' ' + x + ',' + y + ' ' + (x - s * Math.cos(a + .45)) + ',' + (y - s * Math.sin(a + .45)) + '"/>'; }).join("") + '</g></svg>';
@@ -679,7 +764,8 @@ textarea{min-height:70px}
     var out = document.getElementById("out"); out.innerHTML = pages.join("");
     // 覚えておく（お客さんごと）
     var key = nk(f.siteRaw || f.site.name);
-    st.sites[key] = {atesaki:f.atesaki, owner:f.owner, permit:f.permit, hz:f.hz, bai:f.bai, hosp:f.hosp, site:f.site, fire:f.fire, kansei:f.kansei, chiiki:f.chiiki, meisai:f.meisai, kijun:f.kijun, last:f.todoke + " " + (f.work || "")};
+    st.sites[key] = {atesaki:f.atesaki, owner:f.owner, permit:f.permit, hz:f.hz, bai:f.bai, hosp:f.hosp, fireSta:f.fireSta, police:f.police, geo:f.geo, site:f.site, fire:f.fire, kansei:f.kansei, chiiki:f.chiiki, meisai:f.meisai, kijun:f.kijun, last:f.todoke + " " + (f.work || "")};
+    if(f.fuku.length) st.conf.lastFuku = f.fuku.slice();
     st.conf.staff = st.conf.staff || []; if(f.tantou.name && !st.conf.staff.some(function(x){ return x.name === f.tantou.name; })) st.conf.staff.push({name:f.tantou.name, tel:f.tantou.tel, mobile:f.tantou.mobile});
     saveSt();
     var ims = Array.from(out.querySelectorAll("img"));
