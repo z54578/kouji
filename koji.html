@@ -126,7 +126,7 @@ textarea{min-height:90px;resize:vertical}
 .gt tr[data-open]{cursor:pointer}
 .gt tr.hi .gn{background:var(--warnbg)}
 .gk{display:inline-block;min-width:20px;font-style:normal;font-weight:700;border-radius:4px;padding:1px 2px;color:#fff;background:#68737A;font-size:.72rem;line-height:1.4}
-.g-dan{background:#8A4600}.g-w{background:#1F4E8C}.g-q{background:#B42318}.g-todo{background:#6B3FA0}.g-pre,.g-post{background:#68737A}
+.gk.g-own{background:#0B7A43;box-shadow:0 0 0 2px #7CD3A1}.g-dan{background:#8A4600}.g-w{background:#1F4E8C}.g-q{background:#B42318}.g-todo{background:#6B3FA0}.g-pre,.g-post{background:#68737A}
 .gk.dn{opacity:.4}
 .leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.78rem;color:var(--muted);margin:8px 0}
 .leg span{display:inline-flex;align-items:center;gap:4px}
@@ -211,8 +211,11 @@ textarea{min-height:90px;resize:vertical}
     base.forEach(function(x, i){ x.i = i; });
     return base;
   }
+  // 当社の配管工事（露出配管・埋設配管）は緑で目立たせ、「露配」「埋配」と書く
+  function abOf(n){ var t = String(n || "作").normalize("NFKC").replace(/[\s・]/g, ""); if(/露出.*配管/.test(t)) return "露配"; if(/埋設.*配管/.test(t)) return "埋配"; if(/掘削/.test(t)) return "掘"; return t.slice(0, 2); }
+  function ownOf(x){ return /配管/.test(x.n || "") && !/掘削|埋戻|配管路/.test(x.n || ""); }
   function exOf(j){ var g = j.stg || {}; return Object.keys(g).filter(function(k){ return /^x_/.test(k) && g[k] && g[k].del !== "1"; }).map(function(k){ var x = g[k];
-    return {k:k, n:String(x.n || "（作業）").replace(/[<>&"]/g, ""), a:String(x.n || "作").normalize("NFKC").replace(/[\s・]/g, "").slice(0, 2), g:x.q === "1" ? "q" : "w", cal:1, ex:true, done:x.done === "1", auto:false, skip:x.skip === "1", plan:x.plan || "", to:x.to || "", d:x.d || "", by:x.by || ""}; }); }
+    return {k:k, n:String(x.n || "（作業）").replace(/[<>&"]/g, ""), a:abOf(x.n), g:x.q === "1" ? "q" : "w", cal:1, ex:true, done:x.done === "1", auto:false, skip:x.skip === "1", plan:x.plan || "", to:x.to || "", d:x.d || "", by:x.by || ""}; }); }
   // 工事の期間：工事・検査の工程に入れた日から。なければ上の手入力
   function period(j){
     var a = "", b = "";
@@ -365,7 +368,7 @@ textarea{min-height:90px;resize:vertical}
           (telNg(j).length ? '<span class="sub late">検査の連絡がまだ：' + telNg(j).map(function(x){ return x.n + " " + md(x.plan); }).join("、") + '</span>' : "") +
           (coldOf(j).length ? '<span class="sub" style="color:var(--f2);font-weight:700">❄ 冬の打設：' + coldOf(j).map(function(x){ return x.n + " " + md(x.plan); }).join("、") + '</span>' : "") + '</button>';
       }).join("") || '<div class="empty">' + (jf === "done" ? "完了した工事はまだありません" : "工事はまだありません。右下の「＋ 工事を作る」から") + '</div>';
-      h += '<div class="row" style="margin-top:12px"><button type="button" id="impPdf">📄 工程表のPDFから工事を作る</button><a class="btn" href="./pc-mitsumori.html">🧾 パイプコーティングの見積</a></div>';
+      h += '<div class="row" style="margin-top:12px"><button type="button" id="impPdf">📄 工程表のPDFから工事を作る</button></div>';
       h += '<button type="button" class="main fab" id="add">＋ 工事を作る</button>';
     } else if(tab === "gantt"){
       h += gantt(jobs);
@@ -491,8 +494,8 @@ textarea{min-height:90px;resize:vertical}
       rows = act.map(function(j){
         var dd = days(j);
         return '<tr data-open="' + j.id + '"' + (gHi === j.id ? ' class="hi"' : "") + '><td class="gn">' + esc(j.name || "（名前なし）") + '<small>' + esc(crewOf(j).join("・")) + '</small></td>' + ds.map(function(d){
-          var k = ymd(d), w = d.getDay(), xs = dd[k] || [];
-          return '<td class="' + (w === 0 || w === 6 ? "we " : "") + (k === td ? "td" : "") + '">' + xs.map(function(x){ return '<i class="gk g-' + x.g + (x.done ? " dn" : "") + '" title="' + x.n + '">' + x.a + '</i>'; }).join("") + '</td>';
+          var k = ymd(d), w = d.getDay(), xs = (dd[k] || []).slice().sort(function(a, b){ return ownOf(b) - ownOf(a); });
+          return '<td class="' + (w === 0 || w === 6 ? "we " : "") + (k === td ? "td" : "") + '">' + xs.map(function(x){ return '<i class="gk g-' + x.g + (ownOf(x) ? " g-own" : "") + (x.done ? " dn" : "") + '" title="' + x.n + '">' + x.a + '</i>'; }).join("") + '</td>';
         }).join("") + '</tr>';
       }).join("");
       if(!act.length) rows = '<tr><td class="gn" colspan="' + (N+1) + '">この4週間の工事はありません</td></tr>';
@@ -503,12 +506,12 @@ textarea{min-height:90px;resize:vertical}
           act.forEach(function(j){ if(crewOf(j).indexOf(c) < 0) return; (days(j)[k] || []).forEach(function(x){ if(x.cal) on.push({j:j, x:x}); }); });
           var js = {}; on.forEach(function(o){ js[o.j.id] = o.j; }); var nj = Object.keys(js).length;
           if(nj > 1) warn.push(md(k) + " " + c + "：" + Object.keys(js).map(function(id){ return js[id].name || "（名前なし）"; }).join("、"));
-          return '<td class="' + (w === 0 || w === 6 ? "we " : "") + (k === td ? "td " : "") + (nj > 1 ? "cf" : "") + '">' + on.map(function(o){ return '<i class="gk g-' + o.x.g + '" title="' + esc(o.j.name) + "：" + o.x.n + '" data-open="' + o.j.id + '">' + o.x.a + '</i>'; }).join("") + '</td>';
+          return '<td class="' + (w === 0 || w === 6 ? "we " : "") + (k === td ? "td " : "") + (nj > 1 ? "cf" : "") + '">' + on.map(function(o){ return '<i class="gk g-' + o.x.g + (ownOf(o.x) ? " g-own" : "") + '" title="' + esc(o.j.name) + "：" + o.x.n + '" data-open="' + o.j.id + '">' + o.x.a + '</i>'; }).join("") + '</td>';
         }).join("") + '</tr>';
       }).join("");
     }
     h += '<div class="gw"><table class="gt">' + head + rows + '</table></div>';
-    h += '<div class="leg">' + STG.filter(function(t){ return t.k !== "nyuka"; }).map(function(t){ return '<span><i class="gk g-' + t.g + '">' + t.a + '</i>' + t.n + '</span>'; }).join("") + '<span><i class="gk dn" style="background:var(--soft)">済</i>薄い色は済み</span></div>';
+    h += '<div class="leg">' + STG.filter(function(t){ return t.k !== "nyuka"; }).map(function(t){ return '<span><i class="gk g-' + t.g + (ownOf(t) ? " g-own" : "") + '">' + t.a + '</i>' + t.n + '</span>'; }).join("") + '<span><i class="gk g-own">露配</i>露出配管</span><span><i class="gk g-own">埋配</i>埋設配管</span><span><i class="gk dn" style="background:var(--soft)">済</i>薄い色は済み</span></div>';
     if(gMode === "crew") h += warn.length ? '<div class="note" style="color:var(--ng)">同じ日に2つの工事に入っている人がいます<br>' + warn.map(esc).join("<br>") + '</div>' : '<p class="sub">担当の重なりはありません。積込み・工事・検査の日を出しています。</p>';
     else {
       var tw = act.filter(function(j){ var tc = todoChk(j); return tc && tc.ng && !tc.done; });
@@ -548,7 +551,6 @@ textarea{min-height:90px;resize:vertical}
       '<div class="field"><span>担当 <small style="font-weight:400">（何人でも選べます）</small></span><div class="chips">' + CREWS.map(function(c){ return '<button type="button" data-crew="' + c + '" aria-pressed="' + (crewOf(j).indexOf(c) >= 0) + '" style="min-width:48px">' + c + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><span>状態</span><div class="chips">' + JST.map(function(t, i){ return '<button type="button" data-js="' + i + '" aria-pressed="' + (s === i) + '">' + t + '</button>'; }).join("") + '</div></div>' +
 
-      (j.pcm || /パイプ|コーティング|ＰＣ|PC/.test(j.name || "") ? '<div class="row" style="margin:0 0 10px"><a class="btn" href="./pc-mitsumori.html?j=' + cur + '">🧾 パイプコーティングの見積' + (j.pcm ? "・積算・工程表を開く" : "を作る") + '</a></div>' : "") +
       '<h2>工程 <small>丸を押すと済み／戻す</small></h2><div class="box tl">' + (function(){ var pg = prog(j), i0 = 0; return stg(j).map(function(x){
         var cls = x.skip ? "s" : x.done ? "d" : pg.next && pg.next.i === x.i ? "n" : "";
         var hd = (x.g === "w" || x.g === "q") && (i0++ === 0) ? '<div class="tlh">工事</div><div class="auto"><span>始める日</span><input type="date" id="autoStart" value="' + esc(((j.stg || {}).hatsuri || {}).plan || period(j).from || "") + '"><button type="button" id="autoGo">日にちを自動で並べる</button><div class="sub" style="font-size:.78rem;width:100%">標準の日数で土日・祝日・年末年始を飛ばして入れます。打設の後は養生で' + CURE + '日（冬は' + CURE_COLD + '日）あけます。入れた後に手で直せます。</div></div>' : "";
