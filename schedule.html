@@ -587,8 +587,12 @@ html[data-fs="l"] .cc{max-height:150px}
       return {label:((c2 && c1 ? c2 + " " + c1 : c1 || c2) || p).slice(0, 24), id:id, q:(c1 && c2 ? c2 + " " + c1 : c1 || c2)};
     });
   }
+  function addrOf(t){ var m = String(t || "").match(/(?:北海道)?[^\s（(）)、・／\/:：]{1,8}?[市郡][^\s（(）)、・／\/]{0,10}?[町村区]?[^\s（(）)、・／\/]*?[0-9０-９]+(?:[丁目番地号の\-－ー−][0-9０-９]*)*/); return m ? m[0] : ""; }
   function goBtns(x){
     // 現場の予定だけ（「桑も同乗」「練習」「点検」などのメモには出さない）
+    // 住所が書いてある予定（例：初詣「札幌八幡宮（北広島市輪厚中央5丁目3-16）」）にもナビを出す
+    var ad = !x.sid && !/[□◎〇回]/.test(x.t) && addrOf(x.t);
+    if(ad) return '<div class="gob"><a class="gb" target="_blank" rel="noopener" title="' + esc(ad) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ad) + '">🧭 ナビ</a></div>';
     if(QUIET.test(x.t) || !(x.sid || /[□◎〇回]/.test(x.t))) return "";
     var q = place(x); if(!q) return "";
     var sg = SITES ? segs(x) : null;
