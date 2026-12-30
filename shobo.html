@@ -242,7 +242,7 @@ textarea{min-height:70px}
     f.memo = "前回（" + (LAST.when || "") + "）と同じ内容を入れました。着工日だけ入れてください。"; f.step = SK().indexOf("work"); }
   // 会社・許可番号などを現場ごとに覚える（一式を作る前でも、次へ進むたびに）
   function remember(full){ var key = nk(f.siteRaw || f.site.name); if(!key) return; var old = st.sites[key] || {};
-    st.sites[key] = {atesaki:f.atesaki, owner:f.owner, permit:f.permit, hz:f.hz, bai:f.bai, hosp:f.hosp, fireSta:f.fireSta, police:f.police, geo:f.geo, site:f.site, fire:f.fire, kansei:f.kansei, chiiki:f.chiiki, meisai:f.meisai, kijun:f.kijun, last:full ? f.todoke + " " + (f.work || "") : (old.last || "")};
+    st.sites[key] = {raw:f.siteRaw || f.site.name, atesaki:f.atesaki, owner:f.owner, permit:f.permit, hz:f.hz, bai:f.bai, hosp:f.hosp, fireSta:f.fireSta, police:f.police, geo:f.geo, site:f.site, fire:f.fire, kansei:f.kansei, chiiki:f.chiiki, meisai:f.meisai, kijun:f.kijun, last:full ? f.todoke + " " + (f.work || "") : (old.last || "")};
     saveSt(); }
   function defCopies(){ return 2; }
   // ===== 消防へメールで確認（出す前に見てもらう） =====
@@ -287,6 +287,27 @@ textarea{min-height:70px}
       return '<button type="button" class="hit" data-hit="' + i + '"><b>' + esc(nm) + '</b><small>' + esc((s0 && s0.addr) || "") + (kk && kk.last ? "　📄 " + kk.last : "") + '</small></button>'; }).join("") + (sc.length > 15 ? '<span class="sub">ほかに ' + (sc.length - 15) + ' 件。もう少し名前を入れてください</span>' : "")
       : '<span class="sub">過去に出した書類にはありません。このまま名前を入れて進めてください</span>';
   }
+  // 過去に出した現場の一覧（新しい順・消防で絞れる）
+  var PAST = [], PASTF = "", PASTN = 20;
+  function lastT(v){ v = String(v || "").normalize("NFKC"); var m;
+    if((m = v.match(/(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/))) return +m[1] * 1e4 + +m[2] * 100 + +m[3];
+    if((m = v.match(/(令和|R)\s?(\d{1,2})[.年\s]+(\d{1,2})[.月\s]+(\d{1,2})/i))) return (2018 + +m[2]) * 1e4 + +m[3] * 100 + +m[4];
+    if((m = v.match(/(平成|H)\s?(\d{1,2})[.年\s]+(\d{1,2})[.月\s]+(\d{1,2})/i))) return (1988 + +m[2]) * 1e4 + +m[3] * 100 + +m[4];
+    return 0; }
+  function pastAll(){ var by = {};
+    Object.keys(KAKO).forEach(function(k){ var x = KAKO[k]; if(!x || !x.n) return; by[k] = {name:x.n, addr:(x.site && x.site.addr) || "", fire:x.fire || "", last:x.last || "", t:lastT(x.last)}; });
+    Object.keys(st.sites).forEach(function(k){ var m = st.sites[k]; if(!m) return; var o = by[k] || (by[k] = {name:m.raw || k, addr:"", fire:"", last:"", t:0}); var t = lastT(m.last);
+      if(t >= o.t){ o.t = t; o.last = m.last || o.last; } if(m.site && m.site.addr) o.addr = m.site.addr; if(m.fire) o.fire = m.fire; if(m.raw) o.name = m.raw; });
+    return Object.keys(by).map(function(k){ var o = by[k]; if(!o.fire){ var fo = fireOf(o.addr); if(fo) o.fire = fo.k; } return o; }).sort(function(a, b){ return b.t - a.t || a.name.localeCompare(b.name, "ja"); }); }
+  function pastUI(){ var all = pastAll(); if(!all.length) return "";
+    var cnt = {}; all.forEach(function(o){ var k = o.fire || "other"; cnt[k] = (cnt[k] || 0) + 1; });
+    var fs = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; });
+    PAST = all.filter(function(o){ return PASTF === "*" || (o.fire || "other") === PASTF; });
+    var lab = function(k){ return FIRE[k] ? FIRE[k].n.replace(/（.*$/, "").split("・")[0] : "そのほか"; };
+    return '<div class="box"><b>過去に出した現場から選ぶ</b><span class="sub" style="display:block">' + (PASTF ? "新しい順です。" : "① まず消防を選んでください。② そこで出した現場が新しい順に出ます。") + '</span>' +
+      '<div class="chips" style="margin:8px 0">' + fs.map(function(k){ return '<button type="button" data-pastf="' + k + '" aria-pressed="' + (PASTF === k) + '">' + esc(lab(k)) + ' ' + cnt[k] + '</button>'; }).join("") + '<button type="button" data-pastf="*" aria-pressed="' + (PASTF === "*") + '">すべて ' + all.length + '</button></div>' +
+      (!PASTF ? "" : '<div class="hits">' + PAST.slice(0, PASTN).map(function(o, i){ return '<button type="button" class="hit" data-past="' + i + '"><b>' + esc(o.name) + '</b><small>' + esc(o.addr) + (o.last ? "　📄 " + esc(o.last) : "") + '</small></button>'; }).join("") + '</div>' +
+      (PAST.length > PASTN ? '<button type="button" id="pastMore" style="margin-top:6px">もっと見る（あと ' + (PAST.length - PASTN) + ' 件）</button>' : "")) + '</div>'; }
   function fillDl(dl){ var ns = Object.keys(BYNAME); Object.keys(KAKO).forEach(function(k){ var n = KAKO[k].n; if(n && !BYNAME[n]) ns.push(n); }); dl.innerHTML = ns.map(function(n){ return '<option value="' + esc(n) + '">'; }).join(""); }
   // ===== 過去の申請書類（非公開の置き場「消防申請-過去」から。公開のアプリには入れない） =====
   var KAKO = {}, KAKO_GZ = "";
@@ -294,6 +315,7 @@ textarea{min-height:70px}
     if(!gz || gz === KAKO_GZ || !window.DecompressionStream) return; KAKO_GZ = gz;
     try{ var bin = Uint8Array.from(atob(gz), function(c){ return c.charCodeAt(0); });
       new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(function(t){ KAKO = JSON.parse(t) || {}; var dl = document.getElementById("dl"); if(dl) fillDl(dl);
+        if(SK()[f.step] === "site" && !f.siteRaw && document.activeElement && document.activeElement.id !== "siteIn") draw();
         if(SK()[f.step] === "site" && f.siteRaw && !f.kako && KAKO[nk(f.siteRaw)] && document.activeElement && document.activeElement.id !== "siteIn"){ pickSite(f.siteRaw); draw(); } }).catch(function(){});
     }catch(e){}
   }
@@ -430,7 +452,8 @@ textarea{min-height:70px}
     if(key === "site"){
       h += '<div class="box"><div class="field"><span>申請の種類</span><div class="chips">' + Object.keys(KIND).map(function(k){ return '<button type="button" data-kind="' + k + '" aria-pressed="' + (f.kind === k) + '">' + KIND[k] + '</button>'; }).join("") + '</div>' +
         (f.kind !== "keibi" ? '<span class="sub">変更許可は全国共通の様式（' + (f.kind === "henkokari" ? "様式第7の2" : "様式第5") + '）＋給油取扱所構造設備明細書（様式第4のリ）で作ります。</span>' : "") + '</div></div>' +
-        '<div class="box"><div class="field"><span>現場（過去に出した書類から選ぶか、名前を入れる）</span><input id="siteIn" autocomplete="off" value="' + esc(f.siteRaw || "") + '" placeholder="例：釧路アポロ石油 副港給油所"><div class="hits" id="siteHits"></div></div>' +
+        (!f.siteRaw ? pastUI() : "") +
+        '<div class="box"><div class="field"><span>現場（過去に出した書類から選ぶか、名前を入れる）</span><input id="siteIn" autocomplete="off" value="' + esc(f.siteRaw || "") + '" placeholder="例：釧路アポロ石油 副港給油所"><div class="hits" id="siteHits"></div>' + (f.siteRaw ? '<button type="button" id="pastBack" style="margin-top:6px">過去の一覧から選び直す</button>' : "") + '</div>' +
         '<div class="field"><span>届出先の消防</span><select id="fireSel">' + Object.keys(FIRE).map(function(k){ return '<option value="' + k + '"' + ((f.fire || "kushiro") === k ? " selected" : "") + '>' + FIRE[k].n + '</option>'; }).join("") + '</select><span class="sub">' + esc(FIRE[f.fire || "kushiro"].form) + (FIRE[f.fire || "kushiro"].note ? "　※" + esc(FIRE[f.fire || "kushiro"].note) : "") + '</span></div>' +
         '<div class="g2"><div class="field"><span>届出日</span><input type="date" data-k="todoke" value="' + esc(f.todoke) + '"></div><div class="field"><span>届出先</span><input data-k="atesaki" value="' + esc(f.atesaki) + '" placeholder="例：釧路市長"></div></div>' +
         (f.memo ? '<div class="note">' + esc(f.memo) + '</div>' : "") +
@@ -642,6 +665,10 @@ textarea{min-height:70px}
   app.addEventListener("mousedown", function(e){ if(e.target.closest("[data-hit]")) e.preventDefault(); });
   app.addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.pastf != null){ PASTF = PASTF === b.dataset.pastf ? "" : b.dataset.pastf; PASTN = 20; if(FIRE[PASTF] && PASTF !== "other"){ f.fire = PASTF; if(FIRE[PASTF].ate) f.atesaki = FIRE[PASTF].ate; } draw(); return; }
+    if(b.id === "pastBack"){ f.siteRaw = ""; f.kako = ""; f.memo = ""; LAST = null; draw(); return; }
+    if(b.id === "pastMore"){ PASTN += 30; draw(); return; }
+    if(b.dataset.past != null){ var po = PAST[+b.dataset.past]; if(po){ pickSite(po.name); draw(); window.scrollTo(0, 0); } return; }
     if(b.dataset.hit != null){ var nm = HITS[+b.dataset.hit]; if(nm){ document.getElementById("siteIn").value = nm; pickSite(nm); draw(); } return; }
     if(b.id === "reset"){ if(confirm("入れた内容を消して、はじめからにしますか？")){ f = blank(); draw(); } return; }
     if(b.id === "hzAdd"){ f.hz.push({rui:"第一石油類", hin:"", l:0}); draw(); return; }
