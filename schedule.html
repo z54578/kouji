@@ -456,7 +456,7 @@ html[data-fs="l"] .cc{max-height:150px}
   function billList(){
     var from = addM(mOf(today), -1) + "-01", G = {}, L = [];
     Object.keys(D).forEach(function(mk){ items(mk).forEach(function(x){
-      if(x.d < from || x.d >= today || x.s !== "決定" || QUIET.test(x.t) || x.col === "2" || !(x.sid || /[□◎〇回]/.test(x.t))) return;
+      if(x.d < from || x.d >= today || x.s !== "決定" || QUIET.test(x.t) || x.col === "2" || !(x.sid || SYM.test(x.t))) return;
       var key = x.d + "|" + x.t, g = G[key]; if(!g){ g = G[key] = {d:x.d, t:x.t, mk:mk, ids:[], who:[], k:x.k, col:x.col}; L.push(g); }
       g.ids.push(x.id); var c = anyCrew(mk, x.k); (c ? ppl(c) : [x.k]).forEach(function(n){ if(g.who.indexOf(n) < 0) g.who.push(n); });
     }); });
@@ -811,7 +811,7 @@ html[data-fs="l"] .cc{max-height:150px}
   // 予定から、ナビ（Googleマップ）と漏洩検査の記録用紙へ
   var SITES = null;
   function sites(){ if(SITES) return Promise.resolve(SITES); return fetch("./sites.json").then(function(r){ return r.json(); }).then(function(a){ SITES = {}; a.forEach(function(q){ SITES[q.id] = q; }); return SITES; }).catch(function(){ SITES = {}; return SITES; }); }
-  function place(x){ return x.t.replace(/^(下検|本検|帰り道)：/, "").replace(/^[□◎〇回]\s*\d*\s*/, "").replace(/\s*[□◎〇回]\s*\d.*$/, "").replace(/[（(]([^）)]*)[）)]\s*$/, " $1").trim(); }
+  function place(x){ return x.t.replace(/^(下検|本検|帰り道)：/, "").replace(/^[□☐◻◎〇回]\s*\d*\s*/, "").replace(/\s*(?:[□☐◻◎〇回]|口(?=\s*[0-9０-９]))\s*[0-9０-９].*$/, "").replace(/[（(]([^）)]*)[）)]\s*$/, " $1").trim(); }
   // 1つの予定に台帳の現場が何か所もあるとき（sid を「;」でつなぐ）：ボタンを現場ごとに出す
   function sidList(s){ return String(s || "").split(";").filter(Boolean); }
   function sidLabels(L){
@@ -829,12 +829,18 @@ html[data-fs="l"] .cc{max-height:150px}
     cands.forEach(function(c, ci){ var n = nz(c); if(n.length < 2) return;
       SNZ.forEach(function(s){
         var a = lcs(n, s[1]), b = s[2] ? lcs(n, s[2]) : 0, sc = Math.max(a, b) + (a >= 2 && b >= 2 ? Math.min(a, b) : 0);
-        var m = Math.max(a, b); if(m < Math.min(3, n.length) || m < Math.ceil(n.length * 0.75)) return;
+        var m = Math.max(a, b); if(m < 3 || m < Math.ceil(n.length * 0.75)) return;
         var v = sc * 10 - ci * 3 - Math.abs((s[1] + s[2]).length - n.length) * 0.1;
         if(!best || v > best.v) best = {id:s[0], v:v};
       });
     });
-    return best ? best.id : null;
+    if(!best) return null;
+    // 同じ会社に現場がいくつもあるときは、どの現場か（千歳・ニュー千歳など）が文に入っていないと決めない（あやしいつなぎ方をしない）
+    var z = SITES[best.id], co = nz(z.site), same = SNZ.filter(function(s){ return s[1] === co; }).length;
+    if(same > 1){ var fac = nz(z.fac).replace(/給油所|SS|営業所|配送センター|センター|ガソリンボーイ|ガソリン本舗|セルフ|DRDRIVE|灯油/g, "");
+      var ok = cands.some(function(c){ var n = nz(c); return n.length >= 2 && n !== co && co.indexOf(n) < 0 && (fac.indexOf(n) >= 0 || (fac.length >= 2 && n.indexOf(fac) >= 0)); });
+      if(!ok) return null; }
+    return best.id;
   }
   function segs(x){
     var t = String(x.t || "").replace(/^(下検|本検|帰り道)：/, "");
@@ -851,18 +857,27 @@ html[data-fs="l"] .cc{max-height:150px}
     });
   }
   function addrOf(t){ var m = String(t || "").match(/(?:北海道)?[^\s（(）)、・／\/:：]{1,8}?[市郡][^\s（(）)、・／\/]{0,10}?[町村区]?[^\s（(）)、・／\/]*?[0-9０-９]+(?:[丁目番地号の\-－ー−][0-9０-９]*)*/); return m ? m[0] : ""; }
+  // 検査の印：□ のほか ☐ ◻ や「口３」のような打ちまちがいも同じに見る
+  var SYM = /[□☐◻◎〇回]|口\s*[0-9０-９]/;
+  // ナビを出さない予定（現場ではないもの）
+  var NONAV = /^[★☆]?(待機|内作|有給|代休|休み|公休|出勤)|講習|スクール|研修|新年会|ミーティング|車の整理|申請|打合せ|代休|健康診断/;
   function goBtns(x){
     // 現場の予定だけ（「桑も同乗」「練習」「点検」などのメモには出さない）
     // 住所が書いてある予定（例：初詣「札幌八幡宮（北広島市輪厚中央5丁目3-16）」）にもナビを出す
-    var ad = !x.sid && !/[□◎〇回]/.test(x.t) && addrOf(x.t);
+    var ad = !x.sid && !SYM.test(x.t) && addrOf(x.t);
     if(ad) return '<div class="gob"><a class="gb" target="_blank" rel="noopener" title="' + esc(ad) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ad) + '">🧭 ナビ</a></div>';
-    if(QUIET.test(x.t) || !(x.sid || /[□◎〇回]/.test(x.t))) return "";
+    if(QUIET.test(x.t) || (!x.sid && NONAV.test(x.t))) return "";
     var q = place(x); if(!q) return "";
+    // ナビは台帳にある現場だけ（台帳にない・どこかあやしい現場には出さない）
+    if(!x.sid && !SYM.test(x.t)) return "";
     var sg = SITES ? segs(x) : null;
+    if(sg) sg = sg.filter(function(g){ return g.id; });
+    if(!x.sid && !(sg && sg.length)) return "";
     if(sg && sg.length > sidList(x.sid).length) return '<div class="gob gob2" style="flex-direction:column;align-items:stretch;gap:4px">' + sg.map(function(g){
-      var q = g.id && SITES[g.id] && SITES[g.id].addr ? SITES[g.id].addr : g.q;
-      return '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="sub" style="flex:1 1 100%">' + esc(g.label) + '</span><a class="gb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">🧭 ナビ</a>' + (g.id ? '<a class="gb" href="./leak.html?id=' + encodeURIComponent(g.id) + '">📋 記録用紙</a>' : '<span class="sub">（台帳にない）</span>') + '</div>'; }).join("") + '</div>';
-    var L = sidList(x.sid), lab = sidLabels(L), rec = /□/.test(x.t), many = L.length > 1;
+      var q = SITES[g.id] && SITES[g.id].addr ? SITES[g.id].addr : g.q;
+      return '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="sub" style="flex:1 1 100%">' + esc(g.label) + '</span><a class="gb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">🧭 ナビ</a>' + '<a class="gb" href="./leak.html?id=' + encodeURIComponent(g.id) + '">📋 記録用紙</a>' + '</div>'; }).join("") + '</div>';
+    var L = sidList(x.sid); if(!L.length) return "";
+    var lab = sidLabels(L), rec = /[□☐◻]|口\s*[0-9０-９]/.test(x.t), many = L.length > 1;
     return '<div class="gob" data-sid="' + esc(L[0] || "") + '"' + (many ? ' style="flex-wrap:wrap"' : '') + '><a class="gb" target="_blank" rel="noopener" data-q="' + esc(q) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">🧭 ナビ</a>' +
       L.map(function(id, i){ return '<a class="gb" href="./' + (rec ? 'leak' : 'kakusha') + '.html?id=' + encodeURIComponent(id) + '">' + (rec ? '📋 記録用紙' : '📁 各社資料') + (many ? ' ' + esc(lab[i]) : '') + '</a>'; }).join("") + '</div>';
   }
@@ -879,7 +894,7 @@ html[data-fs="l"] .cc{max-height:150px}
     // 色は誰でも塗れる（編集の権限がなくても）
     $("panel").querySelectorAll("[data-cid]").forEach(function(b){ b.onclick = function(){ var d = data(mk); if(!d.col) d.col = {}; d.col[b.dataset.cid] = b.dataset.v; changed(mk); showCell(ds, k); }; });
     if($("toEd")) $("toEd").onclick = function(){ editCell(ds, k); };
-    if(!SITES && its.some(function(x){ return /[□☐]/.test(x.t); })){ sites().then(function(){ if($("panel").querySelector("#vNo")) showCell(ds, k); }); }
+    if(!SITES && its.some(function(x){ return SYM.test(x.t); })){ sites().then(function(){ if($("panel").querySelector("#vNo")) showCell(ds, k); }); }
     var gs = $("panel").querySelectorAll(".gob[data-sid]:not([data-sid=''])");
     if(gs.length) sites().then(function(S){ gs.forEach(function(g){ var q = S[g.dataset.sid]; if(q && q.addr){ var a = g.querySelector("[data-q]"); a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q.addr); a.title = q.addr; } }); });
   }
