@@ -187,14 +187,14 @@ html[data-fs="l"] .cc{max-height:150px}
 .pt tr{break-inside:avoid}
 .pt .it small{font-size:5.6pt}.pt .off{font-size:6pt;color:#333}
 .mbar{gap:6px}.msel{flex:1;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:1rem;text-align:center;text-align-last:center}
-.qb[hidden],.sp[hidden]{display:none}.map{height:320px;border-radius:10px;border:1px solid var(--line);margin:6px 0;z-index:0}.mleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;margin:0 0 6px}.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}.rpin{color:#DC2626;font-size:26px;line-height:28px;text-align:center;text-shadow:0 0 3px #fff}.rc{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--surface)}.rc .chip{justify-self:start}.tag{flex:none;font-size:.75rem;border-radius:999px;padding:2px 8px;background:var(--soft,#eee);color:var(--ink)}.rt0{background:#DCFCE7;color:#166534}.rt1{background:#E0F2FE;color:#075985}.rt2{background:#FEF3C7;color:#92400E}.rt3{background:#EDE9FE;color:#5B21B6}.rt4{background:#F3F4F6;color:#555}
+.qb[hidden],.sp[hidden]{display:none}.map{height:320px;border-radius:10px;border:1px solid var(--line);margin:6px 0;z-index:0}.mleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;margin:0 0 6px}.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}.rpin{color:#DC2626;font-size:26px;line-height:28px;text-align:center;text-shadow:0 0 3px #fff}.cn{display:grid;gap:6px}.cnl{display:grid;gap:4px;max-height:180px;overflow:auto}.cni{text-align:left;font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:6px 8px;cursor:pointer}.cni.mine{border-color:#D97706;background:#FFF7E6}.rc{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--surface)}.rc .chip{justify-self:start}.tag{flex:none;font-size:.75rem;border-radius:999px;padding:2px 8px;background:var(--soft,#eee);color:var(--ink)}.rt0{background:#DCFCE7;color:#166534}.rt1{background:#E0F2FE;color:#075985}.rt2{background:#FEF3C7;color:#92400E}.rt3{background:#EDE9FE;color:#5B21B6}.rt4{background:#F3F4F6;color:#555}
 .qb{display:grid;gap:6px;border:1px dashed var(--line);border-radius:10px;padding:8px}.qt{font-size:.8rem;color:var(--muted)}.qc{display:flex;flex-wrap:wrap;gap:6px}.qc[hidden],.qb [hidden]{display:none}.ql{display:grid;gap:4px}.qa{max-height:260px;overflow:auto}.qa small{color:var(--muted)}.spl{max-height:420px;overflow:auto}.spl>*{flex:none}.qs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;background:var(--bg)}.qs>b{flex:1;min-width:8em}.qn{display:flex;align-items:center;gap:4px}.qn small{color:var(--muted)}.qn b{min-width:1.6em;text-align:center}.nb{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer}
 .sp{margin:2px 0}.spl{display:flex;flex-direction:column;gap:4px;margin-top:4px}.spi{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.spi small{color:var(--muted);font-size:.75rem}.spc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div id="note"></div>
+  <div id="note"></div><div id="cnote" class="noprint"></div>
   <div class="msg noprint" id="inst" hidden><b>予定表だけをホーム画面に置けます</b><div id="instT" class="sub" style="margin:6px 0 8px"></div><div class="row"><button type="button" class="tb" id="instGo" hidden>ホーム画面に置く</button><button type="button" class="tb" id="instNo" style="flex:none">閉じる</button></div></div>
   <div class="top noprint" id="meBar"></div><div class="top noprint mbar" id="mBar"><button type="button" class="ib" id="mPrev" aria-label="前の月">◀ 前</button><select id="mSel" class="msel" aria-label="月を選ぶ"></select><button type="button" class="ib" id="mNext" aria-label="次の月">次 ▶</button></div><b id="mt" hidden></b><span id="who" hidden></span>
     <div class="scroll" id="sc"></div>
@@ -411,8 +411,39 @@ html[data-fs="l"] .cc{max-height:150px}
     starts = [].slice.call(sc.querySelectorAll("tr.dh th[data-col]")).filter(function(th){ return th.dataset.col.slice(8) === "01"; }).map(function(th){ return {mk:mOf(th.dataset.col), x:th.getBoundingClientRect().left - sc.getBoundingClientRect().left + sc.scrollLeft}; });   // 画面の幅で左にすき間があってもずれないよう、表の中の位置で測る
     if(first && sc.querySelector("td")){ seen = 1; toToday(); } else { sc.scrollLeft = keepX; sc.scrollTop = keepY; }
     var lwc = sc.querySelector("tbody th.cr"); if(lwc) sc.style.setProperty("--lw", lwc.offsetWidth + "px");
-    onScroll(true); drawMe(); fit();
+    onScroll(true); drawMe(); contactNote(); fit();
     sc.querySelectorAll(".cc").forEach(function(c){ if(c.scrollHeight > c.clientHeight + 2) c.classList.add("more"); });
+  }
+  // ---- 連絡のお知らせ：1週間以内に行くのに、まだ「連絡済み」（水色）になっていない現場の予定 ----
+  // 休みの間は出さない（2027/1/4 8:30から）。行く人（⚙で「自分」を選んだ人）にだけ、自分が入っている予定を出す
+  var CN_FROM = new Date("2027-01-04T08:30:00+09:00");
+  function contactList(){
+    var now = new Date(), t0 = iso(now), e = new Date(now); e.setDate(e.getDate() + 7); var t1 = iso(e), L = [];
+    [mOf(t0), mOf(t1)].filter(function(m, i, a){ return a.indexOf(m) === i; }).forEach(function(mk){
+      // 同じ日・同じ中身の予定（②と③、工事の人ごと など）は1つにまとめる。どれか1つでも連絡済みなら出さない
+      var G = {};
+      items(mk).forEach(function(x){
+        if(x.d < t0 || x.d > t1 || QUIET.test(x.t) || NONAV.test(x.t) || /^s:/.test(x.k)) return;
+        if(dayInfo(x.d).rest) return;
+        var key = x.d + "|" + nz(x.t.replace(/^[★☆]/, "")), c = anyCrew(mk, x.k), mine = !!ME && (x.k === "k:" + ME || (c && ppl(c).indexOf(ME) >= 0));
+        var g = G[key] || (G[key] = {x:x, mk:mk, ks:[], mine:false, done:false});
+        g.ks.push(x.k.replace(/^k:/, "")); if(mine){ g.mine = true; g.x = x; } if(x.col === "1" || x.col === "2") g.done = true;
+      });
+      Object.keys(G).forEach(function(k){ var g = G[k]; if(g.done || !g.mine) return; L.push(g); });
+    });
+    return L.sort(function(a, b){ return (a.x.d + a.x.k).localeCompare(b.x.d + b.x.k); });
+  }
+  function contactNote(){
+    var el = $("cnote"); if(!el) return;
+    if(new Date() < CN_FROM || !tok || get("sch-cn-off") === today){ el.innerHTML = ""; return; }
+    if(!ME){ el.innerHTML = ""; return; }
+    var L = contactList(); if(!L.length){ el.innerHTML = ""; return; }
+    var my = L.filter(function(r){ return r.mine; });
+    el.innerHTML = '<div class="msg cn"><div class="row"><b>📞 まだ連絡していない予定（1週間以内）' + L.length + '件</b><button type="button" class="tb" id="cnOff" style="flex:none">今日は閉じる</button></div>' +
+      '<div class="cnl">' + L.map(function(r, i){ return '<button type="button" class="cni' + (r.mine ? ' mine' : '') + '" data-cn="' + i + '"><b>' + md(r.x.d) + '（' + WD[dayInfo(r.x.d).w] + '）' + esc(r.ks.join("・")) + '</b> ' + esc(r.x.t.replace(/^[★☆]/, "").slice(0, 40)) + '</button>'; }).join("") + '</div>' +
+      '<p class="sub" style="margin:4px 0 0">連絡したら、予定を押して「連絡済み」にしてください。行く人が連絡します。</p></div>';
+    $("cnOff").onclick = function(){ put("sch-cn-off", today); el.innerHTML = ""; fit(); };
+    el.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick = function(){ var r = L[+b.dataset.cn]; showCell(r.x.d, r.x.k); }; });
   }
   // その列が左の名前の列にかくれないところまで横に動かす（見た目の位置で合わせる）
   function showCol(t){ var sc = $("sc"), cr = sc.querySelector("tbody th.cr") || sc.querySelector("th.cr"); if(!t || !cr) return; var d = t.getBoundingClientRect().left - cr.getBoundingClientRect().right; sc.scrollLeft = Math.max(0, sc.scrollLeft + d - 4); }
