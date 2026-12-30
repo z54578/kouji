@@ -1,7 +1,7 @@
 {
   "id": "./schedule.html",
-  "name": "ANM 予定表（試験）",
-  "short_name": "予定表(試験)",
+  "name": "ANM 予定表",
+  "short_name": "予定表",
   "start_url": "./schedule.html",
   "scope": "./",
   "display": "standalone",
