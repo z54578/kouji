@@ -187,6 +187,7 @@ html[data-fs="l"] .cc{max-height:150px}
 .pt tr{break-inside:avoid}
 .pt .it small{font-size:5.6pt}.pt .off{font-size:6pt;color:#333}
 .mbar{gap:6px}.msel{flex:1;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:1rem;text-align:center;text-align-last:center}
+.qb[hidden],.sp[hidden]{display:none}.rc{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--surface)}.rc .chip{justify-self:start}.tag{flex:none;font-size:.75rem;border-radius:999px;padding:2px 8px;background:var(--soft,#eee);color:var(--ink)}.rt0{background:#DCFCE7;color:#166534}.rt1{background:#E0F2FE;color:#075985}.rt2{background:#FEF3C7;color:#92400E}.rt3{background:#F3F4F6;color:#555}
 .qb{display:grid;gap:6px;border:1px dashed var(--line);border-radius:10px;padding:8px}.qt{font-size:.8rem;color:var(--muted)}.qc{display:flex;flex-wrap:wrap;gap:6px}.qc[hidden],.qb [hidden]{display:none}.ql{display:grid;gap:4px}.qa{max-height:260px;overflow:auto}.qa small{color:var(--muted)}.spl{max-height:420px;overflow:auto}.spl>*{flex:none}.qs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;background:var(--bg)}.qs>b{flex:1;min-width:8em}.qn{display:flex;align-items:center;gap:4px}.qn small{color:var(--muted)}.qn b{min-width:1.6em;text-align:center}.nb{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer}
 .sp{margin:2px 0}.spl{display:flex;flex-direction:column;gap:4px;margin-top:4px}.spi{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.spi small{color:var(--muted);font-size:.75rem}.spc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
 </style>
@@ -314,7 +315,7 @@ html[data-fs="l"] .cc{max-height:150px}
   function drawMe(){
     var el = $("meBar");
     el.innerHTML = '<div class="seg">' + DEPTS.map(function(d){ return '<button type="button" data-dp="' + d[0] + '" aria-pressed="' + (curDept() === d[0]) + '">' + d[1] + '</button>'; }).join("") + '</div>' +
-      (myCar() ? '<a class="ib car" href="' + logUrl(myCar()) + '" title="今日の車の運行日誌">🚗 ' + esc(myCar()) + '</a>' : '') + '<button type="button" class="ib" data-act="tdy">今日</button><button type="button" class="ib gear' + (ME ? "" : " dot") + '" data-act="set" aria-label="設定（自分・文字の大きさ・印刷）">⚙</button>';
+      (myCar() ? '<a class="ib car" href="' + logUrl(myCar()) + '" title="今日の車の運行日誌">🚗 ' + esc(myCar()) + '</a>' : '') + (MYD.length ? '<button type="button" class="ib" data-act="rep" title="修理依頼：近い人をさがして予定に入れる">🔧 修理</button>' : '') + '<button type="button" class="ib" data-act="tdy">今日</button><button type="button" class="ib gear' + (ME ? "" : " dot") + '" data-act="set" aria-label="設定（自分・文字の大きさ・印刷）">⚙</button>';
     el.querySelectorAll("[data-dp]").forEach(function(b){ b.onclick = function(){ put("sch-dept", b.dataset.dp); drawMe(); draw(); }; });
   }
   function showSet(){
@@ -448,7 +449,7 @@ html[data-fs="l"] .cc{max-height:150px}
   $("mNext").onclick = function(){ goMonth(addM(baseMonth(), 1)); };
   function fit(){ var sc = $("sc"), top = sc.getBoundingClientRect().top + (window.scrollY || 0); sc.style.maxHeight = Math.max(320, window.innerHeight - top - 10) + "px"; }
   window.addEventListener("resize", fit);
-  $("meBar").addEventListener("click", function(e){ var b = e.target.closest("[data-act]"); if(!b) return; if(b.dataset.act === "tdy") toToday(); else if(b.dataset.act === "set") showSet(); else doPrint(); });
+  $("meBar").addEventListener("click", function(e){ var b = e.target.closest("[data-act]"); if(!b) return; if(b.dataset.act === "tdy") toToday(); else if(b.dataset.act === "set") showSet(); else if(b.dataset.act === "rep") showRepair(); else doPrint(); });
 
   // ---- 直す（決まった人だけ） ----
   // 終わった現場の予定で、まだ「売上済み」になっていないもの（先月から昨日まで）。同じ日の同じ現場は1つにまとめる
@@ -553,42 +554,144 @@ html[data-fs="l"] .cc{max-height:150px}
     ta.addEventListener("change", function(){ b = qParse(x); paintQ(); });
     sb.addEventListener("input", paintQ);
     // 台帳から選ぶ：選んだ現場を予定につなぐ（記録用紙・ナビが出る）。タンクの数も台帳から入れる
-    var sq = q("[data-sq]"), spl = q(".spl"), area = "";
+    var sq = q("[data-sq]"), spl = q(".spl");
     function spawn(site){ var nb = {k:b.k || "検査", kt:b.kt, L:[site], w:b.k === "その他" ? b.w : "", pp:b.pp.slice()};
       more({t:qMake(nb), sub:x.sub || "", sid:site.sid || "", s:x.s}); }
     function pick(id){ var z = SITES[id];
       if(b.L.length && more){ if(!b.L.some(function(y){ return y.sid === id; })) spawn({nm:siteNm(z), n:(b.k || "検査") === "検査" ? (z.tanks || []).length || 1 : (b.k === "検定" ? 1 : 0), sid:id}); return; }
       if(!b.L.some(function(y){ return y.sid === id; })){ if(!b.k) b.k = "検査"; b.L.push({nm:siteNm(z), n:b.k === "検査" ? (z.tanks || []).length || 1 : (b.k === "検定" ? 1 : 0), sid:id}); sidTouched = true; }
-      sq.value = ""; apply(); paintQ(); spView(); }
-    function siteBtn(id){ var z = SITES[id]; return '<button type="button" class="spi" data-id="' + esc(id) + '"><b>' + esc(z.site) + '</b>' + (z.fac ? '　' + esc(z.fac) : '') + '<small>' + esc(z.addr || "") + ((z.tanks || []).length ? '　タンク' + z.tanks.length + '本' : '') + '</small></button>'; }
-    // 台帳から選ぶ：字を入れなくても「地域 → 現場」で選べる。字を入れたら名前でさがす
-    function spView(){
-      if(!SITES){ spl.innerHTML = '<span class="sub">台帳を読みこみ中…</span>'; sites().then(spView); return; }
-      var qq = nz(sq.value), h = "";
-      if(qq.length >= 2){
-        // 名前の一部が入っていれば上に。「ニチエネ千歳」のように飛び飛びでも、同じ字が多い順に出す
-        var tk = String(sq.value).split(/[\s　]+/).map(nz).filter(Boolean), sc = [];
-        Object.keys(SITES).forEach(function(id){ var z = SITES[id]; if(z.closed) return; var n = nz(z.site) + nz(z.fac);
-          var v = tk.every(function(t){ return n.indexOf(t) >= 0; }) ? 1000 - n.length : 0;
-          if(!v){ var l = lcs(qq, n); if(l >= Math.max(2, Math.ceil(qq.length * 0.5))){ var have = 0; for(var c = 0; c < qq.length; c++) if(n.indexOf(qq[c]) >= 0) have++; v = l * 10 + have * 5 - n.length * 0.1; if(have < qq.length * 0.8) v = 0; } }
-          if(v) sc.push([v, id]); });
-        var hit = sc.sort(function(a, z){ return z[0] - a[0]; }).slice(0, 8).map(function(r){ return r[1]; });
-        h = hit.length ? hit.map(siteBtn).join("") : '<span class="sub">台帳にありません。「手入力」で打ってください</span>';
-      } else if(!area){
-        var A = areas();
-        h = '<span class="sub">地域を選ぶ</span><div class="qc qa">' + A.map(function(r){ return '<button type="button" class="chip sm" data-area="' + esc(r[0]) + '">' + esc(r[0].replace(/^.+?郡/, "").replace(/^札幌市/, "札幌 ")) + '<small> ' + r[1] + '</small></button>'; }).join("") + '</div>';
-      } else {
-        var ids = Object.keys(SITES).filter(function(id){ return !SITES[id].closed && cityOf(SITES[id].addr) === area; }).sort(function(x, y){ var a = SITES[x], z = SITES[y]; return (nz(a.site) + nz(a.fac)).localeCompare(nz(z.site) + nz(z.fac), "ja"); });
-        h = '<div class="row"><button type="button" class="chip sm" data-back style="flex:none">← 地域にもどる</button><b>' + esc(area) + '</b></div>' + ids.map(siteBtn).join("");
-      }
-      spl.innerHTML = h;
-      spl.querySelectorAll("[data-id]").forEach(function(bt){ bt.onclick = function(){ pick(bt.dataset.id); }; });
-      spl.querySelectorAll("[data-area]").forEach(function(bt){ bt.onclick = function(){ area = bt.dataset.area; spView(); spl.scrollIntoView({block:"nearest"}); }; });
-      var bk = spl.querySelector("[data-back]"); if(bk) bk.onclick = function(){ area = ""; spView(); };
+      sq.value = ""; apply(); paintQ(); sp.refresh(); }
+    var sp = sitePicker(sq, spl, pick);
+    paintQ();
+  }
+  // 台帳から現場を選ぶ部品（予定の編集・修理依頼で使う）。pick(id) で選んだ現場を返す
+  function sitePicker(sq, spl, pick){
+    var area = "";
+  function siteBtn(id){ var z = SITES[id]; return '<button type="button" class="spi" data-id="' + esc(id) + '"><b>' + esc(z.site) + '</b>' + (z.fac ? '　' + esc(z.fac) : '') + '<small>' + esc(z.addr || "") + ((z.tanks || []).length ? '　タンク' + z.tanks.length + '本' : '') + '</small></button>'; }
+  // 台帳から選ぶ：字を入れなくても「地域 → 現場」で選べる。字を入れたら名前でさがす
+  function spView(){
+    if(!SITES){ spl.innerHTML = '<span class="sub">台帳を読みこみ中…</span>'; sites().then(spView); return; }
+    var qq = nz(sq.value), h = "";
+    if(qq.length >= 2){
+      // 名前の一部が入っていれば上に。「ニチエネ千歳」のように飛び飛びでも、同じ字が多い順に出す
+      var tk = String(sq.value).split(/[\s　]+/).map(nz).filter(Boolean), sc = [];
+      Object.keys(SITES).forEach(function(id){ var z = SITES[id]; if(z.closed) return; var n = nz(z.site) + nz(z.fac);
+        var v = tk.every(function(t){ return n.indexOf(t) >= 0; }) ? 1000 - n.length : 0;
+        if(!v){ var l = lcs(qq, n); if(l >= Math.max(2, Math.ceil(qq.length * 0.5))){ var have = 0; for(var c = 0; c < qq.length; c++) if(n.indexOf(qq[c]) >= 0) have++; v = l * 10 + have * 5 - n.length * 0.1; if(have < qq.length * 0.8) v = 0; } }
+        if(v) sc.push([v, id]); });
+      var hit = sc.sort(function(a, z){ return z[0] - a[0]; }).slice(0, 8).map(function(r){ return r[1]; });
+      h = hit.length ? hit.map(siteBtn).join("") : '<span class="sub">台帳にありません。「手入力」で打ってください</span>';
+    } else if(!area){
+      var A = areas();
+      h = '<span class="sub">地域を選ぶ</span><div class="qc qa">' + A.map(function(r){ return '<button type="button" class="chip sm" data-area="' + esc(r[0]) + '">' + esc(r[0].replace(/^.+?郡/, "").replace(/^札幌市/, "札幌 ")) + '<small> ' + r[1] + '</small></button>'; }).join("") + '</div>';
+    } else {
+      var ids = Object.keys(SITES).filter(function(id){ return !SITES[id].closed && cityOf(SITES[id].addr) === area; }).sort(function(x, y){ var a = SITES[x], z = SITES[y]; return (nz(a.site) + nz(a.fac)).localeCompare(nz(z.site) + nz(z.fac), "ja"); });
+      h = '<div class="row"><button type="button" class="chip sm" data-back style="flex:none">← 地域にもどる</button><b>' + esc(area) + '</b></div>' + ids.map(siteBtn).join("");
     }
+    spl.innerHTML = h;
+    spl.querySelectorAll("[data-id]").forEach(function(bt){ bt.onclick = function(){ pick(bt.dataset.id); }; });
+    spl.querySelectorAll("[data-area]").forEach(function(bt){ bt.onclick = function(){ area = bt.dataset.area; spView(); spl.scrollIntoView({block:"nearest"}); }; });
+    var bk = spl.querySelector("[data-back]"); if(bk) bk.onclick = function(){ area = ""; spView(); };
+  }
     sq.addEventListener("input", spView);
     spView();
-    paintQ();
+    return {refresh:spView};
+  }
+  // ---- 修理依頼：近い人 → 待機 → 内作 の順。業務の班を先に、工事の人をあとに出す。押した班の予定に「案」で入れる ----
+  // 住所 → 場所（国土地理院の住所検索）。一度しらべた住所はこの端末に覚えておく
+  function geo(addr){
+    var a = String(addr || "").normalize("NFKC").replace(/[\s　]+/g, ""); if(!a) return Promise.resolve(null);
+    if(!/^北海道/.test(a)) a = "北海道" + a;
+    var c = get("geo:" + a); if(c){ try{ return Promise.resolve(JSON.parse(c)); }catch(e){} }
+    return fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q=" + encodeURIComponent(a)).then(function(r){ return r.json(); }).then(function(j){ var g = j && j[0] && j[0].geometry && j[0].geometry.coordinates; var v = g ? [g[1], g[0]] : null; put("geo:" + a, JSON.stringify(v)); return v; }).catch(function(){ return null; });
+  }
+  function km(a, b){ var r = Math.PI / 180, dl = (b[0] - a[0]) * r, dg = (b[1] - a[1]) * r, h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dg / 2) * Math.sin(dg / 2); return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)); }
+  // 予定の場所：台帳につながっていればその住所、なければ名前から台帳をさがす、住所が書いてあればそれ
+  function placesOf(x){
+    var L = sidList(x.sid).map(function(id){ var z = SITES && SITES[id]; return z && z.addr ? {nm:siteNm(z), ad:z.addr} : null; }).filter(Boolean);
+    if(L.length) return L;
+    var ad = addrOf(x.t); if(ad) return [{nm:ad, ad:ad}];
+    var t = String(x.t || "").replace(/^[★☆]/, "").replace(/^(下検|本検|帰り道|修理)：/, "");
+    var tk = t.split(/[\s　・／\/、,（）()]+/).map(function(w){ return w.replace(/\d{1,2}[:：]\d{2}/g, "").replace(/[□☐◎〇回◻︎].*$/, "").trim(); }).filter(function(w){ return w.length >= 2; });
+    var id = SITES ? findSite(tk) : null; if(id && SITES[id].addr) return [{nm:siteNm(SITES[id]), ad:SITES[id].addr}];
+    // 台帳にないとき：文の中の地名（苫小牧・白石など）で、だいたいの場所
+    if(SITES){ var best = ""; areas().forEach(function(r){ var base = r[0].replace(/^札幌市/, "").replace(/^.+?郡/, "").replace(/[市区町村]$/, ""); if(base.length >= 2 && t.indexOf(base) >= 0 && base.length > best.length) best = r[0]; }); if(best) return [{nm:best + "あたり", ad:best}]; }
+    return [];
+  }
+  var OFFRE = /有給|代休|休み|公休|講習|スクール|研修|健康診断|入院/;
+  function repairCands(ds, to){
+    var mk = mOf(ds), d = data(mk), rows = crews(mk).map(function(c){ return {k:c.k, dept:0, label:c.k + "　" + c.people + (c.car && !/号車/.test(c.car) ? "（" + c.car + "）" : "")}; })
+      .concat(KOJI.map(function(n){ return {k:"k:" + n, dept:1, label:"工事　" + n}; }));
+    return Promise.all(rows.map(function(r){
+      var its = cellItems(mk, ds, r.k), off = ((d.off[r.k] || {})[ds] || "");
+      var txt = its.map(function(x){ return x.t; }).join(" "), work = its.filter(function(x){ return !OFFRE.test(x.t) && !/待機|内作/.test(x.t); });
+      r.its = its;
+      if((OFFRE.test(txt) || OFFRE.test(off)) && !work.length){ r.cat = 9; r.why = "休み・講習など"; return r; }
+      var P = []; work.forEach(function(x){ placesOf(x).forEach(function(p){ P.push(p); }); });
+      if(!to || !P.length){
+        if(/待機/.test(txt) || !its.length){ r.cat = 1; r.why = its.length ? "待機" : "予定なし"; }
+        else if(/内作/.test(txt)){ r.cat = 2; r.why = "内作"; }
+        else { r.cat = 3; r.why = "場所がわからない予定：" + txt.slice(0, 30); }
+        return r;
+      }
+      return Promise.all(P.map(function(p){ return geo(p.ad).then(function(g){ return g ? {nm:p.nm, km:km(to, g)} : null; }); })).then(function(G){
+        G = G.filter(Boolean).sort(function(a, b){ return a.km - b.km; });
+        if(G.length){ r.cat = 0; r.km = G[0].km; r.why = "約" + (G[0].km < 10 ? G[0].km.toFixed(1) : Math.round(G[0].km)) + "km（" + G[0].nm + "から）"; }
+        else { r.cat = 3; r.why = "場所がわからない予定：" + txt.slice(0, 30); }
+        return r;
+      });
+    })).then(function(R){ return R.sort(function(a, b){ return a.dept - b.dept || a.cat - b.cat || (a.km || 0) - (b.km || 0); }); });
+  }
+  function showRepair(){
+    var t0 = today < FIRST + "-01" ? FIRST + "-01" : today, st = {m:"d", sid:"", nm:"", ad:"", ds:t0};
+    var dayBtn = function(n, lb){ var dd = new Date(t0 + "T00:00:00"); dd.setDate(dd.getDate() + n); var v = iso(dd); return '<button type="button" class="chip sm" data-day="' + v + '">' + lb + '（' + md(v) + '）</button>'; };
+    open('<h3>🔧 修理依頼</h3>' +
+      '<div class="ei"><div class="qt">現場</div><div class="qc" id="rMode"><button type="button" class="chip sm" data-v="d">台帳から選ぶ</button><button type="button" class="chip sm" data-v="h">手入力</button></div>' +
+      '<div class="sp" id="rD"><input data-sq class="fld" placeholder="地域から選ぶか、名前の一部を入れる" autocomplete="off"><div class="spl"></div></div>' +
+      '<div id="rH" class="qb" hidden><input id="rNm" class="fld" placeholder="現場名"><input id="rAd" class="fld" placeholder="住所（近い人をさがすのに使う）"></div>' +
+      '<div id="rSel"></div>' +
+      '<label>内容<input id="rWk" class="fld" placeholder="例：ノズル交換、表示が出ない"></label>' +
+      '<div class="qt">日</div><div class="qc" id="rDay">' + dayBtn(0, "今日") + dayBtn(1, "明日") + dayBtn(2, "あさって") + '<input type="date" id="rDt" class="fld" style="width:auto" value="' + t0 + '"></div></div>' +
+      '<button type="button" class="main" id="rGo">近い人をさがす</button><div id="rOut"></div>' +
+      '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="rNo">閉じる</button></p>');
+    var P = $("panel");
+    function paintR(){
+      P.querySelectorAll("#rMode [data-v]").forEach(function(c){ c.setAttribute("aria-pressed", c.dataset.v === st.m); });
+      $("rD").hidden = st.m !== "d" || !!st.sid; $("rH").hidden = st.m !== "h";
+      $("rSel").innerHTML = st.m === "d" && st.sid ? '<div class="qs"><b>' + esc(st.nm) + '<br><small class="sub">' + esc(st.ad) + '</small></b><button type="button" class="chip sm" id="rChg">変える</button></div>' : "";
+      if($("rChg")) $("rChg").onclick = function(){ st.sid = ""; st.nm = ""; st.ad = ""; paintR(); };
+      P.querySelectorAll("#rDay [data-day]").forEach(function(c){ c.setAttribute("aria-pressed", c.dataset.day === st.ds); });
+      $("rDt").value = st.ds;
+    }
+    sitePicker(P.querySelector("#rD [data-sq]"), P.querySelector("#rD .spl"), function(id){ var z = SITES[id]; st.sid = id; st.nm = siteNm(z); st.ad = z.addr || ""; P.querySelector("#rD [data-sq]").value = ""; paintR(); $("rOut").innerHTML = ""; });
+    $("rMode").onclick = function(e){ var c = e.target.closest("[data-v]"); if(c){ st.m = c.dataset.v; paintR(); } };
+    $("rDay").onclick = function(e){ var c = e.target.closest("[data-day]"); if(c){ st.ds = c.dataset.day; paintR(); } };
+    $("rDt").onchange = function(){ if(this.value){ st.ds = this.value; paintR(); } };
+    $("rNo").onclick = close;
+    $("rGo").onclick = function(){
+      var nm = st.m === "d" ? st.nm : $("rNm").value.trim(), ad = st.m === "d" ? st.ad : $("rAd").value.trim(), ds = st.ds, mk = mOf(ds), wk = $("rWk").value.trim();
+      if(!nm){ $("rOut").innerHTML = '<p class="sub">現場を選んでください</p>'; return; }
+      $("rOut").innerHTML = '<p class="sub">さがしています…</p>';
+      Promise.all([load(mk), sites(), geo(ad)]).then(function(a){
+        var to = a[2];
+        return repairCands(ds, to).then(function(R){
+          var cat = ["近い", "待機", "内作", "場所不明"];
+          $("rOut").innerHTML = (to ? "" : '<p class="sub" style="color:var(--ng)">' + (ad ? "住所から場所がわかりませんでした" : "住所がないので") + '、近さでは並べられません（待機・内作の順に出します）</p>') +
+            '<p class="sub">' + md(ds) + '（' + WD[dayInfo(ds).w] + '）の候補。上ほどおすすめです</p>' +
+            R.filter(function(r){ return r.cat < 9; }).map(function(r, i){ var ok = canEditRow(r.k);
+              return '<div class="rc"><div class="row"><b>' + esc(r.label) + '</b><span class="tag rt' + r.cat + '">' + cat[r.cat] + '</span></div><small class="sub">' + esc(r.why) + '</small>' +
+                (r.its.length ? '<small class="sub">この日：' + esc(r.its.map(function(x){ return x.t; }).join(" ／ ").slice(0, 80)) + '</small>' : '') +
+                (ok ? '<button type="button" class="chip sm" data-put="' + i + '">この' + (r.dept ? "人" : "班") + 'に入れる</button>' : '<small class="sub">（この行は編集できません）</small>') + '</div>'; }).join("") +
+            (R.some(function(r){ return r.cat === 9; }) ? '<p class="sub">休み・講習など：' + esc(R.filter(function(r){ return r.cat === 9; }).map(function(r){ return r.label.replace(/^工事　/, ""); }).join("、")) + '</p>' : "");
+          var RR = R.filter(function(r){ return r.cat < 9; });
+          $("rOut").querySelectorAll("[data-put]").forEach(function(b){ b.onclick = function(){
+            var r = RR[+b.dataset.put], d = data(mk), x = {id:uid(), d:ds, k:r.k, s:"案", o:r.its.length, t:"修理：" + nm + (wk ? "　" + wk : ""), sub:"", tm:"", sid:st.m === "d" ? st.sid : ""};
+            d.items[x.id] = pack(x); changed(mk); close(); showCell(ds, r.k);
+          }; });
+        });
+      });
+    };
+    paintR();
   }
   function editCell(ds, k){
     var mk = mOf(ds), cs = (canDept("gyomu") ? crews(mk) : []).concat(canDept("sales") ? SALES.map(function(n){ return rowCrew(mk, {t:"s", n:n}); }) : [], canDept("koji") ? KOJI.map(function(n){ return rowCrew(mk, {t:"k", n:n}); }) : []), d = data(mk), its = cellItems(mk, ds, k).map(function(x){ return Object.assign({}, x); }), off = (d.off[k] || {})[ds] || "";
