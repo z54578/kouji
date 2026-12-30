@@ -128,14 +128,21 @@ html[data-fs="l"] .cc{max-height:150px}
 @media (prefers-color-scheme: dark){.it.an{background:#1E2A3D;color:#CFE0F5}}
 /* 色のルール（誰でも塗れる）：連絡済み＝水色、売上済み＝紫 */
 .it.c1{background:#C9F1FF!important;border-left-color:#0EA5C6!important;color:#0B4A5C!important}
-.it.c2{background:#E6D9FF!important;border-left-color:#7C3AED!important;color:#3B1C7A!important}
+.it.b2{background:#E6D9FF!important;border-left-color:#7C3AED!important;color:#3B1C7A!important}
+.it.b3{background:#E5E7EB!important;border-left-color:#6B7280!important;color:#374151!important}
+/* 連絡と売上の両方：左上が水色・右下が紫（売上済み）／灰色（売上対象外） */
+.it.c1.b2{background:linear-gradient(135deg,#C9F1FF 0 50%,#E6D9FF 50% 100%)!important;border-left-color:#0EA5C6!important;color:#1E2A4A!important}
+.it.c1.b3{background:linear-gradient(135deg,#C9F1FF 0 50%,#E5E7EB 50% 100%)!important;border-left-color:#0EA5C6!important;color:#1F2937!important}
 .cols{display:flex;gap:6px;margin-top:6px}
 .cols button{flex:1;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
 .cols button[data-v="1"]{background:#C9F1FF;border:2px solid #0E7490;color:#0B4A5C}
 .cols button[data-v="2"]{background:#E6D9FF;border:2px solid #6D28D9;color:#3B1C7A}
+.cols button[data-v="3"]{background:#E5E7EB;border:2px solid #6B7280;color:#374151}
+.cols{flex-wrap:wrap;align-items:center}.cols .cl{flex:none;width:2.6em;font-size:.75rem;color:var(--muted)}.cols button{min-width:4.5em;padding:0 4px;white-space:nowrap;font-size:.8rem}
 .cols button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cols button[data-v="1"][aria-pressed="true"]{background:#0E7490;color:#fff;border-color:#0E7490}
 .cols button[data-v="2"][aria-pressed="true"]{background:#6D28D9;color:#fff;border-color:#6D28D9}
+.cols button[data-v="3"][aria-pressed="true"]{background:#4B5563;color:#fff;border-color:#4B5563}
 .cols button[aria-pressed="true"]::before{content:"✓ "}
 .it.q{color:var(--muted);font-size:.72rem;padding:0 2px}
 .it small{display:block;color:var(--muted);font-size:.68rem;font-weight:400}
@@ -187,14 +194,14 @@ html[data-fs="l"] .cc{max-height:150px}
 .pt tr{break-inside:avoid}
 .pt .it small{font-size:5.6pt}.pt .off{font-size:6pt;color:#333}
 .mbar{gap:6px}.msel{flex:1;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:1rem;text-align:center;text-align-last:center}
-.qb[hidden],.sp[hidden]{display:none}.map{height:320px;border-radius:10px;border:1px solid var(--line);margin:6px 0;z-index:0}.mleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;margin:0 0 6px}.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}.rpin{color:#DC2626;font-size:26px;line-height:28px;text-align:center;text-shadow:0 0 3px #fff}.cn{display:grid;gap:6px}.cnl{display:grid;gap:4px;max-height:180px;overflow:auto}.cni{text-align:left;font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:6px 8px;cursor:pointer}.cni.mine{border-color:#D97706;background:#FFF7E6}.rc{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--surface)}.rc .chip{justify-self:start}.tag{flex:none;font-size:.75rem;border-radius:999px;padding:2px 8px;background:var(--soft,#eee);color:var(--ink)}.rt0{background:#DCFCE7;color:#166534}.rt1{background:#E0F2FE;color:#075985}.rt2{background:#FEF3C7;color:#92400E}.rt3{background:#EDE9FE;color:#5B21B6}.rt4{background:#F3F4F6;color:#555}
+.qb[hidden],.sp[hidden]{display:none}.map{height:320px;border-radius:10px;border:1px solid var(--line);margin:6px 0;z-index:0}.mleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;margin:0 0 6px}.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}.rpin{color:#DC2626;font-size:26px;line-height:28px;text-align:center;text-shadow:0 0 3px #fff}.cn{display:grid;gap:6px}.cnl{display:grid;gap:4px;max-height:180px;overflow:auto}.cni{text-align:left;font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:6px 8px;cursor:pointer}.bn .cni.mine{border-color:#7C3AED;background:#F5F0FF}.cni.mine{border-color:#D97706;background:#FFF7E6}.colby{color:#0E7490;font-weight:600}.rc{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--surface)}.rc .chip{justify-self:start}.tag{flex:none;font-size:.75rem;border-radius:999px;padding:2px 8px;background:var(--soft,#eee);color:var(--ink)}.rt0{background:#DCFCE7;color:#166534}.rt1{background:#E0F2FE;color:#075985}.rt2{background:#FEF3C7;color:#92400E}.rt3{background:#EDE9FE;color:#5B21B6}.rt4{background:#F3F4F6;color:#555}
 .qb{display:grid;gap:6px;border:1px dashed var(--line);border-radius:10px;padding:8px}.qt{font-size:.8rem;color:var(--muted)}.qc{display:flex;flex-wrap:wrap;gap:6px}.qc[hidden],.qb [hidden]{display:none}.ql{display:grid;gap:4px}.qa{max-height:260px;overflow:auto}.qa small{color:var(--muted)}.spl{max-height:420px;overflow:auto}.spl>*{flex:none}.qs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;background:var(--bg)}.qs>b{flex:1;min-width:8em}.qn{display:flex;align-items:center;gap:4px}.qn small{color:var(--muted)}.qn b{min-width:1.6em;text-align:center}.nb{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer}
 .sp{margin:2px 0}.spl{display:flex;flex-direction:column;gap:4px;margin-top:4px}.spi{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.spi small{color:var(--muted);font-size:.75rem}.spc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div id="note"></div><div id="cnote" class="noprint"></div>
+  <div id="note"></div><div id="cnote" class="noprint"></div><div id="bnote" class="noprint"></div>
   <div class="msg noprint" id="inst" hidden><b>予定表だけをホーム画面に置けます</b><div id="instT" class="sub" style="margin:6px 0 8px"></div><div class="row"><button type="button" class="tb" id="instGo" hidden>ホーム画面に置く</button><button type="button" class="tb" id="instNo" style="flex:none">閉じる</button></div></div>
   <div class="top noprint" id="meBar"></div><div class="top noprint mbar" id="mBar"><button type="button" class="ib" id="mPrev" aria-label="前の月">◀ 前</button><select id="mSel" class="msel" aria-label="月を選ぶ"></select><button type="button" class="ib" id="mNext" aria-label="次の月">次 ▶</button></div><b id="mt" hidden></b><span id="who" hidden></span>
     <div class="scroll" id="sc"></div>
@@ -234,14 +241,14 @@ html[data-fs="l"] .cc{max-height:150px}
 
   // ---- データ（月ごと） ----
   var D = {}, loaded = {}, KEY = function(mk){ return "予定表-" + mk; };
-  function blank(){ return {crews:{}, items:{}, hol:{}, work:{}, off:{}, memo:{}, col:{}}; }
+  function blank(){ return {crews:{}, items:{}, hol:{}, work:{}, off:{}, memo:{}, col:{}, bill:{}}; }
   function norm(o){ var b = blank(); Object.keys(b).forEach(function(k){ if(o && o[k] && typeof o[k] === "object") b[k] = o[k]; }); return b; }
   function cacheGet(mk){ try{ var o = JSON.parse(get("sch-c-" + mk)); if(o) return norm(o); }catch(e){} return null; }
   function data(mk){ if(!D[mk]) D[mk] = cacheGet(mk) || blank(); return D[mk]; }
   function parse(s){ try{ var a = JSON.parse(s); return Array.isArray(a) ? a : null; }catch(e){ return null; } }
   function items(mk){
     var o = data(mk).items;
-    return Object.keys(o).map(function(id){ var a = parse(o[id]); return a ? {id:id, d:a[0], k:a[1], s:a[2] || "案", o:+a[3] || 0, t:a[4] || "", sub:a[5] || "", tm:a[6] || "", sid:a[7] || LINK.map[id] || "", col:(data(mk).col || {})[id] || ""} : null; }).filter(Boolean);
+    return Object.keys(o).map(function(id){ var a = parse(o[id]); return a ? {id:id, d:a[0], k:a[1], s:a[2] || "案", o:+a[3] || 0, t:a[4] || "", sub:a[5] || "", tm:a[6] || "", sid:a[7] || LINK.map[id] || "", col:(data(mk).col || {})[id] || "", bill:(data(mk).bill || {})[id] || ""} : null; }).filter(function(x){ if(x){ x.ct = x.col === "1" || x.col === "2"; x.bl = x.bill || (x.col === "2" ? "2" : ""); } return !!x; });
   }
   // 予定と漏洩検査の台帳の現場のつながり（あとから足した分。非公開の置き場「予定表-ひも付け」）
   var LINK = {map:{}};
@@ -324,7 +331,7 @@ html[data-fs="l"] .cc{max-height:150px}
     open('<h3>設定</h3>' +
       '<div class="ei"><label>自分（自分の行が黄色になります）<select id="meSel" class="fld"><option value="">（選ぶ）</option>' + og("営業", SALES) + og("業務", gy) + og("工事", KOJI) + '</select></label>' +
       '<label>文字の大きさ<span class="seg s3">' + [["s","小"],["m","中"],["l","大"]].map(function(x){ return '<button type="button" data-fs="' + x[0] + '" aria-pressed="' + (fs === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</span></label>' +
-      '<p class="sub" style="margin:0"><span class="lgk"></span>決まり　<span class="lgk an"></span>案（まだ決まっていない）<br><span class="lgk" style="background:#C9F1FF;border-color:#0EA5C6"></span>連絡済み　<span class="lgk" style="background:#E6D9FF;border-color:#7C3AED"></span>売上済み（予定を押すと誰でも塗れます）</p>' +
+      '<p class="sub" style="margin:0"><span class="lgk"></span>決まり　<span class="lgk an"></span>案（まだ決まっていない）<br><span class="lgk" style="background:#C9F1FF;border-color:#0EA5C6"></span>連絡済み　<span class="lgk" style="background:#E6D9FF;border-color:#7C3AED"></span>売上済み　<span class="lgk" style="background:#E5E7EB;border-color:#6B7280"></span>売上対象外<br><span class="lgk" style="background:linear-gradient(135deg,#C9F1FF 50%,#E6D9FF 50%);border-color:#0EA5C6"></span>連絡済み＋売上済み（予定を押すと誰でも塗れます）</p>' +
       (MYD.length ? '<p class="sub" style="margin:0">' + esc(me) + 'さんは ' + DEPTS.filter(function(d){ return canDept(d[0]); }).map(function(d){ return d[1]; }).join("・") + ' を編集できます</p>' : "") + '</div>' +
       '<button type="button" class="main" id="sBill" style="margin-bottom:6px">売上の付け忘れを見る</button><div class="ei" style="margin:4px 0 6px"><label>印刷（A3横・1か月1枚）<select id="pMon" class="fld">' + pMonths().map(function(m){ return '<option value="' + m + '"' + (m === addM(mOf(today), 1) ? " selected" : "") + '>' + m.slice(0,4) + '年' + (+m.slice(5)) + '月</option>'; }).join("") + '</select></label><span class="seg">' + [["all","全部"],["gyomu","業務"],["koji","工事"],["sales","営業"]].map(function(d){ return '<button type="button" data-pdp="' + d[0] + '" aria-pressed="false">' + d[1] + 'を印刷</button>'; }).join("") + '</span></div><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="sNo">閉じる</button></p>');
     $("sNo").onclick = close;
@@ -335,7 +342,7 @@ html[data-fs="l"] .cc{max-height:150px}
   }
   document.documentElement.dataset.fs = get("sch-fs") || "m";
   function nice(t){ return esc(t).replace(/（([^（）]{1,8}[市町村区])）/g, '<span class="ct">$1</span>'); }
-  function itHtml(x){ var q = QUIET.test(x.t) ; return '<div class="it' + (q ? " q" : (x.s === "決定" ? " ok" : " an")) + (x.col ? " c" + x.col : "") + '">' + (x.tm ? '<span class="tm">' + esc(x.tm) + '</span>' : "") + nice(x.t) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : "") + '</div>'; }
+  function itHtml(x){ var q = QUIET.test(x.t) ; return '<div class="it' + (q ? " q" : (x.s === "決定" ? " ok" : " an")) + (x.ct ? " c1" : "") + (x.bl ? " b" + x.bl : "") + '">' + (x.tm ? '<span class="tm">' + esc(x.tm) + '</span>' : "") + nice(x.t) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : "") + '</div>'; }
   // ---- 工事課の予定は「工事管理」から（ここでは直さない） ----
   var KST = [["dan","段取り・積込み"],["hatsuri","ハツリ"],["kussaku","掘削"],["sutecon","捨てコン"],["proset","プロセット"],["haikan","配管工事"],["chukan","中間検査"],["umemodo","埋戻し"],["haikin","配筋"],["haikinq","配筋検査"],["dasetsu","コンクリート打設"],["chijo","地上部工事"],["kansei","完成検査"]];
   var KJ = [];
@@ -411,7 +418,7 @@ html[data-fs="l"] .cc{max-height:150px}
     starts = [].slice.call(sc.querySelectorAll("tr.dh th[data-col]")).filter(function(th){ return th.dataset.col.slice(8) === "01"; }).map(function(th){ return {mk:mOf(th.dataset.col), x:th.getBoundingClientRect().left - sc.getBoundingClientRect().left + sc.scrollLeft}; });   // 画面の幅で左にすき間があってもずれないよう、表の中の位置で測る
     if(first && sc.querySelector("td")){ seen = 1; toToday(); } else { sc.scrollLeft = keepX; sc.scrollTop = keepY; }
     var lwc = sc.querySelector("tbody th.cr"); if(lwc) sc.style.setProperty("--lw", lwc.offsetWidth + "px");
-    onScroll(true); drawMe(); contactNote(); fit();
+    onScroll(true); drawMe(); contactNote(); billNote(); fit();
     sc.querySelectorAll(".cc").forEach(function(c){ if(c.scrollHeight > c.clientHeight + 2) c.classList.add("more"); });
   }
   // ---- 連絡のお知らせ：1週間以内に行くのに、まだ「連絡済み」（水色）になっていない現場の予定 ----
@@ -427,7 +434,7 @@ html[data-fs="l"] .cc{max-height:150px}
         if(dayInfo(x.d).rest) return;
         var key = x.d + "|" + nz(x.t.replace(/^[★☆]/, "")), c = anyCrew(mk, x.k), mine = !!ME && (x.k === "k:" + ME || (c && ppl(c).indexOf(ME) >= 0));
         var g = G[key] || (G[key] = {x:x, mk:mk, ks:[], mine:false, done:false});
-        g.ks.push(x.k.replace(/^k:/, "")); if(mine){ g.mine = true; g.x = x; } if(x.col === "1" || x.col === "2") g.done = true;
+        g.ks.push(x.k.replace(/^k:/, "")); if(mine){ g.mine = true; g.x = x; } if(x.ct) g.done = true;
       });
       Object.keys(G).forEach(function(k){ var g = G[k]; if(g.done || !g.mine) return; L.push(g); });
     });
@@ -444,6 +451,26 @@ html[data-fs="l"] .cc{max-height:150px}
       '<p class="sub" style="margin:4px 0 0">連絡したら、予定を押して「連絡済み」にしてください。行く人が連絡します。</p></div>';
     $("cnOff").onclick = function(){ put("sch-cn-off", today); el.innerHTML = ""; fit(); };
     el.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick = function(){ var r = L[+b.dataset.cn]; showCell(r.x.d, r.x.k); }; });
+  }
+  // ---- 売上のお知らせ：1/4から毎週月曜の8:30から、先週（月〜日）行った現場で「売上済み」になっていないものを、行った人にだけ出す ----
+  function billNote(){
+    var el = $("bnote"); if(!el) return;
+    var now = new Date(), h = now.getHours() * 60 + now.getMinutes();
+    if(now < CN_FROM || now.getDay() !== 1 || h < 8 * 60 + 30 || !tok || !ME || get("sch-bn-off") === today){ el.innerHTML = ""; return; }
+    var a = new Date(now); a.setDate(a.getDate() - 7); var e = new Date(now); e.setDate(e.getDate() - 1); var f = iso(a), t = iso(e), G = {}, L = [];
+    [mOf(f), mOf(t)].filter(function(m, i, A){ return A.indexOf(m) === i; }).forEach(function(mk){ items(mk).forEach(function(x){
+      if(x.d < f || x.d > t || x.s !== "決定" || QUIET.test(x.t) || NONAV.test(x.t) || !(x.sid || SYM.test(x.t))) return;
+      var key = x.d + "|" + nz(x.t.replace(/^[★☆]/, "")), c = anyCrew(mk, x.k), mine = x.k === "k:" + ME || (c && ppl(c).indexOf(ME) >= 0);
+      var g = G[key] || (G[key] = {x:x, ks:[], mine:false, done:false}); g.ks.push(x.k.replace(/^k:/, "")); if(mine){ g.mine = true; g.x = x; } if(x.bl) g.done = true;
+    }); });
+    Object.keys(G).forEach(function(k){ var g = G[k]; if(g.mine && !g.done) L.push(g); });
+    if(!L.length){ el.innerHTML = ""; return; }
+    L.sort(function(p, q){ return p.x.d.localeCompare(q.x.d); });
+    el.innerHTML = '<div class="msg cn bn"><div class="row"><b>💴 先週の現場で、まだ売上していないもの ' + L.length + '件</b><button type="button" class="tb" id="bnOff" style="flex:none">今日は閉じる</button></div>' +
+      '<div class="cnl">' + L.map(function(g, i){ return '<button type="button" class="cni mine" data-bn="' + i + '"><b>' + md(g.x.d) + '（' + WD[dayInfo(g.x.d).w] + '）' + esc(g.ks.join("・")) + '</b> ' + esc(g.x.t.replace(/^[★☆]/, "").slice(0, 40)) + '</button>'; }).join("") + '</div>' +
+      '<p class="sub" style="margin:4px 0 0">売上したら、予定を押して「売上済み」にしてください。</p></div>';
+    $("bnOff").onclick = function(){ put("sch-bn-off", today); el.innerHTML = ""; fit(); };
+    el.querySelectorAll("[data-bn]").forEach(function(b){ b.onclick = function(){ var g = L[+b.dataset.bn]; showCell(g.x.d, g.x.k); }; });
   }
   // その列が左の名前の列にかくれないところまで横に動かす（見た目の位置で合わせる）
   function showCol(t){ var sc = $("sc"), cr = sc.querySelector("tbody th.cr") || sc.querySelector("th.cr"); if(!t || !cr) return; var d = t.getBoundingClientRect().left - cr.getBoundingClientRect().right; sc.scrollLeft = Math.max(0, sc.scrollLeft + d - 4); }
@@ -487,8 +514,8 @@ html[data-fs="l"] .cc{max-height:150px}
   function billList(){
     var from = addM(mOf(today), -1) + "-01", G = {}, L = [];
     Object.keys(D).forEach(function(mk){ items(mk).forEach(function(x){
-      if(x.d < from || x.d >= today || x.s !== "決定" || QUIET.test(x.t) || x.col === "2" || !(x.sid || SYM.test(x.t))) return;
-      var key = x.d + "|" + x.t, g = G[key]; if(!g){ g = G[key] = {d:x.d, t:x.t, mk:mk, ids:[], who:[], k:x.k, col:x.col}; L.push(g); }
+      if(x.d < from || x.d >= today || x.s !== "決定" || QUIET.test(x.t) || x.bl || !(x.sid || SYM.test(x.t))) return;
+      var key = x.d + "|" + x.t, g = G[key]; if(!g){ g = G[key] = {d:x.d, t:x.t, mk:mk, ids:[], who:[], k:x.k, ct:x.ct}; L.push(g); }
       g.ids.push(x.id); var c = anyCrew(mk, x.k); (c ? ppl(c) : [x.k]).forEach(function(n){ if(g.who.indexOf(n) < 0) g.who.push(n); });
     }); });
     return L.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
@@ -496,12 +523,16 @@ html[data-fs="l"] .cc{max-height:150px}
   function showBill(){
     var L = billList();
     open('<h3>売上の付け忘れ</h3><p class="sub" style="margin:0 0 8px">先月から昨日までの現場で、まだ「売上済み」になっていない予定です（' + L.length + '件）</p>' +
-      (L.length ? L.map(function(g, i){ return '<div class="ei"><b>' + md(g.d) + '（' + WD[dayInfo(g.d).w] + '）　' + esc(g.t) + '</b><span class="sub">' + esc(g.who.join("・")) + (g.col === "1" ? '　連絡済み' : '') + '</span>' +
-        '<div class="cols"><button type="button" data-bi="' + i + '" data-v="2">売上済みにする</button><button type="button" data-bo="' + i + '">予定を見る</button></div></div>'; }).join("") : '<p class="sub">付け忘れはありません</p>') +
+      (L.length ? L.map(function(g, i){ return '<div class="ei"><b>' + md(g.d) + '（' + WD[dayInfo(g.d).w] + '）　' + esc(g.t) + '</b><span class="sub">' + esc(g.who.join("・")) + (g.ct ? '　<span class="colby" data-bcb="' + i + '">連絡済み</span>' : '') + '</span>' +
+        '<div class="cols"><button type="button" data-bi="' + i + '" data-v="2">売上済みにする</button><button type="button" data-bi="' + i + '" data-v="3">売上対象外</button><button type="button" data-bo="' + i + '">予定を見る</button></div></div>'; }).join("") : '<p class="sub">付け忘れはありません</p>') +
       '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="bNo">閉じる</button></p>');
     $("bNo").onclick = close;
-    $("panel").querySelectorAll("[data-bi]").forEach(function(b){ b.onclick = function(){ var g = L[+b.dataset.bi], d = data(g.mk); if(!d.col) d.col = {}; g.ids.forEach(function(id){ d.col[id] = "2"; }); changed(g.mk); showBill(); }; });
+    $("panel").querySelectorAll("[data-bi]").forEach(function(b){ b.onclick = function(){ var g = L[+b.dataset.bi], d = data(g.mk); if(!d.bill) d.bill = {}; g.ids.forEach(function(id){ d.bill[id] = b.dataset.v; COLBY["b" + id] = {by:me, t:Date.now()}; }); changed(g.mk); showBill(); }; });
     $("panel").querySelectorAll("[data-bo]").forEach(function(b){ b.onclick = function(){ var g = L[+b.dataset.bo]; showCell(g.d, g.k); }; });
+    // 連絡済みにした人と時間
+    var bs = $("panel").querySelectorAll("[data-bcb]");
+    if(bs.length && window.ANM_SHARE){ var ms = {}; bs.forEach(function(el){ ms[L[+el.dataset.bcb].mk] = 1; });
+      Object.keys(ms).forEach(function(mk){ ANM_SHARE.who(KEY(mk)).then(function(w){ bs.forEach(function(el){ var g = L[+el.dataset.bcb]; if(g.mk !== mk) return; var r = null; g.ids.forEach(function(id){ var q = COLBY["c" + id] || w["col\t" + id]; if(q && q.t > 1 && (!r || q.t > r.t)) r = q; }); if(r) el.textContent = "連絡済み：" + (r.by || "（名前なし）") + "（" + new Date(r.t).toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}) + "）"; }); }).catch(function(){}); }); }
   }
   function open(h){ $("panel").innerHTML = h; $("sheet").hidden = false; document.body.style.overflow = "hidden"; }
   function close(){ $("sheet").hidden = true; document.body.style.overflow = ""; }
@@ -912,18 +943,30 @@ html[data-fs="l"] .cc{max-height:150px}
     return '<div class="gob" data-sid="' + esc(L[0] || "") + '"' + (many ? ' style="flex-wrap:wrap"' : '') + '><a class="gb" target="_blank" rel="noopener" data-q="' + esc(q) + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '">🧭 ナビ</a>' +
       L.map(function(id, i){ return '<a class="gb" href="./' + (rec ? 'leak' : 'kakusha') + '.html?id=' + encodeURIComponent(id) + '">' + (rec ? '📋 記録用紙' : '📁 各社資料') + (many ? ' ' + esc(lab[i]) : '') + '</a>'; }).join("") + '</div>';
   }
+  var COLBY = {};
   function showCell(ds, k){
     var mk = mOf(ds), c = anyCrew(mk, k) || {people:""}, off = (data(mk).off[k] || {})[ds], its = cellItems(mk, ds, k), kn = (/^[sk]:(.+)$/.exec(k) || [])[1], kj = kn ? kojiOn(kn, ds) : [];
     open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(rowTitle(k, c)) + '</h3>' + (off ? '<p class="sub">' + esc(off) + '</p>' : "") +
       (its.length || kj.length ? its.map(function(x){ return '<div class="ei" style="gap:2px"><b' + (x.s === "決定" ? "" : ' style="color:var(--plan)"') + '>' + (x.tm ? esc(x.tm) + "　" : "") + esc(x.t) + '</b>' + (x.sub ? '<span class="sub">' + esc(x.sub) + '</span>' : "") + '<span class="sub">' + (x.s === "決定" ? "決まり" : "案（まだ決まっていない）") + '</span>' + goBtns(x) +
-        '<div class="cols" role="group" aria-label="色">' + [["", "色なし"], ["1", "連絡済み"], ["2", "売上済み"]].map(function(c){ return '<button type="button" data-cid="' + esc(x.id) + '" data-v="' + c[0] + '" aria-pressed="' + (x.col === c[0]) + '">' + c[1] + '</button>'; }).join("") + '</div></div>'; }).join("") : '<p class="sub">予定なし</p>') +
+        '<div class="cols" role="group" aria-label="連絡"><span class="cl">連絡</span>' + [["", "まだ"], ["1", "連絡済み"]].map(function(c){ return '<button type="button" data-cid="' + esc(x.id) + '" data-g="c" data-v="' + c[0] + '" aria-pressed="' + ((x.ct ? "1" : "") === c[0]) + '">' + c[1] + '</button>'; }).join("") + '</div>' +
+        '<div class="cols" role="group" aria-label="売上"><span class="cl">売上</span>' + [["", "まだ"], ["2", "売上済み"], ["3", "売上対象外"]].map(function(c){ return '<button type="button" data-cid="' + esc(x.id) + '" data-g="b" data-v="' + c[0] + '" aria-pressed="' + (x.bl === c[0]) + '">' + c[1] + '</button>'; }).join("") + '</div>' +
+        (x.ct ? '<span class="sub colby" data-colby="' + esc(x.id) + '" data-g="c"></span>' : '') + (x.bl ? '<span class="sub colby" data-colby="' + esc(x.id) + '" data-g="b" data-cv="' + x.bl + '"></span>' : '') +
+        '</div>'; }).join("") : '<p class="sub">予定なし</p>') +
       kj.map(function(x){ return '<a class="ei kjl" href="./koji.html#j=' + esc(x.id) + '"><b>' + esc(x.t) + '</b><span class="sub">工事管理の工程から（押すと工事の画面へ。編集はそちらで）</span></a>'; }).join("") +
       (ds === today && carOf(c) ? '<a class="main car" href="' + logUrl(carOf(c)) + '">🚗 運行日誌（' + esc(carOf(c)) + '）</a>' : '') +
       (canEditRow(k) ? '<button type="button" class="main" id="toEd" style="margin-top:4px">この日の予定を編集</button>' : "") +
       '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="vNo">閉じる</button></p>');
     $("vNo").onclick = close;
     // 色は誰でも塗れる（編集の権限がなくても）
-    $("panel").querySelectorAll("[data-cid]").forEach(function(b){ b.onclick = function(){ var d = data(mk); if(!d.col) d.col = {}; d.col[b.dataset.cid] = b.dataset.v; changed(mk); showCell(ds, k); }; });
+    $("panel").querySelectorAll("[data-cid]").forEach(function(b){ b.onclick = function(){ var d = data(mk), id = b.dataset.cid, v = b.dataset.v; if(!d.col) d.col = {}; if(!d.bill) d.bill = {};
+      // 前の「売上済み」（1つの色だったころの紫）は、売上の方へ移してから直す
+      if(d.col[id] === "2"){ if(!d.bill[id]) d.bill[id] = "2"; d.col[id] = "1"; }
+      if(b.dataset.g === "c") d.col[id] = v; else d.bill[id] = v;
+      COLBY[b.dataset.g + id] = {by:me, t:Date.now()}; changed(mk); showCell(ds, k); }; });
+    // 連絡済み・売上済みを押した人と時間
+    var cbs = $("panel").querySelectorAll("[data-colby]");
+    var cbFill = function(w){ cbs.forEach(function(el){ var id = el.dataset.colby, g = el.dataset.g, r = COLBY[g + id] || (w && (g === "c" ? w["col\t" + id] : (w["bill\t" + id] && w["bill\t" + id].v ? w["bill\t" + id] : w["col\t" + id]))); if(r && r.t > 1) el.textContent = (g === "c" ? "連絡済み" : el.dataset.cv === "2" ? "売上済み" : "売上対象外") + "：" + (r.by || "（名前なし）") + "（" + new Date(r.t).toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}) + "）"; }); };
+    if(cbs.length){ cbFill(null); if(window.ANM_SHARE) ANM_SHARE.who(KEY(mk)).then(cbFill).catch(function(){}); }
     if($("toEd")) $("toEd").onclick = function(){ editCell(ds, k); };
     if(!SITES && its.some(function(x){ return SYM.test(x.t); })){ sites().then(function(){ if($("panel").querySelector("#vNo")) showCell(ds, k); }); }
     var gs = $("panel").querySelectorAll(".gob[data-sid]:not([data-sid=''])");
