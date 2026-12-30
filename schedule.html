@@ -115,6 +115,7 @@ a.kjl{text-decoration:none;color:inherit;border-left:4px solid #1F7A4D}
 .fsz button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 th.cr.mine{background:#FFE58A;color:#1C2326}
 th.cr.mine small{color:#5A4A00}
+@keyframes meflash{0%,100%{box-shadow:inset 0 0 0 0 rgba(217,119,6,0)}30%,70%{box-shadow:inset 0 0 0 3px rgba(217,119,6,.9)}}td.meflash{animation:meflash 1.3s ease 2}
 td.mine{background-image:linear-gradient(rgba(255,214,0,.13),rgba(255,214,0,.13))}
 th.wk,td.wk{border-left:1.5px solid var(--muted)}
 .ct{font-size:.85em;color:var(--muted);font-weight:400;margin-left:2px}
@@ -309,6 +310,9 @@ html[data-fs="l"] .cc{max-height:150px}
   var QUIET = /^(待機|修理・待機.*)$/;
   // 自分の行に色を付ける（順番は変えない）
   var ME = get("sch-me");
+  // 開いたときは自分の課（業務・工事・営業）から見せる
+  if(ME) put("sch-dept", deptOf(ME));
+  var meShown = false;
   // トップの⚙で「自分」を選び直してから戻ってきたときは読み直す
   window.addEventListener("pageshow", function(){ if(get("sch-me") !== ME) location.reload(); });
   function ppl(c){ return c ? c.people.replace(/（.*?）/g, "").split(/[・,、\s]+/).filter(Boolean) : []; }
@@ -420,6 +424,7 @@ html[data-fs="l"] .cc{max-height:150px}
     var lwc = sc.querySelector("tbody th.cr"); if(lwc) sc.style.setProperty("--lw", lwc.offsetWidth + "px");
     onScroll(true); drawMe(); contactNote(); billNote(); fit();
     sc.querySelectorAll(".cc").forEach(function(c){ if(c.scrollHeight > c.clientHeight + 2) c.classList.add("more"); });
+    if(ME) showMe();
   }
   // ---- 連絡のお知らせ：1週間以内に行くのに、まだ「連絡済み」（水色）になっていない現場の予定 ----
   // 休みの間は出さない（2027/1/4 8:30から）。行く人（⚙で「自分」を選んだ人）にだけ、自分が入っている予定を出す
@@ -473,6 +478,25 @@ html[data-fs="l"] .cc{max-height:150px}
     el.querySelectorAll("[data-bn]").forEach(function(b){ b.onclick = function(){ var g = L[+b.dataset.bn]; showCell(g.x.d, g.x.k); }; });
   }
   // その列が左の名前の列にかくれないところまで横に動かす（見た目の位置で合わせる）
+  // 開いたとき：自分の行の今日が見えるところまで動かして、少し光らせる。開いてすぐの間は、読みこみで表が描き直されるたびに合わせ直す（自分で動かしたらやめる）
+  var openedAt = Date.now(), userMoved = false;
+  ["touchstart", "wheel", "mousedown", "keydown"].forEach(function(ev){ window.addEventListener(ev, function(){ userMoved = true; }, {passive:true, once:true}); });
+  // 上に案内やお知らせが後から出て表の高さが変わったときも合わせ直す
+  if(window.ResizeObserver) try{ new ResizeObserver(function(){ if(ME) showMe(); }).observe($("sc")); }catch(e){}
+  function showMe(force){
+    if(!force && (userMoved || Date.now() - openedAt > 6000)) return; var sc = $("sc"), mt = sc.querySelector("td.mine.td"); if(!mt) return;
+    var hd = sc.querySelector("thead"), hh = hd ? hd.getBoundingClientRect().height : 0;
+    sc.scrollTop = Math.max(0, sc.scrollTop + mt.getBoundingClientRect().top - sc.getBoundingClientRect().top - hh - 6);
+    showCol(sc.querySelector('tr.dh th[data-col="' + today + '"]'));
+    if(!meShown){ meShown = true; mt.classList.add("meflash"); }
+  }
+  // 「今日」ボタン：自分の課・自分の行の今日へもどる（自分を選んでいなければ今日の列へ）
+  function goMe(){
+    if(!ME){ toToday(); return; }
+    if(curDept() !== deptOf(ME)){ put("sch-dept", deptOf(ME)); drawNow(); }
+    toToday(); showMe(true);
+    var mt = $("sc").querySelector("td.mine.td"); if(mt){ mt.classList.remove("meflash"); void mt.offsetWidth; mt.classList.add("meflash"); }
+  }
   function showCol(t){ var sc = $("sc"), cr = sc.querySelector("tbody th.cr") || sc.querySelector("th.cr"); if(!t || !cr) return; var d = t.getBoundingClientRect().left - cr.getBoundingClientRect().right; sc.scrollLeft = Math.max(0, sc.scrollLeft + d - 4); }
   function toToday(){ showCol($("sc").querySelector('tr.dh th[data-col="' + (today < FIRST + "-01" ? FIRST + "-01" : today) + '"]')); }
   function visMonth(){ var sc = $("sc"), lw = (sc.querySelector("th.cr") || {offsetWidth:90}).offsetWidth, x = sc.scrollLeft + lw + 60, mk = MS[0] || FIRST; starts.forEach(function(s){ if(s.x <= x) mk = s.mk; }); return mk; }
@@ -507,7 +531,7 @@ html[data-fs="l"] .cc{max-height:150px}
   $("mNext").onclick = function(){ goMonth(addM(baseMonth(), 1)); };
   function fit(){ var sc = $("sc"), top = sc.getBoundingClientRect().top + (window.scrollY || 0); sc.style.maxHeight = Math.max(320, window.innerHeight - top - 10) + "px"; }
   window.addEventListener("resize", fit);
-  $("meBar").addEventListener("click", function(e){ var b = e.target.closest("[data-act]"); if(!b) return; if(b.dataset.act === "tdy") toToday(); else if(b.dataset.act === "set") showSet(); else if(b.dataset.act === "rep") showRepair(); else doPrint(); });
+  $("meBar").addEventListener("click", function(e){ var b = e.target.closest("[data-act]"); if(!b) return; if(b.dataset.act === "tdy") goMe(); else if(b.dataset.act === "set") showSet(); else if(b.dataset.act === "rep") showRepair(); else doPrint(); });
 
   // ---- 直す（決まった人だけ） ----
   // 終わった現場の予定で、まだ「売上済み」になっていないもの（先月から昨日まで）。同じ日の同じ現場は1つにまとめる
