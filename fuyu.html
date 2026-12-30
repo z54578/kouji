@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<meta name="theme-color" content="#1C2326">
+<link rel="icon" href="icon-192.png" type="image/png">
+<title>冬にやること</title>
+<style>
+:root{--bg:#ECEEEC;--surface:#FFFFFF;--ink:#1C2326;--muted:#475055;--line:#B4BCC0;--ok:#1F7A4D;--okbg:#E3F2EA;--ng:#B42318;--ngbg:#FDECEA;--acc:#1F4E8C;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A1C;--surface:#20262A;--ink:#E8ECEE;--muted:#9AA4A9;--line:#384146;--okbg:#17352A;--ngbg:#3A1D1B;--ng:#F2867B;--acc:#8DB4EA;color-scheme:dark}}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:18px;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding:12px 16px 80px}
+a.back{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none;font-size:1rem}
+h1{font-size:1.4rem;margin:8px 0 4px}
+.lead{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chips button,.pp button{min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.chips button[aria-pressed="true"],.pp button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{display:flex;align-items:center;gap:10px;margin:4px 0 8px;font-weight:700}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hide{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--muted);margin:0 0 10px}
+.hide input{width:22px;height:22px}
+.sec{margin:16px 0 6px;font-weight:700;color:var(--muted);font-size:.95rem}
+.sec.ng{color:var(--ng)}
+.it{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.it.done{background:var(--okbg);border-color:var(--ok)}
+.it.late{border-color:var(--ng);box-shadow:inset 4px 0 0 var(--ng)}
+.top{display:flex;gap:10px;align-items:flex-start}
+.top input[type=checkbox]{flex:none;width:30px;height:30px;margin:2px 0 0;accent-color:var(--ok)}
+.nm{flex:1;font-weight:700;font-size:1.02rem;word-break:break-all}
+.it.done .nm{text-decoration:line-through;color:var(--muted)}
+.nm small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);text-decoration:none}
+.ed.x{color:var(--ng)}.ed{flex:none;border:0;background:none;color:var(--muted);font-size:1.1rem;min-width:36px;min-height:36px;cursor:pointer}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0 40px;font-size:.9rem}
+.meta label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.meta input[type=date]{font:inherit;font-size:.95rem;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:2px 8px;background:var(--bg);color:var(--ink)}
+.due{font-weight:700}.due.ng{color:var(--ng)}.due.soon{color:#B45309}
+.pp{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 0 40px}
+.pp button{min-height:36px;min-width:40px;padding:2px 10px;font-size:.92rem}
+.who{margin:6px 0 0 40px;font-size:.85rem;color:var(--ok);font-weight:700}
+.edit{margin:8px 0 0 40px;display:grid;gap:6px}
+.edit input{font:inherit;font-size:1rem;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink);width:100%}
+.edit .row button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;padding:0 14px;cursor:pointer}
+.edit .row .del{color:var(--ng);margin-left:auto}
+.add{display:grid;gap:6px;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:14px}
+.add input{font:inherit;font-size:1rem;min-height:46px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink);width:100%}
+.add button{min-height:46px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.prl{color:var(--muted)}.prb{min-height:34px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.prb.pr1[aria-pressed="true"]{background:#B42318;border-color:#B42318;color:#fff}.prb.pr2[aria-pressed="true"]{background:#D97706;border-color:#D97706;color:#fff}.prb.pr3[aria-pressed="true"]{background:#6B7280;border-color:#6B7280;color:#fff}
+.pbadge{display:inline-block;font-size:.75rem;border-radius:6px;padding:0 6px;margin-right:6px;color:#fff;vertical-align:2px}.pbadge.pr1{background:#B42318}.pbadge.pr2{background:#D97706}.pbadge.pr3{background:#6B7280}
+.empty{color:var(--muted);padding:20px 0;text-align:center}
+.msg{background:var(--ngbg);color:var(--ng);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:6px 0}
+</style>
+<style id="pc-zoom">@media screen and (min-width:1000px) and (hover:hover){html{zoom:1.25}}@media screen and (min-width:1500px) and (hover:hover){html{zoom:1.35}}</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./index.html">← メニューに戻る</a>
+  <h1>冬にやること</h1>
+  <p class="lead">冬の間（社内作業の日）にやることのチェックリスト。優先・期限・やる人を決めて、済んだらチェック。中身はみんなで共有されます。</p>
+  <div id="note"></div>
+  <div class="chips" id="chips"></div>
+  <div class="prog"><span id="cnt"></span><div class="bar"><i id="bar"></i></div></div>
+  <label class="hide"><input type="checkbox" id="hideDone">済んだものを隠す</label>
+  <div id="list"></div>
+  <div class="add"><b>やることを足す</b><input id="newN" placeholder="例：ねじ切りオーバーホール"><input id="newM" placeholder="メモ（数・場所など。なくてもよい）"><button type="button" id="addBtn">＋ 足す</button></div>
+</div>
+<script src="./share.js"></script>
+<script src="./back.js"></script>
+<script>
+(function(){
+  // 冬にやること：中身は非公開の置き場（共有データ「冬にやること」）。1件 = items[id] = {n 名前, m メモ, due 期限, who やる人「英・小」, ok 済み, by, at, o 並び, del}
+  var KEY = "冬にやること", PEOPLE = ["英", "小", "大", "深", "上", "奈"], W = "日月火水木金土";
+  var st = {items:{}}, view = "all", hide = false, editing = "";
+  // 予定表の社内作業から開いたとき（?p=小）は、その人の分だけ
+  var qp = (location.search.match(/[?&]p=([^&]+)/) || [])[1]; qp = qp ? decodeURIComponent(qp) : ""; if(qp) view = "p";
+  var PR = {"1":"高", "2":"中", "3":"低"};
+  try{ st = JSON.parse(localStorage.getItem("fuyu-c")) || st; }catch(e){}
+  if(!st.items) st.items = {};
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var me = function(){ try{ return localStorage.getItem("anm-name") || ""; }catch(e){ return ""; } };
+  // 予定表で選んだ「自分」（英・小 など）
+  var mine = function(){ try{ return localStorage.getItem("sch-me") || ""; }catch(e){ return ""; } };
+  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+  var iso = function(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  var today = iso(new Date());
+  var md = function(s){ var d = new Date(s + "T00:00:00"); return (d.getMonth() + 1) + "/" + d.getDate() + "（" + W[d.getDay()] + "）"; };
+  var uid = function(){ return "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); };
+  function save(){ try{ localStorage.setItem("fuyu-c", JSON.stringify(st)); }catch(e){} if(window.ANM_SHARE) ANM_SHARE.changed(KEY); }
+  function list(){ return Object.keys(st.items).map(function(id){ var x = st.items[id]; if(!x || x.del === "1") return null; x.id = id; return x; }).filter(Boolean); }
+  function whoL(x){ return String(x.who || "").split("・").filter(Boolean); }
+  function chips(){
+    var my = mine();
+    $("chips").innerHTML = [["all", "全部"]].concat(qp && qp !== my ? [["p", qp + "の分"]] : [], [["me", my ? "自分（" + my + "）" : "自分"], ["none", "やる人まだ"], ["late", "期限すぎ"]]).map(function(c){ return '<button type="button" data-v="' + c[0] + '" aria-pressed="' + (view === c[0]) + '">' + c[1] + '</button>'; }).join("");
+  }
+  function itemHtml(x){
+    var ok = x.ok === "1", late = !ok && x.due && x.due < today, soon = !ok && x.due && !late && x.due <= iso(new Date(Date.now() + 7 * 864e5)), W2 = whoL(x);
+    var h = '<div class="it' + (ok ? " done" : "") + (late ? " late" : "") + '" data-id="' + esc(x.id) + '">' +
+      '<div class="top"><input type="checkbox" data-ok aria-label="済み"' + (ok ? " checked" : "") + '><div class="nm">' + (x.pr && !ok ? '<span class="pbadge pr' + x.pr + '">' + PR[x.pr] + '</span>' : '') + esc(x.n) + (x.m ? '<small>' + esc(x.m) + '</small>' : '') + '</div><button type="button" class="ed" data-ed aria-label="直す">✎</button><button type="button" class="ed x" data-del aria-label="消す">🗑</button></div>' +
+      '<div class="meta"><span class="prl">優先</span>' + ["1", "2", "3"].map(function(v){ return '<button type="button" class="prb pr' + v + '" data-pr="' + v + '" aria-pressed="' + (x.pr === v) + '">' + PR[v] + '</button>'; }).join("") + '</div>' +
+      '<div class="meta"><label>期限<input type="date" data-due value="' + esc(x.due || "") + '"></label>' + (x.due ? '<span class="due' + (late ? " ng" : soon ? " soon" : "") + '">' + (late ? "期限すぎ" : soon ? "もうすぐ" : "") + '</span>' : '<span class="sub" style="color:var(--muted)">まだ決めていない</span>') + '</div>' +
+      '<div class="pp">' + PEOPLE.map(function(p){ return '<button type="button" data-p="' + p + '" aria-pressed="' + (W2.indexOf(p) >= 0) + '">' + p + '</button>'; }).join("") + '</div>' +
+      (ok && (x.by || x.at) ? '<div class="who">✓ ' + esc(x.by || "") + '（' + esc(x.at || "") + '）</div>' : '');
+    if(editing === x.id) h += '<div class="edit"><input data-en value="' + esc(x.n) + '" placeholder="やること"><input data-em value="' + esc(x.m || "") + '" placeholder="メモ（数・場所など）"><div class="row"><button type="button" data-sv>保存</button><button type="button" data-cx>やめる</button><button type="button" class="del" data-del>🗑 消す</button></div></div>';
+    return h + '</div>';
+  }
+  function draw(){
+    chips();
+    var L = list(), my = mine();
+    if(view === "p") L = L.filter(function(x){ return whoL(x).indexOf(qp) >= 0; });
+    if(view === "me") L = L.filter(function(x){ return my && whoL(x).indexOf(my) >= 0; });
+    if(view === "none") L = L.filter(function(x){ return !whoL(x).length; });
+    if(view === "late") L = L.filter(function(x){ return x.ok !== "1" && x.due && x.due < today; });
+    var done = L.filter(function(x){ return x.ok === "1"; }).length;
+    $("cnt").textContent = "済み " + done + " / " + L.length;
+    $("bar").style.width = (L.length ? done / L.length * 100 : 0) + "%";
+    // 期限の近い順（期限なしは後ろ、済みはいちばん後ろ）
+    // 並び：済みは後ろ → 期限すぎ → 優先（高・中・低・なし）→ 期限の近い順
+    var lt = function(x){ return x.ok !== "1" && x.due && x.due < today; };
+    L.sort(function(a, b){ var ao = a.ok === "1", bo = b.ok === "1"; if(ao !== bo) return ao ? 1 : -1; if(lt(a) !== lt(b)) return lt(a) ? -1 : 1; var ap = a.pr || "9", bp = b.pr || "9"; if(ap !== bp) return ap < bp ? -1 : 1; var ad = a.due || "9999", bd = b.due || "9999"; if(ad !== bd) return ad < bd ? -1 : 1; return (+a.o || 0) - (+b.o || 0); });
+    var h = "", sec = "";
+    L.forEach(function(x){
+      if(hide && x.ok === "1") return;
+      var s = x.ok === "1" ? "済み" : lt(x) ? "期限すぎ" : x.pr ? "優先：" + PR[x.pr] : "優先：まだ決めていない";
+      if(s !== sec){ h += '<div class="sec' + (s === "期限すぎ" ? " ng" : "") + '">' + s + '</div>'; sec = s; }
+      h += itemHtml(x);
+    });
+    $("list").innerHTML = h || '<div class="empty">' + (view === "me" && !my ? "予定表の⚙で「自分」を選ぶと、自分の分だけ見られます" : "ありません") + '</div>';
+  }
+  $("chips").onclick = function(e){ var b = e.target.closest("[data-v]"); if(!b) return; view = b.dataset.v; draw(); };
+  $("hideDone").onchange = function(){ hide = this.checked; draw(); };
+  $("list").addEventListener("click", function(e){
+    var it = e.target.closest(".it"); if(!it) return; var x = st.items[it.dataset.id]; if(!x) return; var b = e.target.closest("button");
+    if(!b) return;
+    if(b.dataset.pr){ x.pr = x.pr === b.dataset.pr ? "" : b.dataset.pr; save(); draw(); return; }
+    if(b.dataset.p){ var L = whoL(x), i = L.indexOf(b.dataset.p); if(i >= 0) L.splice(i, 1); else L.push(b.dataset.p); L.sort(function(a, z){ return PEOPLE.indexOf(a) - PEOPLE.indexOf(z); }); x.who = L.join("・"); save(); draw(); return; }
+    if(b.hasAttribute("data-ed")){ editing = editing === x.id ? "" : x.id; draw(); var f = $("list").querySelector("[data-en]"); if(f) f.focus(); return; }
+    if(b.hasAttribute("data-cx")){ editing = ""; draw(); return; }
+    if(b.hasAttribute("data-sv")){ var n = it.querySelector("[data-en]").value.trim(); if(n) x.n = n; x.m = it.querySelector("[data-em]").value.trim(); editing = ""; save(); draw(); return; }
+    if(b.hasAttribute("data-del")){ if(confirm("「" + x.n + "」を消しますか？")){ x.del = "1"; editing = ""; save(); draw(); } return; }
+  });
+  $("list").addEventListener("change", function(e){
+    var it = e.target.closest(".it"); if(!it) return; var x = st.items[it.dataset.id]; if(!x) return;
+    if(e.target.hasAttribute("data-ok")){ var d = new Date(); x.ok = e.target.checked ? "1" : ""; x.by = e.target.checked ? me() : ""; x.at = e.target.checked ? (d.getMonth() + 1) + "/" + d.getDate() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) : ""; save(); draw(); }
+    if(e.target.hasAttribute("data-due")){ x.due = e.target.value; save(); draw(); }
+  });
+  $("addBtn").onclick = function(){ var n = $("newN").value.trim(); if(!n) return; var o = list().reduce(function(m, x){ return Math.max(m, +x.o || 0); }, 0) + 1;
+    st.items[uid()] = {n:n, m:$("newM").value.trim(), due:"", who:"", ok:"", o:String(o), at0:new Date().toISOString(), by0:me()}; $("newN").value = ""; $("newM").value = ""; save(); draw(); };
+  $("newN").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("addBtn").click(); } });
+  if(!(function(){ try{ return localStorage.getItem("anken-token"); }catch(e){ return ""; } })()) $("note").innerHTML = '<div class="msg">合い言葉が入っていないので、この端末の中だけに保存します（みんなとは共有されません）。</div>';
+  draw();
+  if(window.ANM_SHARE) ANM_SHARE.use(KEY, {name:"冬にやること", get:function(){ return st; }, set:function(v){ st = v && v.items ? v : {items:{}}; try{ localStorage.setItem("fuyu-c", JSON.stringify(st)); }catch(e){} var a = document.activeElement; if(!(a && a.tagName === "INPUT" && a.type !== "checkbox")) draw(); }});
+})();
+</script>
+</body>
+</html>

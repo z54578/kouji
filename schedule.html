@@ -710,14 +710,14 @@ html[data-fs="l"] .cc{max-height:150px}
       .concat(KOJI.map(function(n){ return {k:"k:" + n, dept:1, label:"工事　" + n}; }));
     return Promise.all(rows.map(function(r){
       var its = cellItems(mk, ds, r.k), off = ((d.off[r.k] || {})[ds] || "");
-      var txt = its.map(function(x){ return x.t; }).join(" "), work = its.filter(function(x){ return !OFFRE.test(x.t) && !/待機|内作/.test(x.t); });
+      var txt = its.map(function(x){ return x.t; }).join(" "), work = its.filter(function(x){ return !OFFRE.test(x.t) && !/待機|内作/.test(x.t); });   // 内作＝社内作業（どちらの書き方でも同じ）
       r.its = its;
       if((OFFRE.test(txt) || OFFRE.test(off)) && !work.length){ r.cat = 9; r.why = "休み・講習など"; return r; }
       var P = []; work.forEach(function(x){ placesOf(x).forEach(function(p){ P.push(p); }); });
       r.pts = [];
       var fall = function(){
         if(/待機/.test(txt) || !its.length){ r.cat = 1; r.why = its.length ? "待機" : "予定なし"; }
-        else if(/内作/.test(txt)){ r.cat = 2; r.why = "内作"; }
+        else if(/内作/.test(txt)){ r.cat = 2; r.why = "社内作業"; }
         else if(r.pts.length){ r.cat = 3; r.why = "この日：" + r.pts.map(function(g){ return g.nm; }).join("・"); }
         else { r.cat = 4; r.why = "場所がわからない予定：" + txt.slice(0, 30); }
         return r;
@@ -814,7 +814,7 @@ html[data-fs="l"] .cc{max-height:150px}
       Promise.all([load(mk), sites(), geo(ad)]).then(function(a){
         var to = a[2], wxP = weather(to, ds);
         return repairCands(ds, to).then(function(R){
-          var cat = ["近い", "待機", "内作", "現場", "場所不明"];
+          var cat = ["近い", "待機", "社内作業", "現場", "場所不明"];
           $("rOut").innerHTML = (to ? "" : '<p class="sub" style="color:var(--ng)">' + (ad ? "住所から場所がわかりませんでした" : "住所がないので") + '、近さでは並べられません（待機・内作の順に出します）</p>') +
             '<p class="sub" id="rWx">' + (to ? "天気をしらべています…" : "") + '</p>' + (to ? '<div class="map" id="rMap"></div>' : '') +
             '<p class="sub">' + md(ds) + '（' + WD[dayInfo(ds).w] + '）の候補。上ほどおすすめです</p>' +
@@ -850,7 +850,7 @@ html[data-fs="l"] .cc{max-height:150px}
           '<div class="sp" data-qd><input data-sq placeholder="地域から選ぶか、名前の一部を入れる（例：藤野）" autocomplete="off"><div class="spl"></div></div>' +
           '<div class="row" data-qh><input data-qhn placeholder="現場名を打つ"><button type="button" class="chip sm" data-qadd style="flex:none">追加</button></div>' +
           '<div class="ql" data-ql></div>' +
-          '<label data-qw>作業<input data-qwk placeholder="例：現調、内作、ポンプ交換"></label>' +
+          '<label data-qw>作業<input data-qwk placeholder="例：現調、社内作業、ポンプ交換"></label>' +
           '<div class="qt">車</div><div class="qc" data-qcar>' + CARS.map(function(t){ return '<button type="button" class="chip sm" data-v="' + t + '">' + t + '</button>'; }).join("") + '</div>' +
           '<div class="qt">人</div><div class="qc" data-qp>' + PEOPLE().map(function(t){ return '<button type="button" class="chip sm" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div>' +
         '</div>' +
@@ -946,7 +946,7 @@ html[data-fs="l"] .cc{max-height:150px}
   // 検査の印：□ のほか ☐ ◻ や「口３」のような打ちまちがいも同じに見る
   var SYM = /[□☐◻◎〇回]|口\s*[0-9０-９]/;
   // ナビを出さない予定（現場ではないもの）
-  var NONAV = /^[★☆]?(待機|内作|有給|代休|休み|公休|出勤)|講習|スクール|研修|新年会|ミーティング|車の整理|申請|打合せ|代休|健康診断/;
+  var NONAV = /^[★☆]?(待機|内作|社内作業|有給|代休|休み|公休|出勤)|講習|スクール|研修|新年会|ミーティング|車の整理|申請|打合せ|代休|健康診断/;
   function goBtns(x){
     // 現場の予定だけ（「桑も同乗」「練習」「点検」などのメモには出さない）
     // 住所が書いてある予定（例：初詣「札幌八幡宮（北広島市輪厚中央5丁目3-16）」）にもナビを出す
@@ -968,10 +968,17 @@ html[data-fs="l"] .cc{max-height:150px}
       L.map(function(id, i){ return '<a class="gb" href="./' + (rec ? 'leak' : 'kakusha') + '.html?id=' + encodeURIComponent(id) + '">' + (rec ? '📋 記録用紙' : '📁 各社資料') + (many ? ' ' + esc(lab[i]) : '') + '</a>'; }).join("") + '</div>';
   }
   var COLBY = {};
+  // 社内作業（内作）の予定から「冬にやること」へ。この行の人の分がいくつ残っているかも出す（この端末に読みこんである分で数える）
+  function fuyuBtn(x, k){
+    if(!/内作/.test(x.t)) return "";
+    var who = /^k:(.+)$/.exec(k), n = who ? who[1] : "", c = 0;
+    try{ var f = JSON.parse(get("fuyu-c")) || {}; Object.keys(f.items || {}).forEach(function(id){ var y = f.items[id]; if(y && y.del !== "1" && y.ok !== "1" && (!n || String(y.who || "").split("・").indexOf(n) >= 0)) c++; }); }catch(e){}
+    return '<div class="gob"><a class="gb" href="./fuyu.html' + (n ? "?p=" + encodeURIComponent(n) : "") + '">🧰 冬にやること' + (c ? "（" + (n ? n + "の分 " : "") + c + "件）" : "") + '</a></div>';
+  }
   function showCell(ds, k){
     var mk = mOf(ds), c = anyCrew(mk, k) || {people:""}, off = (data(mk).off[k] || {})[ds], its = cellItems(mk, ds, k), kn = (/^[sk]:(.+)$/.exec(k) || [])[1], kj = kn ? kojiOn(kn, ds) : [];
     open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(rowTitle(k, c)) + '</h3>' + (off ? '<p class="sub">' + esc(off) + '</p>' : "") +
-      (its.length || kj.length ? its.map(function(x){ return '<div class="ei" style="gap:2px"><b' + (x.s === "決定" ? "" : ' style="color:var(--plan)"') + '>' + (x.tm ? esc(x.tm) + "　" : "") + esc(x.t) + '</b>' + (x.sub ? '<span class="sub">' + esc(x.sub) + '</span>' : "") + '<span class="sub">' + (x.s === "決定" ? "決まり" : "案（まだ決まっていない）") + '</span>' + goBtns(x) +
+      (its.length || kj.length ? its.map(function(x){ return '<div class="ei" style="gap:2px"><b' + (x.s === "決定" ? "" : ' style="color:var(--plan)"') + '>' + (x.tm ? esc(x.tm) + "　" : "") + esc(x.t) + '</b>' + (x.sub ? '<span class="sub">' + esc(x.sub) + '</span>' : "") + '<span class="sub">' + (x.s === "決定" ? "決まり" : "案（まだ決まっていない）") + '</span>' + goBtns(x) + fuyuBtn(x, k) +
         '<div class="cols" role="group" aria-label="連絡"><span class="cl">連絡</span>' + [["", "まだ"], ["1", "連絡済み"]].map(function(c){ return '<button type="button" data-cid="' + esc(x.id) + '" data-g="c" data-v="' + c[0] + '" aria-pressed="' + ((x.ct ? "1" : "") === c[0]) + '">' + c[1] + '</button>'; }).join("") + '</div>' +
         '<div class="cols" role="group" aria-label="売上"><span class="cl">売上</span>' + [["", "まだ"], ["2", "売上済み"], ["3", "売上対象外"]].map(function(c){ return '<button type="button" data-cid="' + esc(x.id) + '" data-g="b" data-v="' + c[0] + '" aria-pressed="' + (x.bl === c[0]) + '">' + c[1] + '</button>'; }).join("") + '</div>' +
         (x.ct ? '<span class="sub colby" data-colby="' + esc(x.id) + '" data-g="c"></span>' : '') + (x.bl ? '<span class="sub colby" data-colby="' + esc(x.id) + '" data-g="b" data-cv="' + x.bl + '"></span>' : '') +
