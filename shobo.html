@@ -41,6 +41,8 @@ textarea{min-height:70px}
 .hz input,.hz select{min-height:42px;padding:6px 6px;font-size:15px}
 .x{min-height:36px;padding:0;border:0;background:transparent;color:var(--muted);font-size:1.2rem}
 .sub{font-size:.85rem;color:var(--muted)}
+.hits{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow:auto}.hits:empty{display:none}
+.hit{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.hit small{color:var(--muted);font-size:.78rem}
 .note{font-size:.88rem;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:8px 12px;margin:6px 0 10px}
 .ng{color:var(--ng);font-weight:700}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;z-index:10}
@@ -151,6 +153,21 @@ textarea{min-height:70px}
     SITES = d; d.forEach(function(s){ var n = ((s.site || "") + " " + (s.fac || "")).replace(/\s+/g, " ").trim(); if(n && !BYNAME[n]) BYNAME[n] = s; });
     var dl = document.getElementById("dl"); if(dl) fillDl(dl);
   }).catch(function(){});
+  // 現場さがし：過去に出した書類の現場だけから。名前の頭が合うものを先に（「林石油」で「栗林石油」より「林石油」が上に出る）
+  var HITS = [];
+  function siteHits(q){
+    var el = document.getElementById("siteHits"); if(!el) return;
+    var n = nk(q).normalize("NFKC"); if(n.length < 1){ el.innerHTML = ""; HITS = []; return; }
+    var names = []; Object.keys(KAKO).forEach(function(k){ var nm = KAKO[k].n; if(nm && names.indexOf(nm) < 0) names.push(nm); });
+    if(!names.length){ el.innerHTML = '<span class="sub">過去の書類を読みこめていません（合い言葉が入っているか確かめてください）。このまま名前を入れて進めることもできます</span>'; HITS = []; return; }
+    var sc = [];
+    names.forEach(function(nm){ var z = nk(nm).normalize("NFKC"), i = z.indexOf(n); if(i < 0) return;
+      sc.push([(i === 0 ? 0 : 1000) + z.length, nm]); });
+    HITS = sc.sort(function(a, b){ return a[0] - b[0]; }).slice(0, 15).map(function(r){ return r[1]; });
+    el.innerHTML = HITS.length ? HITS.map(function(nm, i){ var s0 = BYNAME[nm], kk = KAKO[nk(nm)];
+      return '<button type="button" class="hit" data-hit="' + i + '"><b>' + esc(nm) + '</b><small>' + esc((s0 && s0.addr) || "") + (kk && kk.last ? "　📄 " + kk.last : "") + '</small></button>'; }).join("") + (sc.length > 15 ? '<span class="sub">ほかに ' + (sc.length - 15) + ' 件。もう少し名前を入れてください</span>' : "")
+      : '<span class="sub">過去に出した書類にはありません。このまま名前を入れて進めてください</span>';
+  }
   function fillDl(dl){ var ns = Object.keys(BYNAME); Object.keys(KAKO).forEach(function(k){ var n = KAKO[k].n; if(n && !BYNAME[n]) ns.push(n); }); dl.innerHTML = ns.map(function(n){ return '<option value="' + esc(n) + '">'; }).join(""); }
   // ===== 過去の申請書類（非公開の置き場「消防申請-過去」から。公開のアプリには入れない） =====
   var KAKO = {}, KAKO_GZ = "";
@@ -278,7 +295,7 @@ textarea{min-height:70px}
     if(key === "site"){
       h += '<div class="box"><div class="field"><span>申請の種類</span><div class="chips">' + Object.keys(KIND).map(function(k){ return '<button type="button" data-kind="' + k + '" aria-pressed="' + (f.kind === k) + '">' + KIND[k] + '</button>'; }).join("") + '</div>' +
         (f.kind !== "keibi" ? '<span class="sub">変更許可は全国共通の様式（' + (f.kind === "henkokari" ? "様式第7の2" : "様式第5") + '）＋給油取扱所構造設備明細書（様式第4のリ）で作ります。</span>' : "") + '</div></div>' +
-        '<div class="box"><div class="field"><span>現場（台帳から選ぶか、名前を入れる）</span><input id="siteIn" list="dl" value="' + esc(f.siteRaw || "") + '" placeholder="例：釧路アポロ石油 副港給油所"><datalist id="dl"></datalist></div>' +
+        '<div class="box"><div class="field"><span>現場（過去に出した書類から選ぶか、名前を入れる）</span><input id="siteIn" autocomplete="off" value="' + esc(f.siteRaw || "") + '" placeholder="例：釧路アポロ石油 副港給油所"><div class="hits" id="siteHits"></div></div>' +
         '<div class="field"><span>届出先の消防</span><select id="fireSel">' + Object.keys(FIRE).map(function(k){ return '<option value="' + k + '"' + ((f.fire || "kushiro") === k ? " selected" : "") + '>' + FIRE[k].n + '</option>'; }).join("") + '</select><span class="sub">' + esc(FIRE[f.fire || "kushiro"].form) + (FIRE[f.fire || "kushiro"].note ? "　※" + esc(FIRE[f.fire || "kushiro"].note) : "") + '</span></div>' +
         '<div class="g2"><div class="field"><span>届出日</span><input type="date" data-k="todoke" value="' + esc(f.todoke) + '"></div><div class="field"><span>届出先</span><input data-k="atesaki" value="' + esc(f.atesaki) + '" placeholder="例：釧路市長"></div></div>' +
         (f.memo ? '<div class="note">' + esc(f.memo) + '</div>' : "") +
@@ -443,6 +460,7 @@ textarea{min-height:70px}
   function setK(path, v){ var a = path.split("."), o = f; for(var i = 0; i < a.length - 1; i++) o = o[a[i]]; o[a[a.length-1]] = v; }
   app.addEventListener("input", function(e){
     var t = e.target;
+    if(t.id === "siteIn"){ siteHits(t.value); return; }
     if(t.dataset.wp){ var w = t.closest(".wap"), q = function(n){ return w.querySelector('[data-wp="' + n + '"]').value.normalize("NFKC").replace(/\D/g, ""); }, y = q("y"), mm = q("m"), dd = q("d");
       setK(w.dataset.wk, y && mm && dd ? w.querySelector('[data-wp="g"]').value + " " + (+y) + " 年 " + (+mm) + " 月 " + (+dd) + " 日" : ""); keep(); return; }
     if(t.dataset.k){ setK(t.dataset.k, t.value); if(t.dataset.k === "work") f.workEdited = 1; keep(); return; }
@@ -460,8 +478,12 @@ textarea{min-height:70px}
     if(t.dataset.k === "nkei" || t.dataset.k === "start" || t.dataset.k === "ndase"){ if(!f.workEdited) f.work = workText(); if(t.dataset.k !== "nkei"){ autoDays(); } draw(); return; }
     if(t.dataset.att){ addAtt(t.dataset.att, Array.from(t.files || [])); t.value = ""; return; }
   });
+  // 候補を押したとき、入力欄から先にフォーカスが外れて（change で）描き直されないようにする
+  app.addEventListener("pointerdown", function(e){ if(e.target.closest("[data-hit]")) e.preventDefault(); });
+  app.addEventListener("mousedown", function(e){ if(e.target.closest("[data-hit]")) e.preventDefault(); });
   app.addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.hit != null){ var nm = HITS[+b.dataset.hit]; if(nm){ document.getElementById("siteIn").value = nm; pickSite(nm); draw(); } return; }
     if(b.id === "reset"){ if(confirm("入れた内容を消して、はじめからにしますか？")){ f = blank(); draw(); } return; }
     if(b.id === "hzAdd"){ f.hz.push({rui:"第一石油類", hin:"", l:0}); draw(); return; }
     if(b.dataset.hzx){ f.hz.splice(+b.dataset.hzx, 1); draw(); return; }
