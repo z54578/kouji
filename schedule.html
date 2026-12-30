@@ -187,7 +187,7 @@ html[data-fs="l"] .cc{max-height:150px}
 .pt tr{break-inside:avoid}
 .pt .it small{font-size:5.6pt}.pt .off{font-size:6pt;color:#333}
 .mbar{gap:6px}.msel{flex:1;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:1rem;text-align:center;text-align-last:center}
-.qb[hidden],.sp[hidden]{display:none}.rc{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--surface)}.rc .chip{justify-self:start}.tag{flex:none;font-size:.75rem;border-radius:999px;padding:2px 8px;background:var(--soft,#eee);color:var(--ink)}.rt0{background:#DCFCE7;color:#166534}.rt1{background:#E0F2FE;color:#075985}.rt2{background:#FEF3C7;color:#92400E}.rt3{background:#F3F4F6;color:#555}
+.qb[hidden],.sp[hidden]{display:none}.map{height:320px;border-radius:10px;border:1px solid var(--line);margin:6px 0;z-index:0}.mleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;margin:0 0 6px}.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}.rpin{color:#DC2626;font-size:26px;line-height:28px;text-align:center;text-shadow:0 0 3px #fff}.rc{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--surface)}.rc .chip{justify-self:start}.tag{flex:none;font-size:.75rem;border-radius:999px;padding:2px 8px;background:var(--soft,#eee);color:var(--ink)}.rt0{background:#DCFCE7;color:#166534}.rt1{background:#E0F2FE;color:#075985}.rt2{background:#FEF3C7;color:#92400E}.rt3{background:#EDE9FE;color:#5B21B6}.rt4{background:#F3F4F6;color:#555}
 .qb{display:grid;gap:6px;border:1px dashed var(--line);border-radius:10px;padding:8px}.qt{font-size:.8rem;color:var(--muted)}.qc{display:flex;flex-wrap:wrap;gap:6px}.qc[hidden],.qb [hidden]{display:none}.ql{display:grid;gap:4px}.qa{max-height:260px;overflow:auto}.qa small{color:var(--muted)}.spl{max-height:420px;overflow:auto}.spl>*{flex:none}.qs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;background:var(--bg)}.qs>b{flex:1;min-width:8em}.qn{display:flex;align-items:center;gap:4px}.qn small{color:var(--muted)}.qn b{min-width:1.6em;text-align:center}.nb{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer}
 .sp{margin:2px 0}.spl{display:flex;flex-direction:column;gap:4px;margin-top:4px}.spi{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.spi small{color:var(--muted);font-size:.75rem}.spc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
 </style>
@@ -628,19 +628,69 @@ html[data-fs="l"] .cc{max-height:150px}
       r.its = its;
       if((OFFRE.test(txt) || OFFRE.test(off)) && !work.length){ r.cat = 9; r.why = "休み・講習など"; return r; }
       var P = []; work.forEach(function(x){ placesOf(x).forEach(function(p){ P.push(p); }); });
-      if(!to || !P.length){
+      r.pts = [];
+      var fall = function(){
         if(/待機/.test(txt) || !its.length){ r.cat = 1; r.why = its.length ? "待機" : "予定なし"; }
         else if(/内作/.test(txt)){ r.cat = 2; r.why = "内作"; }
-        else { r.cat = 3; r.why = "場所がわからない予定：" + txt.slice(0, 30); }
+        else if(r.pts.length){ r.cat = 3; r.why = "この日：" + r.pts.map(function(g){ return g.nm; }).join("・"); }
+        else { r.cat = 4; r.why = "場所がわからない予定：" + txt.slice(0, 30); }
         return r;
-      }
-      return Promise.all(P.map(function(p){ return geo(p.ad).then(function(g){ return g ? {nm:p.nm, km:km(to, g)} : null; }); })).then(function(G){
-        G = G.filter(Boolean).sort(function(a, b){ return a.km - b.km; });
+      };
+      if(!P.length) return fall();
+      return Promise.all(P.map(function(p){ return geo(p.ad).then(function(g){ return g ? {nm:p.nm, ll:g, km:to ? km(to, g) : 0} : null; }); })).then(function(G){
+        G = G.filter(Boolean).sort(function(a, b){ return a.km - b.km; }); r.pts = G;
+        if(!to) return fall();
         if(G.length){ r.cat = 0; r.km = G[0].km; r.why = "約" + (G[0].km < 10 ? G[0].km.toFixed(1) : Math.round(G[0].km)) + "km（" + G[0].nm + "から）"; }
-        else { r.cat = 3; r.why = "場所がわからない予定：" + txt.slice(0, 30); }
+        else { r.cat = 4; r.why = "場所がわからない予定：" + txt.slice(0, 30); }
         return r;
       });
     })).then(function(R){ return R.sort(function(a, b){ return a.dept - b.dept || a.cat - b.cat || (a.km || 0) - (b.km || 0); }); });
+  }
+  // 天気（Open-Meteo）。その日の最高・最低気温と天気、今日なら今の気温
+  var WMO = function(c){ c = +c; return c === 0 ? "快晴" : c === 1 ? "晴れ" : c === 2 ? "晴れ時々くもり" : c === 3 ? "くもり" : c <= 48 ? "霧" : c <= 57 ? "霧雨" : c <= 67 ? "雨" : c <= 77 ? "雪" : c <= 82 ? "にわか雨" : c <= 86 ? "にわか雪" : "雷雨"; };
+  function weather(ll, ds){
+    if(!ll) return Promise.resolve(null);
+    return fetch("https://api.open-meteo.com/v1/forecast?latitude=" + ll[0].toFixed(3) + "&longitude=" + ll[1].toFixed(3) + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Asia%2FTokyo&start_date=" + ds + "&end_date=" + ds)
+      .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(!j || !j.daily || !j.daily.time) return null;
+        var w = {ds:ds, wx:WMO(j.daily.weather_code[0]), hi:j.daily.temperature_2m_max[0], lo:j.daily.temperature_2m_min[0]};
+        if(ds === today && j.current){ w.now = j.current.temperature_2m; w.nowWx = WMO(j.current.weather_code); }
+        return w; }).catch(function(){ return null; });
+  }
+  function wxText(w){ return w ? w.wx + "　最高" + w.hi + "℃／最低" + w.lo + "℃" + (w.now != null ? "（今 " + w.now + "℃・" + w.nowWx + "）" : "") : "天気はとれませんでした"; }
+  // 修理の記録：非公開の置き場「修理記録-YYYY」に1件ずつためる
+  var REP = {}, REPK = function(y){ return "修理記録-" + y; };
+  function repData(y){ if(!REP[y]){ var o = null; try{ o = JSON.parse(get("rep-c-" + y)); }catch(e){} REP[y] = o && o.r ? o : {r:{}}; if(window.ANM_SHARE) ANM_SHARE.use(REPK(y), {name:"修理の記録 " + y + "年", get:function(){ return REP[y]; }, set:function(o){ REP[y] = o && o.r ? o : {r:{}}; put("rep-c-" + y, JSON.stringify(REP[y])); }}); } return REP[y]; }
+  function repSave(y){ put("rep-c-" + y, JSON.stringify(REP[y])); if(window.ANM_SHARE) ANM_SHARE.changed(REPK(y)); }
+  function repList(y){ var o = repData(y).r; return Object.keys(o).map(function(id){ try{ var x = JSON.parse(o[id]); if(x){ x.id = id; return x; } }catch(e){} return null; }).filter(Boolean).sort(function(a, b){ return (b.ds + b.at).localeCompare(a.ds + a.at); }); }
+  // 地図（Leaflet・OpenStreetMap）。その日の班の場所にピン、修理の現場は赤い★
+  var LF = null;
+  function leaflet(){ if(LF) return LF; LF = new Promise(function(ok, ng){ var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(l); var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; sc.onload = function(){ ok(window.L); }; sc.onerror = ng; document.head.appendChild(sc); }); return LF; }
+  var PINC = ["#1F4E8C", "#0B7A43", "#B45309", "#7C3AED", "#BE185D", "#0E7490", "#4D7C0F", "#9A3412", "#334155", "#A16207", "#6D28D9", "#065F46"];
+  function drawMap(el, R, to, toNm){
+    el.innerHTML = '<p class="sub">地図を読みこみ中…</p>';
+    return leaflet().then(function(L){
+      el.innerHTML = ""; var m = L.map(el, {zoomControl:true, attributionControl:true}); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:18, attribution:"© OpenStreetMap"}).addTo(m);
+      var B = [], n = 0, leg = [];
+      R.forEach(function(r){ if(!r.pts || !r.pts.length) return; var col = PINC[n++ % PINC.length], sh = r.label.replace(/^工事　/, "工事 ").replace(/（.*?）/g, "");
+        leg.push('<span><i style="background:' + col + '"></i>' + esc(sh) + '</span>');
+        r.pts.forEach(function(g){ B.push(g.ll); L.circleMarker(g.ll, {radius:9, color:"#fff", weight:2, fillColor:col, fillOpacity:1}).addTo(m).bindTooltip(sh + "：" + g.nm, {direction:"top"}); }); });
+      if(to){ B.push(to); L.marker(to, {icon:L.divIcon({className:"rpin", html:"★", iconSize:[28, 28], iconAnchor:[14, 14]})}).addTo(m).bindTooltip("修理：" + (toNm || ""), {permanent:true, direction:"right"}); }
+      if(B.length) m.fitBounds(B, {padding:[30, 30], maxZoom:12}); else m.setView([43.2, 142.8], 6);
+      var lg = document.createElement("div"); lg.className = "mleg"; lg.innerHTML = leg.join("") || '<span class="sub">場所がわかる予定がありません</span>'; el.parentNode.insertBefore(lg, el.nextSibling);
+    }).catch(function(){ el.innerHTML = '<p class="sub">地図を読みこめませんでした</p>'; });
+  }
+  // 修理の記録の一覧は渡邊英俊さんだけに出す（記録はだれが入れてもたまる）
+  var LOGME = /^(渡邊|渡邉|渡辺)英俊/.test(me.replace(/[\s　]/g, ""));
+  function showRepLog(){
+    if(!LOGME) return;
+    var y = +today.slice(0, 4), L = repList(y + 1).concat(repList(y), repList(y - 1));
+    open('<h3>修理の記録</h3>' + (L.length ? L.map(function(x){ return '<div class="rc"><div class="row"><b>' + md(x.ds) + '　' + esc(x.nm) + '</b><span class="tag">' + esc(x.crew || "") + '</span></div>' +
+        (x.wk ? '<div>' + esc(x.wk) + '</div>' : '') + '<small class="sub">' + esc(x.wx ? wxText(x.wx) : "天気なし") + '</small>' +
+        '<label class="sub">やったこと・結果<input class="fld" data-res="' + esc(x.id) + '" data-y="' + x.ds.slice(0, 4) + '" value="' + esc(x.res || "") + '" placeholder="例：ノズル交換済み、部品待ち"></label>' +
+        '<small class="sub">' + esc(x.by || "") + '（' + esc(x.at ? new Date(x.at).toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}) : "") + '）</small></div>'; }).join("") : '<p class="sub">まだ記録がありません</p>') +
+      '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="lgNo">閉じる</button></p>');
+    $("lgNo").onclick = close;
+    $("panel").querySelectorAll("[data-res]").forEach(function(f){ f.onchange = function(){ var yy = f.dataset.y, o = repData(yy).r, x = JSON.parse(o[f.dataset.res]); x.res = f.value.trim(); o[f.dataset.res] = JSON.stringify(x); repSave(yy); }; });
   }
   function showRepair(){
     var t0 = today < FIRST + "-01" ? FIRST + "-01" : today, st = {m:"d", sid:"", nm:"", ad:"", ds:t0};
@@ -652,8 +702,11 @@ html[data-fs="l"] .cc{max-height:150px}
       '<div id="rSel"></div>' +
       '<label>内容<input id="rWk" class="fld" placeholder="例：ノズル交換、表示が出ない"></label>' +
       '<div class="qt">日</div><div class="qc" id="rDay">' + dayBtn(0, "今日") + dayBtn(1, "明日") + dayBtn(2, "あさって") + '<input type="date" id="rDt" class="fld" style="width:auto" value="' + t0 + '"></div></div>' +
-      '<button type="button" class="main" id="rGo">近い人をさがす</button><div id="rOut"></div>' +
+      '<button type="button" class="main" id="rGo">近い人をさがす</button><div class="row" style="margin-top:6px"><button type="button" class="chip sm" id="rMapOnly">🗺 この日の班の地図</button>' + (LOGME ? '<button type="button" class="chip sm" id="rLog">📋 修理の記録</button>' : '') + '</div><div id="rOut"></div>' +
       '<p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="rNo">閉じる</button></p>');
+    if($("rLog")) $("rLog").onclick = showRepLog;
+    $("rMapOnly").onclick = function(){ var ds = st.ds; $("rOut").innerHTML = '<p class="sub">' + md(ds) + '（' + WD[dayInfo(ds).w] + '）の班の場所</p><div class="map" id="rMap"></div>';
+      Promise.all([load(mOf(ds)), sites()]).then(function(){ return repairCands(ds, null); }).then(function(R){ drawMap($("rMap"), R, null); }); };
     var P = $("panel");
     function paintR(){
       P.querySelectorAll("#rMode [data-v]").forEach(function(c){ c.setAttribute("aria-pressed", c.dataset.v === st.m); });
@@ -673,20 +726,26 @@ html[data-fs="l"] .cc{max-height:150px}
       if(!nm){ $("rOut").innerHTML = '<p class="sub">現場を選んでください</p>'; return; }
       $("rOut").innerHTML = '<p class="sub">さがしています…</p>';
       Promise.all([load(mk), sites(), geo(ad)]).then(function(a){
-        var to = a[2];
+        var to = a[2], wxP = weather(to, ds);
         return repairCands(ds, to).then(function(R){
-          var cat = ["近い", "待機", "内作", "場所不明"];
+          var cat = ["近い", "待機", "内作", "現場", "場所不明"];
           $("rOut").innerHTML = (to ? "" : '<p class="sub" style="color:var(--ng)">' + (ad ? "住所から場所がわかりませんでした" : "住所がないので") + '、近さでは並べられません（待機・内作の順に出します）</p>') +
+            '<p class="sub" id="rWx">' + (to ? "天気をしらべています…" : "") + '</p>' + (to ? '<div class="map" id="rMap"></div>' : '') +
             '<p class="sub">' + md(ds) + '（' + WD[dayInfo(ds).w] + '）の候補。上ほどおすすめです</p>' +
             R.filter(function(r){ return r.cat < 9; }).map(function(r, i){ var ok = canEditRow(r.k);
               return '<div class="rc"><div class="row"><b>' + esc(r.label) + '</b><span class="tag rt' + r.cat + '">' + cat[r.cat] + '</span></div><small class="sub">' + esc(r.why) + '</small>' +
                 (r.its.length ? '<small class="sub">この日：' + esc(r.its.map(function(x){ return x.t; }).join(" ／ ").slice(0, 80)) + '</small>' : '') +
                 (ok ? '<button type="button" class="chip sm" data-put="' + i + '">この' + (r.dept ? "人" : "班") + 'に入れる</button>' : '<small class="sub">（この行は編集できません）</small>') + '</div>'; }).join("") +
             (R.some(function(r){ return r.cat === 9; }) ? '<p class="sub">休み・講習など：' + esc(R.filter(function(r){ return r.cat === 9; }).map(function(r){ return r.label.replace(/^工事　/, ""); }).join("、")) + '</p>' : "");
-          var RR = R.filter(function(r){ return r.cat < 9; });
+          var RR = R.filter(function(r){ return r.cat < 9; }), WX = null;
+          if(to){ drawMap($("rMap"), RR, to, nm); wxP.then(function(w){ WX = w; if($("rWx")) $("rWx").textContent = "現場の天気（" + md(ds) + "）：" + wxText(w); }); }
           $("rOut").querySelectorAll("[data-put]").forEach(function(b){ b.onclick = function(){
             var r = RR[+b.dataset.put], d = data(mk), x = {id:uid(), d:ds, k:r.k, s:"案", o:r.its.length, t:"修理：" + nm + (wk ? "　" + wk : ""), sub:"", tm:"", sid:st.m === "d" ? st.sid : ""};
-            d.items[x.id] = pack(x); changed(mk); close(); showCell(ds, r.k);
+            d.items[x.id] = pack(x); changed(mk);
+            // 修理の記録にもためる（現場・内容・天気・入れた班）
+            var y = ds.slice(0, 4), rec = {ds:ds, nm:nm, sid:x.sid, ad:ad, ll:to, wk:wk, crew:r.label.replace(/^工事　/, ""), k:r.k, item:x.id, wx:null, by:me, at:new Date().toISOString()}, rid = "r" + Date.now().toString(36);
+            Promise.resolve(to ? wxP : null).then(function(w){ rec.wx = w; repData(y).r[rid] = JSON.stringify(rec); repSave(y); });
+            close(); showCell(ds, r.k);
           }; });
         });
       });
