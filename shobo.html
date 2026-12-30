@@ -207,6 +207,21 @@ textarea{min-height:70px}
     permit:{date:"", no:""}, hz:[], bai:"", keit:"ハイオク", kan:"吸引管", nkei:1, work:"", reason:"老朽化のため", start:"", ndase:2, days:{}, fuku:[], tantou:{name:"", tel:"", mobile:""}, hosp:{name:"", tel:""}, fireSta:"", police:"", near:null, geo:null, att:{annai:[], haichi:[], etc:[]}, fire:"kushiro", kansei:{date:"", no:"", kigou:""}, chiiki:{bouka:"", youto:""}, hoan:"",
     kind:"keibi", hk:{types:[], oils:[], kn:1, model:"", toil:"", tkl:"", tn:1}, meisai:blankMeisai(), kijun:{jo:"17", kou:"1", kjo:"", kkou:""}, chakkoSoku:false, sonota:""}; }
   function keep(){ try{ localStorage.setItem("shobo-draft", JSON.stringify(f)); }catch(e){} }
+  // ===== 前回の書類（現場ごと・この端末だけ。案内図や配置図の画像も入るので共有には出さない） =====
+  var LDB = null, LAST = null;
+  function ldb(){ if(LDB) return LDB; LDB = new Promise(function(res){ try{ var r = indexedDB.open("shobo-last", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("s"); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ res(null); }; }catch(e){ res(null); } }); return LDB; }
+  function lastGet(k){ return ldb().then(function(db){ if(!db || !k) return null; return new Promise(function(res){ try{ var q = db.transaction("s").objectStore("s").get(k); q.onsuccess = function(){ res(q.result || null); }; q.onerror = function(){ res(null); }; }catch(e){ res(null); } }); }); }
+  function lastPut(k, v){ return ldb().then(function(db){ if(!db || !k) return; try{ db.transaction("s", "readwrite").objectStore("s").put(v, k); }catch(e){} }); }
+  var LASTF = ["kind","keit","kan","nkei","reason","ndase","work","workEdited","hk","meisai","kijun","sonota","chakkoSoku","fuku","tantou","hosp","fireSta","police","near","geo","att","hoan"];
+  function loadLast(){ var k = nk(f.siteRaw || f.site.name); LAST = null; if(!k) return; lastGet(k).then(function(v){ if(v && nk(f.siteRaw || f.site.name) === k){ LAST = v; if(SK()[f.step] === "site") draw(); } }); }
+  function useLast(){ if(!LAST) return; var c = JSON.parse(JSON.stringify(LAST.f)); LASTF.forEach(function(k){ if(c[k] != null) f[k] = c[k]; });
+    if(!f.att.etc) f.att.etc = []; f.fukuTouched = 1; f.start = ""; f.end = ""; f.days = {}; f.todoke = today();
+    f.memo = "前回（" + (LAST.when || "") + "）と同じ内容を入れました。着工日だけ入れてください。"; f.step = SK().indexOf("work"); }
+  // 会社・許可番号などを現場ごとに覚える（一式を作る前でも、次へ進むたびに）
+  function remember(full){ var key = nk(f.siteRaw || f.site.name); if(!key) return; var old = st.sites[key] || {};
+    st.sites[key] = {atesaki:f.atesaki, owner:f.owner, permit:f.permit, hz:f.hz, bai:f.bai, hosp:f.hosp, fireSta:f.fireSta, police:f.police, geo:f.geo, site:f.site, fire:f.fire, kansei:f.kansei, chiiki:f.chiiki, meisai:f.meisai, kijun:f.kijun, last:full ? f.todoke + " " + (f.work || "") : (old.last || "")};
+    saveSt(); }
+  function defCopies(){ return 2; }   // 消防へは正本・副本の2部
 
   var app = document.getElementById("app");
   var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
@@ -267,7 +282,7 @@ textarea{min-height:70px}
     var mem = st.sites[nk(name)], kk = KAKO[nk(name)]; f.kako = "";
     if(mem){ // 前に出したことがある現場：覚えを入れる
       ["atesaki","owner","permit","hz","bai","hosp","fireSta","police","geo","site"].forEach(function(k){ if(mem[k]) f[k] = JSON.parse(JSON.stringify(mem[k])); });
-      f.memo = "前に出した内容を入れました（" + (mem.last || "") + "）。変わっていないか確かめてください。"; if(mem.fire) f.fire = mem.fire; if(mem.kansei) f.kansei = JSON.parse(JSON.stringify(mem.kansei)); if(mem.chiiki) f.chiiki = JSON.parse(JSON.stringify(mem.chiiki)); if(mem.meisai) f.meisai = JSON.parse(JSON.stringify(mem.meisai)); if(mem.kijun) f.kijun = JSON.parse(JSON.stringify(mem.kijun));
+      f.memo = "前に入れた内容を入れました" + (mem.last ? "（" + mem.last + "）" : "") + "。変わっていないか確かめてください。"; if(mem.fire) f.fire = mem.fire; if(mem.kansei) f.kansei = JSON.parse(JSON.stringify(mem.kansei)); if(mem.chiiki) f.chiiki = JSON.parse(JSON.stringify(mem.chiiki)); if(mem.meisai) f.meisai = JSON.parse(JSON.stringify(mem.meisai)); if(mem.kijun) f.kijun = JSON.parse(JSON.stringify(mem.kijun));
       f.kako = mem.last || (kk && kk.last) || "前に出した内容";
     } else if(kk){ kakoFill(kk, s);
     } else if(s){
@@ -278,6 +293,7 @@ textarea{min-height:70px}
     } else { f.site.name = name; f.memo = ""; }
     // 前の書類が「そのほか」で作っていても、今は様式のある消防ならそちらにする
     var fo2 = fireOf(f.site.addr || (s && s.addr)); if(fo2 && fo2.k !== "other" && (!f.fire || f.fire === "other" || (f.fire === "kushiro" && fo2.k !== "kushiro"))){ f.fire = fo2.k; f.atesaki = FIRE[fo2.k].ate; }
+    f.copies = 0; loadLast();
   }
   function hzFromTanks(ts){
     var sum = {}, order = [];
@@ -373,14 +389,15 @@ textarea{min-height:70px}
         '<div class="field"><span>届出先の消防</span><select id="fireSel">' + Object.keys(FIRE).map(function(k){ return '<option value="' + k + '"' + ((f.fire || "kushiro") === k ? " selected" : "") + '>' + FIRE[k].n + '</option>'; }).join("") + '</select><span class="sub">' + esc(FIRE[f.fire || "kushiro"].form) + (FIRE[f.fire || "kushiro"].note ? "　※" + esc(FIRE[f.fire || "kushiro"].note) : "") + '</span></div>' +
         '<div class="g2"><div class="field"><span>届出日</span><input type="date" data-k="todoke" value="' + esc(f.todoke) + '"></div><div class="field"><span>届出先</span><input data-k="atesaki" value="' + esc(f.atesaki) + '" placeholder="例：釧路市長"></div></div>' +
         (f.memo ? '<div class="note">' + esc(f.memo) + '</div>' : "") +
-        (f.kako ? '<div class="kako"><b>前に出した書類があります</b><span>' + esc(f.kako) + '</span><span>このまま作るなら、種類を押してください（工事の内容と日程だけ入れれば完成します）</span><div class="kbtn"><button type="button" class="main" data-kakogo="keibi">軽微な変更を作る</button><button type="button" class="main" data-kakogo="henko">変更許可を作る</button><button type="button" data-kakogo="henkokari">変更許可＋仮使用</button></div></div>' : "") +
+        (LAST ? '<div class="kako"><b>前回の書類をそのまま使えます</b><span>' + esc(LAST.when ? wa(LAST.when) : "") + "　" + esc(LAST.work || "") + '</span><span>工事内容・復代理人・担当・病院・案内図・配置図（' + ((LAST.f.att.annai || []).length + (LAST.f.att.haichi || []).length) + '枚）を前回と同じにします。着工日だけ入れ直してください。</span><div class="kbtn"><button type="button" class="main" id="lastGo">前回と同じで作る</button></div></div>' : "") +
+        (f.kako && !LAST ? '<div class="kako"><b>前に出した書類があります</b><span>' + esc(f.kako) + '</span><span>このまま作るなら、種類を押してください（工事の内容と日程だけ入れれば完成します）</span><div class="kbtn"><button type="button" class="main" data-kakogo="keibi">軽微な変更を作る</button><button type="button" class="main" data-kakogo="henko">変更許可を作る</button><button type="button" data-kakogo="henkokari">変更許可＋仮使用</button></div></div>' : "") +
         '<div class="field"><span>施設の名前（届出書・委任状に出る）</span><input data-k="site.name" value="' + esc(f.site.name) + '" placeholder="例：釧路アポロ石油株式会社　副港給油所"></div>' +
         '<div class="field"><span>設置場所の住所</span><input data-k="site.addr" value="' + esc(f.site.addr) + '" placeholder="例：釧路市宝町2番33号"></div>' +
         '<div class="g2"><div class="field"><span>製造所等の別</span><input data-k="site.betsu" value="' + esc(f.site.betsu) + '"></div><div class="field"><span>区分</span><input data-k="site.kubun" value="' + esc(f.site.kubun) + '"></div></div>' +
         '<p class="sub">別と区分は両方書きます（「取扱所」が抜けると消防に直されます）。</p>' +
         '<button type="button" id="reset" style="margin-top:4px">はじめからやり直す</button></div>';
     } else if(key === "owner"){
-      h += '<div class="box"><b>届出者（お客さん）</b>' +
+      h += '<p class="sub">ここで入れた会社・許可番号・完成検査番号は、この現場用に覚えておきます。次からは現場を選ぶだけで入ります。</p><div class="box"><b>届出者（お客さん）</b>' +
         '<div class="field" style="margin-top:8px"><span>会社名</span><input data-k="owner.company" value="' + esc(f.owner.company) + '"></div>' +
         '<div class="field"><span>代表者（役職から）</span><input data-k="owner.rep" value="' + esc(f.owner.rep) + '" placeholder="例：代表取締役　○○ ○○"></div>' +
         '<div class="field"><span>会社の住所</span><input data-k="owner.addr" value="' + esc(f.owner.addr) + '"></div>' +
@@ -434,13 +451,15 @@ textarea{min-height:70px}
         (f.kind === "keibi" ? '<p class="sub">工法の説明（11ページ）とTコート資料（5ページ）は自動で付きます。</p>' : attBox("etc", "そのほかの図面・資料", "平面図・詳細図・配管図、計量機やタンクのカタログ・図面など。" + (f.hk.types.indexOf("tank") >= 0 ? "タンクを替えるときは地下タンク貯蔵所構造設備明細書（様式第4のホ）も" : "")));
     } else {
       var miss = check();
-      h += '<div class="box sum">' + [["種類", KIND[f.kind]], [f.kind === "keibi" ? "届出日" : "申請日", wa(f.todoke)], ["届出先", f.atesaki], ["施設", f.site.name], ["設置場所", f.site.addr], ["区分", f.site.betsu + "　" + f.site.kubun], ["届出者", f.owner.company + "　" + f.owner.rep], ["許可", f.waTxt(f.permit.date) + "　第" + f.permit.no + "号"],
+      h += '<div class="box sum">' + [["種類", KIND[f.kind]], [f.kind === "keibi" ? "届出日" : "申請日", wa(f.todoke)], ["届出先", f.atesaki], ["施設", f.site.name], ["設置場所", f.site.addr], ["区分", f.site.betsu + "　" + f.site.kubun], ["届出者", f.owner.company + "　" + f.owner.rep], ["許可", waTxt(f.permit.date) + "　第" + f.permit.no + "号"],
         ["危険物", f.hz.map(function(x){ return x.hin + " " + (+x.l).toLocaleString() + "L"; }).join("、") + "　倍数 " + f.bai], ["工事内容", f.work || workText()], ["日程", f.start ? md(f.start) + "〜" + md(f.end) : ""],
         ["復代理人", f.fuku.join("、")], ["担当", f.tantou.name + "　" + f.tantou.tel + "　" + f.tantou.mobile], ["病院", f.hosp.name + "　" + f.hosp.tel], ["添付", "案内図 " + f.att.annai.length + "枚・配置図 " + f.att.haichi.length + "枚" + (f.kind !== "keibi" ? "・そのほか " + f.att.etc.length + "枚" : "")]]
         .map(function(r){ return '<div><span class="sub">' + r[0] + '</span>　' + esc(r[1]) + '</div>'; }).join("") + '</div>' +
         (miss.length ? '<div class="note">まだ入っていないもの：' + miss.join("、") + '</div>' : "") +
-        '<button type="button" class="main" id="make" style="width:100%;min-height:56px;font-size:1.1rem">一式を作る（印刷・PDF）</button>' +
-        '<p class="sub">押すと印刷の画面が出ます。「PDFに保存」（iPhoneは共有→「プリント」→ 2本指で広げる → 共有）でPDFになります。</p>';
+        '<div class="box"><div class="field"><span>印刷する部数（一式ごと）</span><div class="chips">' + [1,2,3].map(function(n){ return '<button type="button" data-copies="' + n + '" aria-pressed="' + ((f.copies || defCopies()) === n) + '">' + n + '部</button>'; }).join("") + '</div>' + '<span class="sub">ふつうは2部（正本・副本）です。</span>' + '</div></div>' +
+        '<button type="button" class="main" id="make" style="width:100%;min-height:56px;font-size:1.1rem">印刷する（' + (f.copies || defCopies()) + '部）</button>' +
+        '<button type="button" id="makePdf" style="width:100%;min-height:56px;font-size:1.1rem;margin-top:10px">PDFにする（1部）</button>' +
+        '<p class="sub">PDFは印刷の画面で「PDFに保存」を選んでください（iPhoneは共有→「プリント」→ 2本指で広げる → 共有）。ファイル名は現場名と日付になります。</p>';
     }
     app.innerHTML = h;
     var dl = document.getElementById("dl"); if(dl) fillDl(dl);
@@ -581,10 +600,14 @@ textarea{min-height:70px}
     if(b.id === "fukuAdd"){ var v = document.getElementById("fukuNew").value.trim(); if(!v) return; st.conf.fuku = st.conf.fuku || []; if(st.conf.fuku.indexOf(v) < 0) st.conf.fuku.push(v); saveSt(); f.fuku.push(v); draw(); return; }
     if(b.dataset.attx){ var p = b.dataset.attx.split(":"); f.att[p[0]].splice(+p[1], 1); draw(); return; }
     if(b.id === "make"){ make(); return; }
+    if(b.id === "makePdf"){ make(1); return; }
+    if(b.id === "lastGo"){ useLast(); keep(); draw(); window.scrollTo(0, 0); return; }
+    if(b.dataset.copies){ f.copies = +b.dataset.copies; draw(); return; }
   });
   document.getElementById("prev").onclick = function(){ if(f.step > 0){ f.step--; draw(); scrollTo(0, 0); } };
   document.getElementById("next").onclick = function(){
     var ck = SK()[f.step];
+    if(ck === "site" || ck === "owner" || ck === "hz") remember(false);
     if(ck === "work" && !f.start){ alert("着工日を入れてください"); return; }
     if(ck === "work" && !Object.keys(f.days).length) autoDays();
     if(!f.work) f.work = workText();
@@ -943,7 +966,7 @@ textarea{min-height:70px}
   }
   function pImg(src){ return '<div class="pg"><img class="full" src="' + src + '" alt=""></div>'; }
   function pImgAuto(src){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im.width > im.height ? '<div class="pg"><img class="rot" src="' + src + '" alt=""></div>' : pImg(src)); }; im.onerror = function(){ res(pImg(src)); }; im.src = src; }); }
-  async function make(){
+  async function make(ncopy){
     if(!f.work) f.work = workText();
     var KB = f.kind === "keibi";
     if(!KB && f.start && !f.end) autoDays();
@@ -956,10 +979,11 @@ textarea{min-height:70px}
       for(var i = 1; i <= 11; i++) pages.push(await pImgAuto("./shobo-setsumei-" + String(i).padStart(2, "0") + ".jpg"));
       for(var k = 1; k <= 5; k++) pages.push(pImg("./shobo-tcoat-" + String(k).padStart(2, "0") + ".jpg"));
     }
-    var out = document.getElementById("out"); out.innerHTML = pages.join("");
+    var out = document.getElementById("out"), one = pages.join(""), nc = ncopy || f.copies || defCopies(); out.innerHTML = Array(nc).fill(one).join("");
     // 覚えておく（お客さんごと）
     var key = nk(f.siteRaw || f.site.name);
-    st.sites[key] = {atesaki:f.atesaki, owner:f.owner, permit:f.permit, hz:f.hz, bai:f.bai, hosp:f.hosp, fireSta:f.fireSta, police:f.police, geo:f.geo, site:f.site, fire:f.fire, kansei:f.kansei, chiiki:f.chiiki, meisai:f.meisai, kijun:f.kijun, last:f.todoke + " " + (f.work || "")};
+    remember(true);
+    var lv = {}; LASTF.forEach(function(k){ lv[k] = f[k]; }); lastPut(key, {when:f.todoke, work:f.work, f:JSON.parse(JSON.stringify(lv))});
     if(f.fuku.length) st.conf.lastFuku = f.fuku.slice();
     st.conf.staff = st.conf.staff || []; if(f.tantou.name && !st.conf.staff.some(function(x){ return x.name === f.tantou.name; })) st.conf.staff.push({name:f.tantou.name, tel:f.tantou.tel, mobile:f.tantou.mobile});
     saveSt();
@@ -969,11 +993,13 @@ textarea{min-height:70px}
     out.style.cssText = "display:block;position:absolute;left:-10000px;top:0";
     out.querySelectorAll("[data-fit]").forEach(function(el){ var sp = el.firstChild, sz = parseFloat(el.style.fontSize); for(var k = 0; k < 40 && sz > 5.5 && (sp.offsetWidth > el.clientWidth + 1 || sp.offsetHeight > el.clientHeight + 1); k++){ sz -= .5; el.style.fontSize = sz + "pt"; } });
     out.style.cssText = "";
-    setTimeout(function(){ window.print(); }, 200);
+    var t0 = document.title;
+    if(ncopy === 1) document.title = (f.kind === "keibi" ? "軽微な変更" : "変更許可") + "_" + String(f.site.name || f.siteRaw || "現場").replace(/[\\/:*?"<>|\s　]+/g, "") + "_" + (f.todoke || today());
+    setTimeout(function(){ window.print(); setTimeout(function(){ document.title = t0; }, 1000); }, 200);
   }
   // 担当の名前を選んだら電話を入れる
   app.addEventListener("change", function(e){ if(e.target.dataset.k === "tantou.name"){ var x = (st.conf.staff || []).filter(function(s){ return s.name === e.target.value; })[0]; if(x){ f.tantou.tel = x.tel; f.tantou.mobile = x.mobile; draw(); } } });
-  draw();
+  draw(); loadLast();
   window.__shobo = {f:function(){ return f; }, make:make, set:function(v){ f = v; var b = blank(); Object.keys(b).forEach(function(k){ if(f[k] == null) f[k] = b[k]; }); if(!f.att.etc) f.att.etc = []; draw(); }};
 })();
 </script>
