@@ -289,16 +289,42 @@ textarea{min-height:70px}
   }
   // 過去に出した現場の一覧（新しい順・消防で絞れる）
   var PAST = [], PASTF = "", PASTN = 20;
-  function lastT(v){ v = String(v || "").normalize("NFKC"); var m;
-    if((m = v.match(/(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/))) return +m[1] * 1e4 + +m[2] * 100 + +m[3];
-    if((m = v.match(/(令和|R)\s?(\d{1,2})[.年\s]+(\d{1,2})[.月\s]+(\d{1,2})/i))) return (2018 + +m[2]) * 1e4 + +m[3] * 100 + +m[4];
-    if((m = v.match(/(平成|H)\s?(\d{1,2})[.年\s]+(\d{1,2})[.月\s]+(\d{1,2})/i))) return (1988 + +m[2]) * 1e4 + +m[3] * 100 + +m[4];
+  function lastT(v){ v = String(v || "").normalize("NFKC").replace(/元年/g, "1年"); var m, E = {"令和":2018, "R":2018, "r":2018, "平成":1988, "H":1988, "h":1988, "昭和":1925, "S":1925, "s":1925};
+    if((m = v.match(/(\d{4})[-\/.年](\d{1,2})(?:[-\/.月](\d{1,2}))?/))) return +m[1] * 1e4 + +m[2] * 100 + (+m[3] || 0);
+    if((m = v.match(/(令和|平成|昭和|[RHSrhs])\s?(\d{1,2})[.年\s]+(\d{1,2})(?:[.月\s]+(\d{1,2}))?/))) return (E[m[1]] + +m[2]) * 1e4 + +m[3] * 100 + (+m[4] || 0);
     return 0; }
+  // 住所が無い・古い書類で「そのほか」になっていても、住所・宛名・名前に出てくる地名から消防を当てる
+  var FALIAS = {"静内":"hidakachubu", "しずない":"hidakachubu", "三石":"hidakachubu", "みついし":"hidakachubu", "女満別":"abashiri", "東藻琴":"abashiri", "栗沢":"iwamizawa", "北村":"iwamizawa", "厚田":"ishikari", "浜益":"ishikari", "上磯":"minamioshima", "大野":"minamioshima", "虻田":"nishiiburi", "早来":"iburitobu", "追分":"iburitobu", "穂別":"iburitobu", "鵡川":"iburitobu", "丸瀬布":"engaru", "生田原":"engaru", "白滝":"engaru", "端野":"kitami", "留辺蘂":"kitami", "常呂":"kitami", "阿寒":"kushiro", "音別":"kushiro", "えべつ":"ebetsu", "ひだか町":"hidakachubu"};
+  var FCITIES = null;
+  function guessFire(txt){ txt = String(txt || "").normalize("NFKC").replace(/\s/g, ""); if(!txt) return "";
+    if(!FCITIES){ FCITIES = []; Object.keys(FIRE_CITY).forEach(function(c){ FCITIES.push([c, FIRE_CITY[c]]); }); Object.keys(FIRE).forEach(function(k){ if(k === "other") return; FIRE[k].n.replace(/（.*$/, "").split("・").forEach(function(c){ if(/[市町村]$/.test(c)) FCITIES.push([c, k]); }); }); Object.keys(FALIAS).forEach(function(c){ FCITIES.push([c, FALIAS[c]]); }); FCITIES.sort(function(a, b){ return b[0].length - a[0].length; }); }
+    for(var i = 0; i < FCITIES.length; i++) if(txt.indexOf(FCITIES[i][0]) >= 0) return FCITIES[i][1];
+    var ks = Object.keys(FIRE); for(var j = 0; j < ks.length; j++){ var a = FIRE[ks[j]].ate; if(a && ks[j] !== "other" && txt.indexOf(a.replace(/(組合長|管理者|市長|町長|消防長|長)$/, "")) >= 0) return ks[j]; }
+    return ""; }
   function pastAll(){ var by = {};
-    Object.keys(KAKO).forEach(function(k){ var x = KAKO[k]; if(!x || !x.n) return; by[k] = {name:x.n, addr:(x.site && x.site.addr) || "", fire:x.fire || "", last:x.last || "", t:lastT(x.last)}; });
-    Object.keys(st.sites).forEach(function(k){ var m = st.sites[k]; if(!m) return; var o = by[k] || (by[k] = {name:m.raw || k, addr:"", fire:"", last:"", t:0}); var t = lastT(m.last);
+    Object.keys(KAKO).forEach(function(k){ var x = KAKO[k]; if(!x || !x.n) return; by[k] = {name:x.n, addr:(x.site && x.site.addr) || "", fire:x.fire || "", ate:x.atesaki || "", last:x.last || "", t:lastT(x.last)}; });
+    Object.keys(st.sites).forEach(function(k){ var m = st.sites[k]; if(!m) return; var o = by[k] || (by[k] = {name:m.raw || k, addr:"", fire:"", ate:m.atesaki || "", last:"", t:0}); var t = lastT(m.last);
       if(t >= o.t){ o.t = t; o.last = m.last || o.last; } if(m.site && m.site.addr) o.addr = m.site.addr; if(m.fire) o.fire = m.fire; if(m.raw) o.name = m.raw; });
-    return Object.keys(by).map(function(k){ var o = by[k]; if(!o.fire){ var fo = fireOf(o.addr); if(fo) o.fire = fo.k; } return o; }).sort(function(a, b){ return b.t - a.t || a.name.localeCompare(b.name, "ja"); }); }
+    // 名前に住所がくっついているもの（昔の書類）は住所を外して見せる。住所は市町村より後ろで比べる（「新ひだか町」「ひだか町」の書き違いも同じにする）
+    function addrRest(a){ a = String(a || "").normalize("NFKC").replace(/[\s　]/g, "").replace(/^北海道/, ""); var m = a.match(/^(?:.+?郡)?.+?[市町村](.*)$/); a = m ? m[1] : a;
+      return a.replace(/番地の?|番|丁目|号|の/g, "-").replace(/[‐－ー―]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, ""); }
+    function dispName(o){ var n = String(o.name || "").replace(/\s+/g, " ").trim(), a = String(o.addr || "").trim(); if(a && n.indexOf(a) >= 0){ var d = n.replace(a, "").trim(); if(d) return d; } return n; }
+    var uq = null;
+    // 同じ現場が別の書き方で何件も出ないようにまとめる（名前が同じで、住所が同じか片方が空なら1件）
+    var out = [];
+    Object.keys(by).forEach(function(k){ var o = by[k]; if(!o.addr && BYNAME[o.name]) o.addr = BYNAME[o.name].addr || "";
+      var fo = fireOf(o.addr), g = (fo && fo.k !== "other") ? fo.k : "";
+      if(!g && o.fire && o.fire !== "other" && o.fire !== "kushiro") g = o.fire;
+      if(!g) g = guessFire(o.name + " " + o.addr + " " + (o.ate || "")) || (o.fire === "kushiro" && /釧路/.test(o.addr + o.ate) ? "kushiro" : "");
+      o.fire = g || "other";
+      o.disp = dispName(o); o.rest = addrRest(o.addr); o.co = nk(o.disp).normalize("NFKC").replace(/[\s・･\-－ー()（）]/g, "");
+      var same = null;
+      out.forEach(function(x){ if(same) return;
+        var sameAddr = o.rest && x.rest && (o.rest === x.rest || (Math.min(o.rest.length, x.rest.length) >= 4 && (o.rest.indexOf(x.rest) === 0 || x.rest.indexOf(o.rest) === 0))), co6 = o.co.slice(0, 6) === x.co.slice(0, 6);
+        if((sameAddr && co6) || (o.co === x.co && (!o.rest || !x.rest || sameAddr))) same = x; });
+      if(same){ if(o.t > same.t){ same.t = o.t; same.last = o.last; same.name = o.name; } if(o.disp.length > same.disp.length && !/\d/.test(o.disp)) same.disp = o.disp; if(!same.addr){ same.addr = o.addr; same.rest = o.rest; } if(same.fire === "other") same.fire = o.fire; }
+      else out.push(o); });
+    return out.sort(function(a, b){ return b.t - a.t || a.name.localeCompare(b.name, "ja"); }); }
   function pastUI(){ var all = pastAll(); if(!all.length) return "";
     var cnt = {}; all.forEach(function(o){ var k = o.fire || "other"; cnt[k] = (cnt[k] || 0) + 1; });
     var fs = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; });
@@ -306,7 +332,7 @@ textarea{min-height:70px}
     var lab = function(k){ return FIRE[k] ? FIRE[k].n.replace(/（.*$/, "").split("・")[0] : "そのほか"; };
     return '<div class="box"><b>過去に出した現場から選ぶ</b><span class="sub" style="display:block">' + (PASTF ? "新しい順です。" : "① まず消防を選んでください。② そこで出した現場が新しい順に出ます。") + '</span>' +
       '<div class="chips" style="margin:8px 0">' + fs.map(function(k){ return '<button type="button" data-pastf="' + k + '" aria-pressed="' + (PASTF === k) + '">' + esc(lab(k)) + ' ' + cnt[k] + '</button>'; }).join("") + '<button type="button" data-pastf="*" aria-pressed="' + (PASTF === "*") + '">すべて ' + all.length + '</button></div>' +
-      (!PASTF ? "" : '<div class="hits">' + PAST.slice(0, PASTN).map(function(o, i){ return '<button type="button" class="hit" data-past="' + i + '"><b>' + esc(o.name) + '</b><small>' + esc(o.addr) + (o.last ? "　📄 " + esc(o.last) : "") + '</small></button>'; }).join("") + '</div>' +
+      (!PASTF ? "" : '<div class="hits">' + PAST.slice(0, PASTN).map(function(o, i){ return '<button type="button" class="hit" data-past="' + i + '"><b>' + esc(o.disp || o.name) + '</b><small>' + esc(o.addr) + (o.last ? "　📄 " + esc(o.last) : "") + '</small></button>'; }).join("") + '</div>' +
       (PAST.length > PASTN ? '<button type="button" id="pastMore" style="margin-top:6px">もっと見る（あと ' + (PAST.length - PASTN) + ' 件）</button>' : "")) + '</div>'; }
   function fillDl(dl){ var ns = Object.keys(BYNAME); Object.keys(KAKO).forEach(function(k){ var n = KAKO[k].n; if(n && !BYNAME[n]) ns.push(n); }); dl.innerHTML = ns.map(function(n){ return '<option value="' + esc(n) + '">'; }).join(""); }
   // ===== 過去の申請書類（非公開の置き場「消防申請-過去」から。公開のアプリには入れない） =====
@@ -321,7 +347,7 @@ textarea{min-height:70px}
   }
   if(window.ANM_SHARE) ANM_SHARE.use("消防申請-過去", {name:"消防申請の過去の書類", get:function(){ return {gz:KAKO_GZ}; }, set:function(v){ kakoDecode(v && v.gz); }});
   function kakoFill(k, s){
-    var cp = function(o){ return JSON.parse(JSON.stringify(o)); };
+    var cp = function(o){ return o == null ? {} : JSON.parse(JSON.stringify(o)); };
     if(k.atesaki) f.atesaki = k.atesaki; if(k.fire) f.fire = k.fire;
     f.site = Object.assign({}, f.site, cp(k.site)); if(s && s.addr && !f.site.addr) f.site.addr = s.addr;
     f.owner = Object.assign({}, f.owner, cp(k.owner));
@@ -668,7 +694,7 @@ textarea{min-height:70px}
     if(b.dataset.pastf != null){ PASTF = PASTF === b.dataset.pastf ? "" : b.dataset.pastf; PASTN = 20; if(FIRE[PASTF] && PASTF !== "other"){ f.fire = PASTF; if(FIRE[PASTF].ate) f.atesaki = FIRE[PASTF].ate; } draw(); return; }
     if(b.id === "pastBack"){ f.siteRaw = ""; f.kako = ""; f.memo = ""; LAST = null; draw(); return; }
     if(b.id === "pastMore"){ PASTN += 30; draw(); return; }
-    if(b.dataset.past != null){ var po = PAST[+b.dataset.past]; if(po){ pickSite(po.name); draw(); window.scrollTo(0, 0); } return; }
+    if(b.dataset.past != null){ var po = PAST[+b.dataset.past]; if(po){ pickSite(po.name); if(po.fire !== "other" && (!f.fire || f.fire === "other" || (f.fire === "kushiro" && po.fire !== "kushiro"))){ f.fire = po.fire; f.atesaki = (fireBy() && fireBy()[2]) || FIRE[po.fire].ate || f.atesaki; } if(!f.site.addr && po.addr) f.site.addr = po.addr; draw(); window.scrollTo(0, 0); } return; }
     if(b.dataset.hit != null){ var nm = HITS[+b.dataset.hit]; if(nm){ document.getElementById("siteIn").value = nm; pickSite(nm); draw(); } return; }
     if(b.id === "reset"){ if(confirm("入れた内容を消して、はじめからにしますか？")){ f = blank(); draw(); } return; }
     if(b.id === "hzAdd"){ f.hz.push({rui:"第一石油類", hin:"", l:0}); draw(); return; }
