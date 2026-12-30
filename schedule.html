@@ -490,7 +490,7 @@ html[data-fs="l"] .cc{max-height:150px}
   function siteNm(z){ return String(z.site).replace(/株式会社|有限会社|合同会社|㈱|㈲|[\s　]+/g, "") + (z.fac ? "（" + String(z.fac).trim() + "）" : ""); }
   // 今の中身を読んで、かんたん入力の最初の状態にする（開いただけでは中身は変えない）
   function qParse(x){
-    var t = String(x.t || "").trim(), P = PEOPLE(), b = {k:"", kt:"", m:x.sid ? "d" : (t ? "h" : "d"), L:[], w:"", pp:[]};
+    var t = String(x.t || "").trim(), P = PEOPLE(), b = {k:"", kt:"", m:"d", L:[], w:"", pp:[]};
     var pm = /（([^（）]+)）\s*$/.exec(t);
     if(pm){ var ns = pm[1].split(/[・、,\s]+/).filter(Boolean); if(ns.length && ns.every(function(n){ return P.indexOf(n) >= 0; })){ b.pp = ns; t = t.slice(0, pm.index).trim(); } }
     if(/〇/.test(t)) b.k = "検定"; else if(/[□◎回]/.test(t)) b.k = "検査"; else if(t) b.k = "その他";
@@ -511,7 +511,8 @@ html[data-fs="l"] .cc{max-height:150px}
     if(b.pp.length) t += "（" + b.pp.join("・") + "）";
     return t;
   }
-  function quick(el, x){
+  // more(t)：2つ目の現場は同じ予定に足さず、別の予定として1件ふやす（予定ごとにナビ・記録用紙が出る）
+  function quick(el, x, more){
     var b = qParse(x), ta = el.querySelector('textarea[data-f="t"]'), sb = el.querySelector('input[data-f="sub"]');
     var q = function(s){ return el.querySelector(s); };
     var sidTouched = false;
@@ -524,7 +525,7 @@ html[data-fs="l"] .cc{max-height:150px}
       q("[data-qd]").hidden = b.m !== "d"; q("[data-qh]").hidden = b.m !== "h";
       q("[data-qw]").hidden = b.k !== "その他"; q("[data-qwk]").value = b.w;
       var unit = b.k === "検定" ? "流量計" : "タンク", sym = b.k === "検定" ? "〇" : "□";
-      q("[data-ql]").innerHTML = b.L.map(function(z, i){ return '<div class="qs"><b>' + esc(z.nm) + '</b>' + (b.k !== "その他" ? '<span class="qn"><small>' + unit + ' ' + sym + '</small><button type="button" class="nb" data-dn="' + i + '" aria-label="減らす">−</button><b>' + (z.n || 0) + '</b><button type="button" class="nb" data-up="' + i + '" aria-label="増やす">＋</button></span>' : "") + '<button type="button" class="nb" data-rm="' + i + '" aria-label="この現場を外す">×</button></div>'; }).join("");
+      q("[data-ql]").innerHTML = b.L.map(function(z, i){ return '<div class="qs"><b>' + esc(z.nm) + '</b>' + (b.k !== "その他" ? '<span class="qn"><small>' + unit + ' ' + sym + '</small><button type="button" class="nb" data-dn="' + i + '" aria-label="減らす">−</button><b>' + (z.n || 0) + '</b><button type="button" class="nb" data-up="' + i + '" aria-label="増やす">＋</button></span>' : "") + '<button type="button" class="nb" data-rm="' + i + '" aria-label="この現場を外す">×</button></div>'; }).join("") + (b.L.length && more ? '<span class="sub">ほかの現場を選ぶと、別の予定として下に1件ふえます</span>' : "");
       var cs = String(sb.value || "").split("・").map(function(s){ return s.trim(); });
       q("[data-qcar]").querySelectorAll("[data-v]").forEach(function(c){ c.setAttribute("aria-pressed", cs.indexOf(c.dataset.v) >= 0); });
       q("[data-qp]").querySelectorAll("[data-v]").forEach(function(c){ c.setAttribute("aria-pressed", b.pp.indexOf(c.dataset.v) >= 0); });
@@ -535,7 +536,8 @@ html[data-fs="l"] .cc{max-height:150px}
       apply(); paintQ(); };
     q("[data-qkt]").onclick = function(e){ var c = e.target.closest("[data-v]"); if(!c) return; b.kt = b.kt === c.dataset.v ? "" : c.dataset.v; apply(); paintQ(); };
     q("[data-qm]").onclick = function(e){ var c = e.target.closest("[data-v]"); if(!c) return; b.m = c.dataset.v; paintQ(); var f = q(b.m === "d" ? "[data-sq]" : "[data-qhn]"); if(f) f.focus(); };
-    q("[data-qadd]").onclick = function(){ var v = q("[data-qhn]").value.trim(); if(!v) return; if(!b.k) b.k = "その他"; b.L.push({nm:v, n:b.k === "その他" ? 0 : 1}); q("[data-qhn]").value = ""; apply(); paintQ(); };
+    q("[data-qadd]").onclick = function(){ var v = q("[data-qhn]").value.trim(); if(!v) return; if(!b.k) b.k = "その他";
+      if(b.L.length && more){ q("[data-qhn]").value = ""; spawn({nm:v, n:b.k === "その他" ? 0 : 1}); return; } b.L.push({nm:v, n:b.k === "その他" ? 0 : 1}); q("[data-qhn]").value = ""; apply(); paintQ(); };
     q("[data-qhn]").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); q("[data-qadd]").click(); } });
     q("[data-qwk]").addEventListener("input", function(e){ b.w = e.target.value; apply(); });
     q("[data-ql]").onclick = function(e){ var t = e.target.closest("button"); if(!t) return;
@@ -552,7 +554,10 @@ html[data-fs="l"] .cc{max-height:150px}
     sb.addEventListener("input", paintQ);
     // 台帳から選ぶ：選んだ現場を予定につなぐ（記録用紙・ナビが出る）。タンクの数も台帳から入れる
     var sq = q("[data-sq]"), spl = q(".spl"), area = "";
+    function spawn(site){ var nb = {k:b.k || "検査", kt:b.kt, L:[site], w:b.k === "その他" ? b.w : "", pp:b.pp.slice()};
+      more({t:qMake(nb), sub:x.sub || "", sid:site.sid || "", s:x.s}); }
     function pick(id){ var z = SITES[id];
+      if(b.L.length && more){ if(!b.L.some(function(y){ return y.sid === id; })) spawn({nm:siteNm(z), n:(b.k || "検査") === "検査" ? (z.tanks || []).length || 1 : (b.k === "検定" ? 1 : 0), sid:id}); return; }
       if(!b.L.some(function(y){ return y.sid === id; })){ if(!b.k) b.k = "検査"; b.L.push({nm:siteNm(z), n:b.k === "検査" ? (z.tanks || []).length || 1 : (b.k === "検定" ? 1 : 0), sid:id}); sidTouched = true; }
       sq.value = ""; apply(); paintQ(); spView(); }
     function siteBtn(id){ var z = SITES[id]; return '<button type="button" class="spi" data-id="' + esc(id) + '"><b>' + esc(z.site) + '</b>' + (z.fac ? '　' + esc(z.fac) : '') + '<small>' + esc(z.addr || "") + ((z.tanks || []).length ? '　タンク' + z.tanks.length + '本' : '') + '</small></button>'; }
@@ -609,17 +614,18 @@ html[data-fs="l"] .cc{max-height:150px}
         '<div class="row"><button type="button" class="chip" data-s="案" aria-pressed="' + (x.s !== "決定") + '">案</button><button type="button" class="chip" data-s="決定" aria-pressed="' + (x.s === "決定") + '">決まり</button><span></span><button type="button" class="del" data-del>削除</button></div>' +
         '<div class="by" data-by="' + esc(x.id || "") + '"></div></div>';
     }
+    if(!its.length) its.push({id:"", d:ds, k:k, s:"案", o:0, t:"", sub:"", tm:""});
     function paint(){
       open('<h3>' + md(ds) + '（' + WD[dayInfo(ds).w] + '）　' + esc(rowTitle(k, c)) + '</h3>' +
         '<div class="ei"><label>この日の班のこと（ミーティング・休みなど。予定の上に小さく出る）<input data-off value="' + esc(off) + '"></label></div>' +
-        its.map(row).join("") + '<button type="button" class="add" id="addIt">＋ 予定を追加</button>' +
+        its.map(row).join("") + '<button type="button" class="add" id="addIt">＋ 予定をもう1件</button>' +
         '<button type="button" class="main" id="okIt">保存</button><p style="text-align:center;margin:10px 0 0"><button type="button" class="tb" id="noIt">やめる</button></p>');
       $("panel").querySelectorAll(".ei[data-i]").forEach(function(el){
         var x = its[+el.dataset.i];
         el.querySelectorAll("[data-f]").forEach(function(f){ f.addEventListener("input", function(){ x[f.dataset.f] = f.value; }); f.addEventListener("change", function(){ x[f.dataset.f] = f.value; }); });
         el.querySelectorAll("[data-s]").forEach(function(b){ b.onclick = function(){ x.s = b.dataset.s; el.querySelectorAll("[data-s]").forEach(function(y){ y.setAttribute("aria-pressed", y === b); }); }; });
         el.querySelector("[data-del]").onclick = function(){ x.gone = 1; el.style.display = "none"; };
-        quick(el, x);
+        quick(el, x, function(t){ its.push(Object.assign({id:"", d:x.d, k:x.k, s:"案", o:its.length, t:"", sub:"", tm:""}, t)); paint(); var all = $("panel").querySelectorAll(".ei[data-i]"); if(all.length) all[all.length - 1].scrollIntoView({block:"start", behavior:"smooth"}); });
       });
       $("panel").querySelector("[data-off]").addEventListener("input", function(e){ off = e.target.value; });
       $("addIt").onclick = function(){ its.push({id:"", d:ds, k:k, s:"案", o:its.length, t:"", sub:"", tm:""}); paint(); var tas = $("panel").querySelectorAll("textarea"); if(tas.length) tas[tas.length-1].focus(); };
