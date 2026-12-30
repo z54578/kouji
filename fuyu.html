@@ -135,7 +135,7 @@ h1{font-size:1.4rem;margin:8px 0 4px}
       L.sort(function(a, b){ var ao = a.ok === "1", bo = b.ok === "1"; if(ao !== bo) return ao ? 1 : -1; if(lt(a) !== lt(b)) return lt(a) ? -1 : 1; var ap = a.pr || "9", bp = b.pr || "9"; if(ap !== bp) return ap < bp ? -1 : 1; var ad = a.due || "9999", bd = b.due || "9999"; if(ad !== bd) return ad < bd ? -1 : 1; return (+a.o || 0) - (+b.o || 0); });
       SNAP = L.map(function(x){ return {id:x.id, sec:secOf(x)}; }); dirty = false;
     } else if(!look) dirty = true;
-    var R = SNAP.map(function(r){ var x = st.items[r.id]; return x && x.del !== "1" ? {x:x, sec:r.sec} : null; }).filter(Boolean);
+    var R = SNAP.map(function(r){ var x = st.items[r.id]; if(x) x.id = r.id; return x && x.del !== "1" ? {x:x, sec:r.sec} : null; }).filter(Boolean);
     var done = R.filter(function(r){ return r.x.ok === "1"; }).length;
     $("cnt").textContent = "済み " + done + " / " + R.length;
     $("bar").style.width = (R.length ? done / R.length * 100 : 0) + "%";
