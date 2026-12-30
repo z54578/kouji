@@ -103,12 +103,22 @@ textarea{min-height:70px}
     hakodate:{n:"函館市", ate:"函館市長", form:"別記第8号 危険物製造所等軽微変更工事届出書", note:"郵送不可。消防本部指導課へ持参。火を使う工事は別に火気使用工事届出書"},
     kitami:{n:"北見市（北見地区消防組合）", ate:"北見地区消防組合管理者", form:"様式第10号 危険物製造所等軽微な変更届出書", kansei:1},
     tomakomai:{n:"苫小牧市", ate:"苫小牧市長", form:"様式第3号 危険物製造所等工事施工届出書", hoan:1},
-    other:{n:"そのほか（当別・帯広・江別・小樽・室蘭・千歳など）", ate:"", form:"釧路の様式16の形で作ります。その消防の様式があれば送ってください"}};
+    iwamizawa:{n:"岩見沢市・美唄市・月形町（岩見沢地区消防事務組合）", ate:"岩見沢地区消防事務組合管理者", form:"様式第27号 危険物製造所等変更工事（軽微）届出書", kansei:1, note:"必要図書を添付"},
+    tokachi:{n:"帯広市・十勝の町村（とかち広域消防局）", ate:"とかち広域消防事務組合長", form:"様式第16号 危険物製造所等軽微な変更届出書", note:"2部（1部に届出済の印を押して返してくれる）。その町の消防署へ。郵送できるかは署に確認"},
+    otaru:{n:"小樽市", ate:"小樽市長", form:"様式第13号 危険物製造所等の軽微な変更届出書", note:"2部。必要な書類を添付"},
+    chitose:{n:"千歳市", ate:"千歳市長", form:"軽微な変更届出書（千歳市の様式）", kansei:1, chiiki:1, kigou:"千消許可"},
+    ishikari:{n:"石狩市・当別町・新篠津村（石狩北部地区消防事務組合）", ate:"石狩北部地区消防事務組合管理者", form:"様式17 軽微な変更届出書", kansei:1, chiiki:1, kigou:"石北消"},
+    other:{n:"そのほか（江別・室蘭など）", ate:"", form:"釧路の様式16の形で作ります。その消防の様式があれば送ってください"}};
+  // 市町村 → 届出先の消防（組合で受けているところ）
+  var FIRE_CITY = {"美唄市":"iwamizawa", "月形町":"iwamizawa", "石狩市":"ishikari", "当別町":"ishikari", "新篠津村":"ishikari"};
+  "帯広市 音更町 士幌町 上士幌町 鹿追町 新得町 清水町 芽室町 中札内村 更別村 大樹町 広尾町 幕別町 池田町 豊頃町 本別町 足寄町 陸別町 浦幌町".split(" ").forEach(function(c){ FIRE_CITY[c] = "tokachi"; });
+  function fireOf(addr){ var m = String(addr || "").normalize("NFKC").replace(/\s/g, "").match(/^(?:北海道)?(?:.+?郡)?(.+?[市町村])/); if(!m) return null; var c = m[1];
+    var hit = FIRE_CITY[c] || Object.keys(FIRE).filter(function(k){ return FIRE[k].n.indexOf(c) === 0; })[0]; if(c === "北見市") hit = "kitami"; return {c:c, k:hit || "other"}; }
   var KEIT = ["ハイオク", "レギュラー", "軽油", "灯油"], KAN = ["吸引管", "注油管", "送油管"];
   var HOAN = "工事用消火器（10型×2本）を設置し、工事範囲を区画して関係者以外の立入りを禁止する。火気厳禁とし、作業は乙種第4類危険物取扱者が行う。";
   var STEPDEF = {site:"現場", owner:"お客さん・許可", hz:"危険物", meisai:"構造設備明細書", work:"工事と日程", people:"人と連絡先", att:"添付", done:"確認・完成"};
   function SK(){ return f.kind === "keibi" ? ["site","owner","hz","work","people","att","done"] : ["site","owner","hz","meisai","work","people","att","done"]; }
-  var KIND = {keibi:"軽微な変更（パイプコーティング）", henko:"変更許可", henkokari:"変更許可＋仮使用"};
+  var KIND = {keibi:"軽微な変更", henko:"変更許可", henkokari:"変更許可＋仮使用"};
   var HKT = {pipe:"配管の入替え", kin:"計量機の入替え", kzo:"計量機の増設", tank:"地下タンクの入替え", frp:"地下タンクのFRP化"};
   var HKS = {   // 工程の段取り（1つ1日。直せます）
     tank:["ハツリ", "掘削", "既設タンク撤去", "タンク据付", "配管工事", "中間検査（気密試験）", "埋戻し", "配筋", "配筋検査", "コンクリート打設", "養生", "養生"],
@@ -200,10 +210,12 @@ textarea{min-height:70px}
     } else if(kk){ kakoFill(kk, s);
     } else if(s){
       f.site.name = (s.site || "") + (s.fac ? "　" + s.fac : ""); f.site.addr = s.addr || f.site.addr;
-      var city = (s.addr || "").match(/^(?:北海道)?(.+?[市町村])/); if(city){ var c = city[1], hit = Object.keys(FIRE).filter(function(k){ return FIRE[k].n.indexOf(c) === 0; })[0]; if(c === "北見市") hit = "kitami"; f.fire = hit || "other"; f.atesaki = hit ? FIRE[hit].ate : (/市$/.test(c) ? c + "長" : ""); }
+      var fo = fireOf(s.addr); if(fo){ f.fire = fo.k; f.atesaki = fo.k !== "other" ? FIRE[fo.k].ate : (/市$/.test(fo.c) ? fo.c + "長" : ""); }
       f.hz = hzFromTanks(s.tanks || []); f.bai = calcBai(f.hz);
       f.memo = "台帳から入れました。危険物の数量は許可書と合わせてください。";
     } else { f.site.name = name; f.memo = ""; }
+    // 前の書類が「そのほか」で作っていても、今は様式のある消防ならそちらにする
+    var fo2 = fireOf(f.site.addr || (s && s.addr)); if(fo2 && fo2.k !== "other" && (!f.fire || f.fire === "other" || (f.fire === "kushiro" && fo2.k !== "kushiro"))){ f.fire = fo2.k; f.atesaki = FIRE[fo2.k].ate; }
   }
   function hzFromTanks(ts){
     var sum = {}, order = [];
@@ -313,8 +325,9 @@ textarea{min-height:70px}
         '<div class="field"><span>電話（緊急時連絡系統図に出る）</span><input data-k="owner.tel" inputmode="tel" value="' + esc(f.owner.tel) + '"></div></div>' +
         '<div class="box"><b>許可（許可書のとおり）</b><div class="g2" style="margin-top:8px"><div class="field" style="grid-column:1/-1"><span>許可年月日</span>' + waPick("permit.date", f.permit.date) + '</div><div class="field"><span>番号</span><input data-k="permit.no" inputmode="numeric" value="' + esc(f.permit.no) + '" placeholder="130"></div></div>' +
         (FIRE[f.fire || "kushiro"].kansei && f.kind === "keibi" ? '<div class="g2"><div class="field" style="grid-column:1/-1"><span>完成検査年月日</span>' + waPick("kansei.date", f.kansei.date) + '</div><div class="field"><span>完成検査の番号</span><input data-k="kansei.no" value="' + esc(f.kansei.no) + '"></div></div><p class="sub">' + esc(FIRE[f.fire].n) + 'の様式は完成検査済証の日付と番号も要ります。</p>' : "") +
+        (FIRE[f.fire || "kushiro"].kigou && f.kind === "keibi" ? '<div class="g2"><div class="field"><span>許可番号の記号（' + esc(FIRE[f.fire].kigou) + 'の後）</span><input data-k="permit.kigou" value="' + esc(f.permit.kigou || "") + '"></div><div class="field"><span>完成検査の記号</span><input data-k="kansei.kigou" value="' + esc(f.kansei.kigou || "") + '"></div></div>' : "") +
         (f.fire === "sapporo" ? '<div class="g2"><div class="field"><span>許可番号の記号（札消の後）</span><input data-k="permit.kigou" value="' + esc(f.permit.kigou || "") + '" placeholder="例：中"></div><div class="field"><span>完成検査の記号</span><input data-k="kansei.kigou" value="' + esc(f.kansei.kigou || "") + '"></div></div>' : "") +
-        (f.fire === "sapporo" || f.kind !== "keibi" ? '<div class="g2"><div class="field"><span>防火地域別</span><input data-k="chiiki.bouka" value="' + esc(f.chiiki.bouka) + '" placeholder="例：準防火地域"></div><div class="field"><span>用途地域別</span><input data-k="chiiki.youto" value="' + esc(f.chiiki.youto) + '" placeholder="例：商業地域"></div></div>' : "") + '</div>';
+        (FIRE[f.fire || "kushiro"].chiiki || f.kind !== "keibi" ? '<div class="g2"><div class="field"><span>防火地域別</span><input data-k="chiiki.bouka" value="' + esc(f.chiiki.bouka) + '" placeholder="例：準防火地域"></div><div class="field"><span>用途地域別</span><input data-k="chiiki.youto" value="' + esc(f.chiiki.youto) + '" placeholder="例：商業地域"></div></div>' : "") + '</div>';
     } else if(key === "hz"){
       var cb = calcBai(f.hz);
       h += '<div class="box"><div class="sub" style="margin-bottom:6px">第四類。許可書の数量と同じにしてください。</div>' +
@@ -590,7 +603,69 @@ textarea{min-height:70px}
   function hzLines(withRui){ return f.hz.map(function(x, i){ return (i ? "" : "第四類　") + esc(x.rui) + "（" + esc(x.hin) + "）　" + (+x.l).toLocaleString() + "L"; }).join("<br>"); }
   function ownerName(){ return esc(f.owner.company) + "　" + esc(f.owner.rep); }
   var UKE = function(){ return CO.addr + "　" + CO.name + "　" + CO.president; };
+  function ateName(k){ return esc(String(f.atesaki || "").replace(FIRE[k].ate.replace(/(管理者|長)$/, ""), "").replace(/^(管理者|市長|長)/, "").trim()); }
+  function sekou(){ return "工事施工者：" + esc(UKE()) + (f.tantou && f.tantou.name ? "　担当 " + esc(f.tantou.name) + (f.tantou.mobile || f.tantou.tel ? "（" + esc(f.tantou.mobile || f.tantou.tel) + "）" : "") : ""); }
   var FORMS = {
+    iwamizawa:function(){ var t = waParts(f.todoke), k = parseWa(f.kansei.date), s0 = waParts(f.start), e = waParts(f.end); return [
+      Dt(57.0, 4.6, 167.5, 179.0, 190.5, t, 22),
+      Bx(39.5, 67.4, 25.5, 4.6, ateName("iwamizawa"), {al:"c", sz:9}),
+      Bx(109, 82.8, 86, 4.6, esc(f.owner.addr), {sz:9}), Bx(109, 93.3, 86, 4.6, ownerName(), {sz:9}), Bx(155.5, 98.8, 29.5, 4.6, esc(f.owner.tel), {al:"c", sz:9}),
+      Bx(70, 109.4, 72.5, 11.3, esc(f.owner.addr)), Bx(151.5, 109.4, 43.5, 11.3, esc(f.owner.tel), {sz:9}),
+      Bx(70, 121.5, 125, 11.5, ownerName()),
+      Bx(70, 133.8, 125, 11.3, esc(f.site.addr) + (f.site.name ? "　" + esc(f.site.name) : "")),
+      Bx(69.5, 145.9, 39.8, 11.4, esc(f.site.betsu), {al:"c"}), Bx(139, 145.9, 56, 11.4, esc(f.site.kubun), {al:"c"}),
+      Dt(161.6, 4.6, 95.3, 106.9, 118.5, k, 24), Bx(150, 161.6, 22, 4.6, esc(f.kansei.no), {al:"c"}),
+      Bx(70, 170.2, 125, 14.5, esc(f.reason), {wrap:1}),
+      Bx(70, 185.5, 125, 14.2, esc(f.work || workText()), {wrap:1}),
+      Bx(69.5, 200.5, 46.2, 11.5, waTxt(f.start), {al:"c", sz:9}), Bx(148.4, 200.5, 46.6, 11.5, waTxt(f.end), {al:"c", sz:9}),
+      Bx(70, 212.8, 125, 11.5, sekou(), {sz:8.5, wrap:1}) ].join(""); },
+    tokachi:function(){ var t = waParts(f.todoke), p = parseWa(f.permit.date), e = waParts(f.end); return [
+      Dt(39.0, 4.6, 156.7, 167.9, 179.0, t, 22),
+      Bx(27, 46.4, 44, 4.6, esc(f.atesaki), {al:"r", sz:9.5}),
+      Bx(120.3, 61.2, 32.5, 4.6, esc(f.owner.addr), {sz:7.5}), Bx(164.4, 61.2, 14.6, 4.6, esc(f.owner.tel), {al:"c", sz:7.5}),
+      Bx(120.3, 68.5, 67, 4.6, ownerName(), {sz:9}),
+      Bx(63.5, 76.8, 124, 10.3, esc(f.owner.addr)), Bx(63.5, 87.9, 124, 10, ownerName()),
+      Bx(63.5, 98.7, 124, 10.3, esc(f.site.addr)),
+      Bx(63.5, 109.8, 50.3, 10.3, esc(f.site.betsu), {al:"c"}), Bx(140.4, 109.8, 47.3, 10.3, esc(f.site.kubun), {al:"c"}),
+      Bx(64, 121, 94, 17.8, hzLines(), {sz:8, wrap:1}), Bx(159, 128.3, 29, 10.5, esc(f.bai) + " 倍", {al:"c"}),
+      Dt(142.8, 4.6, 97.8, 109.0, 120.1, p, 22), Bx(139.2, 142.8, 10, 4.6, esc(f.permit.no), {al:"c", sz:9}),
+      Bx(64, 150.8, 123.5, 17.4, esc(f.work || workText()) + '<br><span style="font-size:.9em">' + sekou() + '</span>', {wrap:1}),
+      Dt(172.1, 4.6, 97.8, 109.0, 120.1, e, 22) ].join(""); },
+    otaru:function(){ var t = waParts(f.todoke), p = parseWa(f.permit.date), s0 = waParts(f.start), e = waParts(f.end); return [
+      Dt(42.9, 4.6, 154.4, 165.5, 176.7, t, 22),
+      Bx(103, 64.5, 82, 4.6, esc(f.owner.addr), {sz:9}), Bx(103, 72.2, 82, 4.6, ownerName(), {sz:9}), Bx(114.5, 80.1, 61, 4.6, esc(f.owner.tel), {al:"c", sz:9}),
+      Bx(72, 86.5, 113, 11, esc(f.owner.addr)), Bx(72, 98.2, 113, 11, ownerName()),
+      Bx(72, 110, 113, 11, esc(f.site.addr) + (f.site.name ? "　" + esc(f.site.name) : "")),
+      Bx(71.5, 121.8, 40.6, 11, esc(f.site.betsu), {al:"c"}), Bx(145.5, 121.8, 39.8, 11, esc(f.site.kubun), {al:"c"}),
+      Dt(137.0, 4.6, 95.9, 109.1, 122.4, p, 22), Bx(151.5, 137.0, 22, 4.6, esc(f.permit.no), {al:"c"}),
+      Bx(72.5, 145.5, 112.5, 48.5, esc(f.work || workText()), {wrap:1}),
+      Dt(198.4, 4.6, 84.4, 95.5, 106.6, s0, 12.5, 9), Dt(198.4, 4.6, 158.0, 169.1, 180.2, e, 12.5, 9),
+      Bx(72.5, 206.7, 112.5, 12.6, sekou(), {sz:8.5, wrap:1}) ].join(""); },
+    chitose:function(){ var t = waParts(f.todoke), p = parseWa(f.permit.date), k = parseWa(f.kansei.date); return [
+      Dt(45.5, 4.6, 155.7, 163.6, 171.5, t, 22, 9),
+      Bx(48.8, 59.2, 32.8, 4.6, ateName("chitose"), {al:"c", sz:9}),
+      Bx(126, 79.8, 65, 4.6, esc(f.owner.addr) + (f.owner.tel ? "（" + esc(f.owner.tel) + "）" : ""), {sz:8.5}), Bx(126, 86.6, 65, 4.6, ownerName(), {sz:9}),
+      Bx(79, 91.8, 112.5, 11.6, esc(f.site.addr) + (f.site.name ? "　" + esc(f.site.name) : "")),
+      Bx(79, 104.2, 40.6, 11.8, esc(f.site.betsu), {al:"c"}), Bx(154, 104.2, 37.5, 11.8, esc(f.site.kubun), {al:"c"}),
+      Bx(79, 126.8, 54, 11.9, esc(f.chiiki.bouka), {al:"c"}), Bx(134, 126.8, 57.5, 11.9, esc(f.chiiki.youto), {al:"c"}),
+      Dt(143.6, 4.6, 96.4, 111.5, 121.9, p, 16), Bx(155.5, 143.6, 13.5, 4.6, esc(f.permit.no), {al:"c"}),
+      Dt(156.1, 4.6, 96.4, 111.5, 121.9, k, 16), Bx(155.5, 156.1, 13.5, 4.6, esc(f.kansei.no), {al:"c"}),
+      Bx(79.5, 164.5, 112, 29.3, esc(f.work || workText()) + '<br><span style="font-size:.9em">工事期間：' + esc(md(f.start) + "〜" + md(f.end)) + "　" + sekou() + '</span>', {wrap:1}),
+      Bx(79.5, 194.6, 112, 29.2, esc(f.reason), {wrap:1}),
+      Bx(31, 273.8, 160, 5.5, "２　※印の欄は、記入しないこと。", {sz:11.5}) ].join(""); },
+    ishikari:function(){ var t = waParts(f.todoke), p = parseWa(f.permit.date), k = parseWa(f.kansei.date); return [
+      Dt(35.5, 4.6, 150.5, 167.5, 184.6, t, 24),
+      Bx(44.5, 45.5, 42, 4.6, ateName("ishikari"), {al:"c", sz:9}),
+      Bx(165.5, 55.6, 27.5, 4.6, esc(f.owner.tel), {sz:9}),
+      Bx(119.5, 65.7, 73.5, 4.6, esc(f.owner.addr), {sz:9}), Bx(119.5, 75.8, 73.5, 4.6, ownerName(), {sz:9}),
+      Bx(73, 84.5, 119.5, 13.7, esc(f.site.addr) + (f.site.name ? "　" + esc(f.site.name) : "")),
+      Bx(73, 99, 40.4, 14.4, esc(f.site.betsu), {al:"c"}), Bx(144.5, 99, 48, 14.4, esc(f.site.kubun), {al:"c"}),
+      Bx(73, 120.5, 59.3, 12.6, esc(f.chiiki.bouka), {al:"c"}), Bx(133.2, 120.5, 59.5, 12.6, esc(f.chiiki.youto), {al:"c"}),
+      Dt(138.6, 4.6, 91.6, 104.4, 117.3, p, 18), Bx(146.8, 138.6, 8.8, 4.6, esc(f.permit.kigou || ""), {al:"c", sz:9}), Bx(168.3, 138.6, 12.8, 4.6, esc(f.permit.no), {al:"c"}),
+      Dt(153.8, 4.6, 91.6, 104.4, 117.3, k, 18), Bx(130, 153.8, 33.5, 4.6, esc(f.kansei.kigou || ""), {al:"c", sz:9}), Bx(168.3, 153.8, 12.8, 4.6, esc(f.kansei.no), {al:"c"}),
+      Bx(73.5, 164.1, 119, 23.1, esc(f.work || workText()) + '<br><span style="font-size:.9em">工事期間：' + esc(md(f.start) + "〜" + md(f.end)) + '</span>', {wrap:1}),
+      Bx(73.5, 188, 119, 22, esc(f.reason), {wrap:1}),
+      Bx(73.5, 210.8, 119, 12.6, sekou(), {sz:8.5, wrap:1}) ].join(""); },
     asahikawa:function(){ var t = waParts(f.todoke), p = parseWa(f.permit.date), e = waParts(f.end); return [
       Dt(41.5, 4.6, 152.8, 163.9, 175.0, t, 24),
       Bx(133, 61.6, 51, 4.6, esc(f.owner.addr), {sz:9}), Bx(133, 68.3, 51, 4.6, ownerName(), {sz:9}),
