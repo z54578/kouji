@@ -55,6 +55,8 @@ h1{font-size:1.4rem;margin:8px 0 4px}
 .prl{color:var(--muted)}.prb{min-height:34px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
 .prb.pr1[aria-pressed="true"]{background:#B42318;border-color:#B42318;color:#fff}.prb.pr2[aria-pressed="true"]{background:#D97706;border-color:#D97706;color:#fff}.prb.pr3[aria-pressed="true"]{background:#6B7280;border-color:#6B7280;color:#fff}
 .pbadge{display:inline-block;font-size:.75rem;border-radius:6px;padding:0 6px;margin-right:6px;color:#fff;vertical-align:2px}.pbadge.pr1{background:#B42318}.pbadge.pr2{background:#D97706}.pbadge.pr3{background:#6B7280}
+.resort{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.resort[hidden]{display:none}
 .empty{color:var(--muted);padding:20px 0;text-align:center}
 .msg{background:var(--ngbg);color:var(--ng);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:6px 0}
 </style>
@@ -70,6 +72,7 @@ h1{font-size:1.4rem;margin:8px 0 4px}
   <div class="prog"><span id="cnt"></span><div class="bar"><i id="bar"></i></div></div>
   <label class="hide"><input type="checkbox" id="hideDone">済んだものを隠す</label>
   <div id="list"></div>
+  <button type="button" class="resort" id="resort" hidden>↕ 並べ直す</button>
   <div class="add"><b>やることを足す</b><input id="newN" placeholder="例：ねじ切りオーバーホール"><input id="newM" placeholder="メモ（数・場所など。なくてもよい）"><button type="button" id="addBtn">＋ 足す</button></div>
 </div>
 <script src="./share.js"></script>
@@ -101,63 +104,76 @@ h1{font-size:1.4rem;margin:8px 0 4px}
     var my = mine();
     $("chips").innerHTML = [["all", "全部"]].concat(qp && qp !== my ? [["p", qp + "の分"]] : [], [["me", my ? "自分（" + my + "）" : "自分"], ["none", "やる人まだ"], ["late", "期限すぎ"]]).map(function(c){ return '<button type="button" data-v="' + c[0] + '" aria-pressed="' + (view === c[0]) + '">' + c[1] + '</button>'; }).join("");
   }
+  function dueTxt(x){ var ok = x.ok === "1", late = !ok && x.due && x.due < today, soon = !ok && x.due && !late && x.due <= iso(new Date(Date.now() + 7 * 864e5));
+    return x.due ? '<span class="due' + (late ? " ng" : soon ? " soon" : "") + '">' + (late ? "期限すぎ" : soon ? "もうすぐ" : "") + '</span>' : '<span class="due" style="color:var(--muted);font-weight:400">まだ決めていない</span>'; }
+  function dueMark(it, x){ var sp = it.querySelector(".due"); if(sp) sp.outerHTML = dueTxt(x); var late = x.ok !== "1" && x.due && x.due < today; it.classList.toggle("late", !!late); }
   function itemHtml(x){
     var ok = x.ok === "1", late = !ok && x.due && x.due < today, soon = !ok && x.due && !late && x.due <= iso(new Date(Date.now() + 7 * 864e5)), W2 = whoL(x);
     var h = '<div class="it' + (ok ? " done" : "") + (late ? " late" : "") + '" data-id="' + esc(x.id) + '">' +
       '<div class="top"><input type="checkbox" data-ok aria-label="済み"' + (ok ? " checked" : "") + '><div class="nm">' + (x.pr && !ok ? '<span class="pbadge pr' + x.pr + '">' + PR[x.pr] + '</span>' : '') + esc(x.n) + (x.m ? '<small>' + esc(x.m) + '</small>' : '') + '</div><button type="button" class="ed" data-ed aria-label="直す">✎</button><button type="button" class="ed x" data-del aria-label="消す">🗑</button></div>' +
       '<div class="meta"><span class="prl">優先</span>' + ["1", "2", "3"].map(function(v){ return '<button type="button" class="prb pr' + v + '" data-pr="' + v + '" aria-pressed="' + (x.pr === v) + '">' + PR[v] + '</button>'; }).join("") + '</div>' +
-      '<div class="meta"><label>期限<input type="date" data-due value="' + esc(x.due || "") + '"></label>' + (x.due ? '<span class="due' + (late ? " ng" : soon ? " soon" : "") + '">' + (late ? "期限すぎ" : soon ? "もうすぐ" : "") + '</span>' : '<span class="sub" style="color:var(--muted)">まだ決めていない</span>') + '</div>' +
+      '<div class="meta"><label>期限<input type="date" data-due value="' + esc(x.due || "") + '"></label>' + dueTxt(x) + '</div>' +
       '<div class="pp">' + PEOPLE.map(function(p){ return '<button type="button" data-p="' + p + '" aria-pressed="' + (W2.indexOf(p) >= 0) + '">' + p + '</button>'; }).join("") + '</div>' +
       (ok && (x.by || x.at) ? '<div class="who">✓ ' + esc(x.by || "") + '（' + esc(x.at || "") + '）</div>' : '');
     if(editing === x.id) h += '<div class="edit"><input data-en value="' + esc(x.n) + '" placeholder="やること"><input data-em value="' + esc(x.m || "") + '" placeholder="メモ（数・場所など）"><div class="row"><button type="button" data-sv>保存</button><button type="button" data-cx>やめる</button><button type="button" class="del" data-del>🗑 消す</button></div></div>';
     return h + '</div>';
   }
-  function draw(){
+  // 並びは開いたとき・しぼりこみを変えたとき・「並べ直す」を押したときだけ変える（優先や期限を選んでも、その場から動かない）
+  var SNAP = null, dirty = false;
+  var lt = function(x){ return x.ok !== "1" && x.due && x.due < today; };
+  var secOf = function(x){ return x.ok === "1" ? "済み" : lt(x) ? "期限すぎ" : x.pr ? "優先：" + PR[x.pr] : "優先：まだ決めていない"; };
+  function draw(resort, look){
     chips();
-    var L = list(), my = mine();
-    if(view === "p") L = L.filter(function(x){ return whoL(x).indexOf(qp) >= 0; });
-    if(view === "me") L = L.filter(function(x){ return my && whoL(x).indexOf(my) >= 0; });
-    if(view === "none") L = L.filter(function(x){ return !whoL(x).length; });
-    if(view === "late") L = L.filter(function(x){ return x.ok !== "1" && x.due && x.due < today; });
-    var done = L.filter(function(x){ return x.ok === "1"; }).length;
-    $("cnt").textContent = "済み " + done + " / " + L.length;
-    $("bar").style.width = (L.length ? done / L.length * 100 : 0) + "%";
-    // 期限の近い順（期限なしは後ろ、済みはいちばん後ろ）
-    // 並び：済みは後ろ → 期限すぎ → 優先（高・中・低・なし）→ 期限の近い順
-    var lt = function(x){ return x.ok !== "1" && x.due && x.due < today; };
-    L.sort(function(a, b){ var ao = a.ok === "1", bo = b.ok === "1"; if(ao !== bo) return ao ? 1 : -1; if(lt(a) !== lt(b)) return lt(a) ? -1 : 1; var ap = a.pr || "9", bp = b.pr || "9"; if(ap !== bp) return ap < bp ? -1 : 1; var ad = a.due || "9999", bd = b.due || "9999"; if(ad !== bd) return ad < bd ? -1 : 1; return (+a.o || 0) - (+b.o || 0); });
+    var my = mine();
+    if(resort || !SNAP){
+      var L = list();
+      if(view === "p") L = L.filter(function(x){ return whoL(x).indexOf(qp) >= 0; });
+      if(view === "me") L = L.filter(function(x){ return my && whoL(x).indexOf(my) >= 0; });
+      if(view === "none") L = L.filter(function(x){ return !whoL(x).length; });
+      if(view === "late") L = L.filter(lt);
+      // 並び：済みは後ろ → 期限すぎ → 優先（高・中・低・なし）→ 期限の近い順
+      L.sort(function(a, b){ var ao = a.ok === "1", bo = b.ok === "1"; if(ao !== bo) return ao ? 1 : -1; if(lt(a) !== lt(b)) return lt(a) ? -1 : 1; var ap = a.pr || "9", bp = b.pr || "9"; if(ap !== bp) return ap < bp ? -1 : 1; var ad = a.due || "9999", bd = b.due || "9999"; if(ad !== bd) return ad < bd ? -1 : 1; return (+a.o || 0) - (+b.o || 0); });
+      SNAP = L.map(function(x){ return {id:x.id, sec:secOf(x)}; }); dirty = false;
+    } else if(!look) dirty = true;
+    var R = SNAP.map(function(r){ var x = st.items[r.id]; return x && x.del !== "1" ? {x:x, sec:r.sec} : null; }).filter(Boolean);
+    var done = R.filter(function(r){ return r.x.ok === "1"; }).length;
+    $("cnt").textContent = "済み " + done + " / " + R.length;
+    $("bar").style.width = (R.length ? done / R.length * 100 : 0) + "%";
     var h = "", sec = "";
-    L.forEach(function(x){
-      if(hide && x.ok === "1") return;
-      var s = x.ok === "1" ? "済み" : lt(x) ? "期限すぎ" : x.pr ? "優先：" + PR[x.pr] : "優先：まだ決めていない";
-      if(s !== sec){ h += '<div class="sec' + (s === "期限すぎ" ? " ng" : "") + '">' + s + '</div>'; sec = s; }
-      h += itemHtml(x);
+    $("resort").hidden = !dirty;
+    R.forEach(function(r){
+      if(hide && r.x.ok === "1" && !dirty) return;
+      if(r.sec !== sec){ h += '<div class="sec' + (r.sec === "期限すぎ" ? " ng" : "") + '">' + r.sec + '</div>'; sec = r.sec; }
+      h += itemHtml(r.x);
     });
-    $("list").innerHTML = h || '<div class="empty">' + (view === "me" && !my ? "予定表の⚙で「自分」を選ぶと、自分の分だけ見られます" : "ありません") + '</div>';
+    $("list").innerHTML = R.length ? h : '<div class="empty">' + (view === "me" && !my ? "予定表の⚙で「自分」を選ぶと、自分の分だけ見られます" : "ありません") + '</div>';
   }
-  $("chips").onclick = function(e){ var b = e.target.closest("[data-v]"); if(!b) return; view = b.dataset.v; draw(); };
-  $("hideDone").onchange = function(){ hide = this.checked; draw(); };
+  $("chips").onclick = function(e){ var b = e.target.closest("[data-v]"); if(!b) return; view = b.dataset.v; draw(true); };
+  $("resort").onclick = function(){ draw(true); window.scrollTo({top:0, behavior:"smooth"}); };
+  $("hideDone").onchange = function(){ hide = this.checked; draw(true); };
   $("list").addEventListener("click", function(e){
     var it = e.target.closest(".it"); if(!it) return; var x = st.items[it.dataset.id]; if(!x) return; var b = e.target.closest("button");
     if(!b) return;
     if(b.dataset.pr){ x.pr = x.pr === b.dataset.pr ? "" : b.dataset.pr; save(); draw(); return; }
     if(b.dataset.p){ var L = whoL(x), i = L.indexOf(b.dataset.p); if(i >= 0) L.splice(i, 1); else L.push(b.dataset.p); L.sort(function(a, z){ return PEOPLE.indexOf(a) - PEOPLE.indexOf(z); }); x.who = L.join("・"); save(); draw(); return; }
-    if(b.hasAttribute("data-ed")){ editing = editing === x.id ? "" : x.id; draw(); var f = $("list").querySelector("[data-en]"); if(f) f.focus(); return; }
-    if(b.hasAttribute("data-cx")){ editing = ""; draw(); return; }
+    if(b.hasAttribute("data-ed")){ editing = editing === x.id ? "" : x.id; draw(false, true); var f = $("list").querySelector("[data-en]"); if(f) f.focus(); return; }
+    if(b.hasAttribute("data-cx")){ editing = ""; draw(false, true); return; }
     if(b.hasAttribute("data-sv")){ var n = it.querySelector("[data-en]").value.trim(); if(n) x.n = n; x.m = it.querySelector("[data-em]").value.trim(); editing = ""; save(); draw(); return; }
     if(b.hasAttribute("data-del")){ if(confirm("「" + x.n + "」を消しますか？")){ x.del = "1"; editing = ""; save(); draw(); } return; }
   });
   $("list").addEventListener("change", function(e){
     var it = e.target.closest(".it"); if(!it) return; var x = st.items[it.dataset.id]; if(!x) return;
     if(e.target.hasAttribute("data-ok")){ var d = new Date(); x.ok = e.target.checked ? "1" : ""; x.by = e.target.checked ? me() : ""; x.at = e.target.checked ? (d.getMonth() + 1) + "/" + d.getDate() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) : ""; save(); draw(); }
-    if(e.target.hasAttribute("data-due")){ x.due = e.target.value; save(); draw(); }
+    // 日付は画面を描き直さない（描き直すとスマホの日付の選ぶ画面が閉じてしまうため）。横の「期限すぎ・もうすぐ」だけ直す
+    if(e.target.hasAttribute("data-due")){ x.due = e.target.value; save(); dueMark(it, x); dirty = true; $("resort").hidden = false; }
   });
   $("addBtn").onclick = function(){ var n = $("newN").value.trim(); if(!n) return; var o = list().reduce(function(m, x){ return Math.max(m, +x.o || 0); }, 0) + 1;
-    st.items[uid()] = {n:n, m:$("newM").value.trim(), due:"", who:"", ok:"", o:String(o), at0:new Date().toISOString(), by0:me()}; $("newN").value = ""; $("newM").value = ""; save(); draw(); };
+    var nid = uid(); if(SNAP) SNAP.push({id:nid, sec:"足したもの"});
+    st.items[nid] = {n:n, m:$("newM").value.trim(), due:"", who:"", ok:"", o:String(o), at0:new Date().toISOString(), by0:me()}; $("newN").value = ""; $("newM").value = ""; save(); draw(); };
   $("newN").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("addBtn").click(); } });
   if(!(function(){ try{ return localStorage.getItem("anken-token"); }catch(e){ return ""; } })()) $("note").innerHTML = '<div class="msg">合い言葉が入っていないので、この端末の中だけに保存します（みんなとは共有されません）。</div>';
-  draw();
-  if(window.ANM_SHARE) ANM_SHARE.use(KEY, {name:"冬にやること", get:function(){ return st; }, set:function(v){ st = v && v.items ? v : {items:{}}; try{ localStorage.setItem("fuyu-c", JSON.stringify(st)); }catch(e){} var a = document.activeElement; if(!(a && a.tagName === "INPUT" && a.type !== "checkbox")) draw(); }});
+  draw(true);
+  if(window.ANM_SHARE) ANM_SHARE.use(KEY, {name:"冬にやること", get:function(){ return st; }, set:function(v){ st = v && v.items ? v : {items:{}}; try{ localStorage.setItem("fuyu-c", JSON.stringify(st)); }catch(e){} var a = document.activeElement; if(!(a && a.tagName === "INPUT" && a.type !== "checkbox")) draw(!dirty, true); }});
 })();
 </script>
 </body>
