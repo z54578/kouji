@@ -302,8 +302,8 @@ textarea{min-height:70px}
     var ks = Object.keys(FIRE); for(var j = 0; j < ks.length; j++){ var a = FIRE[ks[j]].ate; if(a && ks[j] !== "other" && txt.indexOf(a.replace(/(組合長|管理者|市長|町長|消防長|長)$/, "")) >= 0) return ks[j]; }
     return ""; }
   function pastAll(){ var by = {};
-    Object.keys(KAKO).forEach(function(k){ var x = KAKO[k]; if(!x || !x.n) return; by[k] = {name:x.n, addr:(x.site && x.site.addr) || "", fire:x.fire || "", ate:x.atesaki || "", last:x.last || "", t:lastT(x.last)}; });
-    Object.keys(st.sites).forEach(function(k){ var m = st.sites[k]; if(!m) return; var o = by[k] || (by[k] = {name:m.raw || k, addr:"", fire:"", ate:m.atesaki || "", last:"", t:0}); var t = lastT(m.last);
+    Object.keys(KAKO).forEach(function(k){ var x = KAKO[k]; if(!x || !x.n) return; by[k] = {name:x.n, addr:(x.site && x.site.addr) || "", fire:x.fire || "", ate:x.atesaki || "", last:x.last || "", t:lastT(x.last), keys:[k]}; });
+    Object.keys(st.sites).forEach(function(k){ var m = st.sites[k]; if(!m) return; var o = by[k] || (by[k] = {name:m.raw || k, addr:"", fire:"", ate:m.atesaki || "", last:"", t:0, keys:[k]}); var t = lastT(m.last);
       if(t >= o.t){ o.t = t; o.last = m.last || o.last; } if(m.site && m.site.addr) o.addr = m.site.addr; if(m.fire) o.fire = m.fire; if(m.raw) o.name = m.raw; });
     // 名前に住所がくっついているもの（昔の書類）は住所を外して見せる。住所は市町村より後ろで比べる（「新ひだか町」「ひだか町」の書き違いも同じにする）
     function addrRest(a){ a = String(a || "").normalize("NFKC").replace(/[\s　]/g, "").replace(/^北海道/, ""); var m = a.match(/^(?:.+?郡)?.+?[市町村](.*)$/); a = m ? m[1] : a;
@@ -322,7 +322,7 @@ textarea{min-height:70px}
       out.forEach(function(x){ if(same) return;
         var sameAddr = o.rest && x.rest && (o.rest === x.rest || (Math.min(o.rest.length, x.rest.length) >= 4 && (o.rest.indexOf(x.rest) === 0 || x.rest.indexOf(o.rest) === 0))), co6 = o.co.slice(0, 6) === x.co.slice(0, 6);
         if((sameAddr && co6) || (o.co === x.co && (!o.rest || !x.rest || sameAddr))) same = x; });
-      if(same){ if(o.t > same.t){ same.t = o.t; same.last = o.last; same.name = o.name; } if(o.disp.length > same.disp.length && !/\d/.test(o.disp)) same.disp = o.disp; if(!same.addr){ same.addr = o.addr; same.rest = o.rest; } if(same.fire === "other") same.fire = o.fire; }
+      if(same){ same.keys = same.keys.concat(o.keys); if(o.t > same.t){ same.t = o.t; same.last = o.last; same.name = o.name; } if(o.disp.length > same.disp.length && !/\d/.test(o.disp)) same.disp = o.disp; if(!same.addr){ same.addr = o.addr; same.rest = o.rest; } if(same.fire === "other") same.fire = o.fire; }
       else out.push(o); });
     return out.sort(function(a, b){ return b.t - a.t || a.name.localeCompare(b.name, "ja"); }); }
   function pastUI(){ var all = pastAll(); if(!all.length) return "";
@@ -349,28 +349,54 @@ textarea{min-height:70px}
   function kakoFill(k, s){
     var cp = function(o){ return o == null ? {} : JSON.parse(JSON.stringify(o)); };
     if(k.atesaki) f.atesaki = k.atesaki; if(k.fire) f.fire = k.fire;
-    f.site = Object.assign({}, f.site, cp(k.site)); if(s && s.addr && !f.site.addr) f.site.addr = s.addr;
-    f.owner = Object.assign({}, f.owner, cp(k.owner));
-    f.permit = Object.assign({}, f.permit, cp(k.permit)); f.kansei = Object.assign({}, f.kansei, cp(k.kansei || {}));
-    if(k.hz && k.hz.length){ f.hz = cp(k.hz); f.bai = calcBai(f.hz); } else if(s){ f.hz = hzFromTanks(s.tanks || []); f.bai = calcBai(f.hz) || k.bai || ""; } else if(k.bai) f.bai = k.bai;
+    var B = blank();
+    f.site = Object.assign({}, B.site, cp(k.site)); if(s && s.addr && !f.site.addr) f.site.addr = s.addr;
+    f.owner = Object.assign({}, B.owner, cp(k.owner));
+    f.permit = Object.assign({}, B.permit, cp(k.permit)); f.kansei = Object.assign({}, B.kansei, cp(k.kansei || {}));
+    f.hz = B.hz; f.bai = "";
+    if(k.hz && k.hz.length){ f.hz = cp(k.hz); f.bai = calcBai(f.hz) || k.bai || ""; } else if(s && (s.tanks || []).length){ f.hz = hzFromTanks(s.tanks); f.bai = calcBai(f.hz) || k.bai || ""; } else f.bai = k.bai || "";
+    fillGaps();
     f.kako = k.last || "過去の書類";
     f.memo = "過去の書類から入れました（" + (k.last || "") + "）。許可番号・会社・代表者が今も同じか確かめてください。";
   }
 
+  // 空いている所を、同じ現場のほかの書類・同じ会社のほかの書類から埋める（新しい順）
+  function fillGaps(keys){
+    var cands = [];
+    (keys || []).forEach(function(k){ if(KAKO[k]) cands.push(KAKO[k]); if(st.sites[k]) cands.push(st.sites[k]); });
+    var co = nk(f.owner.company).normalize("NFKC");
+    var sameCo = co ? Object.keys(KAKO).map(function(k){ return KAKO[k]; }).filter(function(x){ return x.owner && nk(x.owner.company).normalize("NFKC") === co; }) : [];
+    var byT = function(a, b){ return lastT(b.last) - lastT(a.last); };
+    cands.sort(byT); sameCo.sort(byT);
+    var get = function(list, fn){ for(var i = 0; i < list.length; i++){ var v = fn(list[i]); if(v) return v; } return ""; };
+    ["company", "rep", "addr", "tel"].forEach(function(k){ if(!f.owner[k]) f.owner[k] = get(cands, function(x){ return x.owner && x.owner[k]; }) || get(sameCo, function(x){ return x.owner && x.owner[k]; }); });
+    if(!f.permit.no && !f.permit.date){ var pm = get(cands, function(x){ return x.permit && (x.permit.no || x.permit.date) ? x.permit : null; }); if(pm) f.permit = JSON.parse(JSON.stringify(pm)); }
+    if(!f.kansei.no && !f.kansei.date){ var ks = get(cands, function(x){ return x.kansei && (x.kansei.no || x.kansei.date) ? x.kansei : null; }); if(ks) f.kansei = JSON.parse(JSON.stringify(ks)); }
+    if(!(f.hz || []).some(function(h){ return h.hin || h.l; })){ var hz = get(cands, function(x){ return x.hz && x.hz.length ? x.hz : null; }); if(hz){ f.hz = JSON.parse(JSON.stringify(hz)); f.bai = calcBai(f.hz) || f.bai; } }
+    if(!f.bai) f.bai = get(cands, function(x){ return x.bai; });
+  }
   function pickSite(name){
+    if(nk(name) !== nk(f.siteRaw || "")){ var B0 = blank(); f.owner = B0.owner; f.permit = B0.permit; f.kansei = B0.kansei; f.hz = B0.hz; f.bai = ""; } // 前の現場の値を残さない
     var s = BYNAME[name]; f.siteRaw = name;
     var mem = st.sites[nk(name)], kk = KAKO[nk(name)]; f.kako = "";
-    if(mem){ // 前に出したことがある現場：覚えを入れる
-      ["atesaki","owner","permit","hz","bai","hosp","fireSta","police","geo","site"].forEach(function(k){ if(mem[k]) f[k] = JSON.parse(JSON.stringify(mem[k])); });
-      f.memo = "前に入れた内容を入れました" + (mem.last ? "（" + mem.last + "）" : "") + "。変わっていないか確かめてください。"; if(mem.fire) f.fire = mem.fire; if(mem.kansei) f.kansei = JSON.parse(JSON.stringify(mem.kansei)); if(mem.chiiki) f.chiiki = JSON.parse(JSON.stringify(mem.chiiki)); if(mem.meisai) f.meisai = JSON.parse(JSON.stringify(mem.meisai)); if(mem.kijun) f.kijun = JSON.parse(JSON.stringify(mem.kijun));
-      f.kako = mem.last || (kk && kk.last) || "前に出した内容";
-    } else if(kk){ kakoFill(kk, s);
+    // まず過去の書類（なければ台帳）で埋め、そのあと覚えている内容のうち「空でないもの」だけ重ねる（空欄で上書きしない）
+    if(kk){ kakoFill(kk, s);
     } else if(s){
       f.site.name = (s.site || "") + (s.fac ? "　" + s.fac : ""); f.site.addr = s.addr || f.site.addr;
       var fo = fireOf(s.addr); if(fo){ f.fire = fo.k; f.atesaki = fo.k !== "other" ? FIRE[fo.k].ate : (/市$/.test(fo.c) ? fo.c + "長" : ""); }
       f.hz = hzFromTanks(s.tanks || []); f.bai = calcBai(f.hz);
       f.memo = "台帳から入れました。危険物の数量は許可書と合わせてください。";
-    } else { f.site.name = name; f.memo = ""; }
+    } else if(!mem){ f.site.name = name; f.memo = ""; }
+    if(mem){
+      var full = function(v){ if(v == null) return false; if(typeof v === "string") return v.trim() !== ""; if(Array.isArray(v)) return v.some(function(r){ return r && (+r.l > 0 || (r.hin && String(r.hin).trim())); }); if(typeof v === "object") return Object.keys(v).some(function(p){ return full(v[p]); }); return !!v; };
+      ["atesaki","hosp","fireSta","police","geo"].forEach(function(k){ if(full(mem[k])) f[k] = JSON.parse(JSON.stringify(mem[k])); });
+      ["owner","permit","site","kansei","chiiki","meisai","kijun"].forEach(function(k){ var v = mem[k]; if(!v || typeof v !== "object" || Array.isArray(v)) { if(full(v)) f[k] = JSON.parse(JSON.stringify(v)); return; } if(!f[k] || typeof f[k] !== "object") f[k] = {}; Object.keys(v).forEach(function(p){ if(full(v[p])) f[k][p] = JSON.parse(JSON.stringify(v[p])); }); });
+      if(full(mem.hz)){ f.hz = JSON.parse(JSON.stringify(mem.hz)); f.bai = calcBai(f.hz) || mem.bai || f.bai; } else if(full(mem.bai) && !f.bai) f.bai = mem.bai;
+      if(mem.fire && mem.fire !== "other") f.fire = mem.fire;
+      if(!f.site.name) f.site.name = name;
+      f.memo = "前に入れた内容を入れました" + (mem.last ? "（" + mem.last + "）" : "") + "。変わっていないか確かめてください。";
+      f.kako = mem.last || (kk && kk.last) || "前に出した内容";
+    }
     // 前の書類が「そのほか」で作っていても、今は様式のある消防ならそちらにする
     var fo2 = fireOf(f.site.addr || (s && s.addr)); if(fo2 && fo2.k !== "other" && (!f.fire || f.fire === "other" || (f.fire === "kushiro" && fo2.k !== "kushiro"))){ f.fire = fo2.k; f.atesaki = FIRE[fo2.k].ate; }
     var bb2 = fireBy(); if(bb2 && bb2[2]) f.atesaki = bb2[2];
@@ -694,7 +720,7 @@ textarea{min-height:70px}
     if(b.dataset.pastf != null){ PASTF = PASTF === b.dataset.pastf ? "" : b.dataset.pastf; PASTN = 20; if(FIRE[PASTF] && PASTF !== "other"){ f.fire = PASTF; if(FIRE[PASTF].ate) f.atesaki = FIRE[PASTF].ate; } draw(); return; }
     if(b.id === "pastBack"){ f.siteRaw = ""; f.kako = ""; f.memo = ""; LAST = null; draw(); return; }
     if(b.id === "pastMore"){ PASTN += 30; draw(); return; }
-    if(b.dataset.past != null){ var po = PAST[+b.dataset.past]; if(po){ pickSite(po.name); if(po.fire !== "other" && (!f.fire || f.fire === "other" || (f.fire === "kushiro" && po.fire !== "kushiro"))){ f.fire = po.fire; f.atesaki = (fireBy() && fireBy()[2]) || FIRE[po.fire].ate || f.atesaki; } if(!f.site.addr && po.addr) f.site.addr = po.addr; draw(); window.scrollTo(0, 0); } return; }
+    if(b.dataset.past != null){ var po = PAST[+b.dataset.past]; if(po){ pickSite(po.name); fillGaps(po.keys); if(po.fire !== "other" && (!f.fire || f.fire === "other" || (f.fire === "kushiro" && po.fire !== "kushiro"))){ f.fire = po.fire; f.atesaki = (fireBy() && fireBy()[2]) || FIRE[po.fire].ate || f.atesaki; } if(!f.site.addr && po.addr) f.site.addr = po.addr; draw(); window.scrollTo(0, 0); } return; }
     if(b.dataset.hit != null){ var nm = HITS[+b.dataset.hit]; if(nm){ document.getElementById("siteIn").value = nm; pickSite(nm); draw(); } return; }
     if(b.id === "reset"){ if(confirm("入れた内容を消して、はじめからにしますか？")){ f = blank(); draw(); } return; }
     if(b.id === "hzAdd"){ f.hz.push({rui:"第一石油類", hin:"", l:0}); draw(); return; }
